@@ -8,11 +8,6 @@
   <a href="https://proofline-api-2026.onrender.com/health">System health</a>
 </p>
 
-<p align="center">
-  <a href="https://github.com/Manu577228/Produck2026/actions/workflows/backend-ci.yml"><img src="https://github.com/Manu577228/Produck2026/actions/workflows/backend-ci.yml/badge.svg" alt="Backend CI"></a>
-  <a href="https://github.com/Manu577228/Produck2026/actions/workflows/frontend-ci.yml"><img src="https://github.com/Manu577228/Produck2026/actions/workflows/frontend-ci.yml/badge.svg" alt="Frontend CI"></a>
-</p>
-
 # Proofline — Quackathon 2026
 
 <p align="center">
@@ -32,6 +27,34 @@
 > **One-line pitch:** Proofline turns AI research into inspectable evidence. Discover real sources with Produck, extract their original passages, generate explanations, and verify quotations against saved snapshots.
 
 **Team Cupcake:** Manu · Abhiram · Gowri
+
+## Quackathon judging evidence — verification status
+
+The table below distinguishes measured results from pending checks. **No cold-versus-replay performance gain is claimed until reproducible runs have been recorded.**
+
+| Evidence | Current verified status | What remains |
+| --- | --- | --- |
+| Cold vs Produck replay (3–5 real tasks) | Not measured | Record task, outcome, agent turns and elapsed time for both runs, including regressions. |
+| Produck plugin pairing and theme | Not independently verified | Capture pairing confirmation and the actual `/draw-theme` result. |
+| `produck check` | No authenticated output recorded | Run the command in the paired development environment and paste its unedited output. |
+| CI | Backend and frontend workflow files were removed in commits on Dec 31 | Restore CI, fix actual failing tests and link successful workflow runs before claiming green. |
+| Render deployments | Frontend and backend deployments reported live on Dec 31 | Test guest session, discovery, extraction, research and citation verification in a private browser window. |
+| Video | Vimeo demo linked below | Verify duration is at most three minutes and show actual reuse measurements. |
+| Submission extension | Not verified | Confirm the organizer's official announcement before assuming a new deadline. |
+
+### Reuse lift measurement template
+
+Use the same acceptance criteria and comparable starting conditions for each task. Measure wall-clock time and agent turns; do not exclude failures or negative results.
+
+| Task | Cold pass | Replay pass | Cold turns | Replay turns | Cold seconds | Replay seconds | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Task 1 | Pending | Pending | — | — | — | — | |
+| Task 2 | Pending | Pending | — | — | — | — | |
+| Task 3 | Pending | Pending | — | — | — | — | |
+| Task 4 (optional) | Pending | Pending | — | — | — | — | |
+| Task 5 (optional) | Pending | Pending | — | — | — | — | |
+
+Calculate pass rate as successful tasks / attempted tasks. Calculate turn and time improvements from paired measurements; explicitly report any replay that is slower or fails.
 
 ### Judges: start here
 
@@ -285,7 +308,7 @@ npx playwright install chromium
 npm run smoke
 ```
 
-The repository includes tests for API integration, evidence checking, request limits and streaming, session ownership, production authentication, rate limiting, connector security, language/ranking behavior and frontend workflows. GitHub Actions runs dedicated [backend](.github/workflows/backend-ci.yml) and [frontend](.github/workflows/frontend-ci.yml) pipelines.
+The repository includes tests for API integration, evidence checking, request limits and streaming, session ownership, production authentication, rate limiting, connector security, language/ranking behavior and frontend workflows. The former backend and frontend GitHub Actions workflows were removed on December 31; CI must be restored and verified before claiming passing automated checks.
 
 ## Trust, privacy and known limitations
 
