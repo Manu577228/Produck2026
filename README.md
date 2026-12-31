@@ -37,7 +37,7 @@ The table below distinguishes measured results from pending checks. **No cold-ve
 | Cold vs Produck replay (3–5 real tasks) | Not measured | Record task, outcome, agent turns and elapsed time for both runs, including regressions. |
 | Produck plugin pairing and theme | Not independently verified | Capture pairing confirmation and the actual `/draw-theme` result. |
 | `produck check` | No authenticated output recorded | Run the command in the paired development environment and paste its unedited output. |
-| CI | Backend and frontend workflow files were removed in commits on Dec 31 | Restore CI, fix actual failing tests and link successful workflow runs before claiming green. |
+| CI | **Passed** on commit [`56236ba`](https://github.com/Manu577228/Produck2026/commit/56236ba735d466297c95c9b2bcc92297857bd563): [backend tests](https://github.com/Manu577228/Produck2026/actions/runs/52994887665) and [frontend CI](https://github.com/Manu577228/Produck2026/actions/runs/52994887680). | Keep CI green after subsequent changes; passing CI does not verify the hosted user journey. |
 | Render deployments | Frontend and backend deployments reported live on Dec 31 | Test guest session, discovery, extraction, research and citation verification in a private browser window. |
 | Video | Vimeo demo linked below | Verify duration is at most three minutes and show actual reuse measurements. |
 | Submission extension | Not verified | Confirm the organizer's official announcement before assuming a new deadline. |
