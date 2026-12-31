@@ -37,4 +37,16 @@ jobs:
       - name: Migrate test database
         run: python -m app.migrate
       - name: Run complete backend test suite
-        run: python -m unittest discover -s tests -v
+        env:
+          APP_ENV: development
+          RATE_LIMIT_ENABLED: 'false'
+        run: |
+          python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 > /tmp/proofline-api.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true; cat /tmp/proofline-api.log' EXIT
+          for i in $(seq 1 40); do
+            if curl -fsS http://127.0.0.1:8000/health > /dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:8000/health
+          python -m unittest discover -s tests -v
