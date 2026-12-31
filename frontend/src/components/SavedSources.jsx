@@ -1,7 +1,7 @@
 import AppIcon from "./AppIcon";
 import { ScrollReveal, SourceDomain } from "./ResultPresentation";
 import QuackLoader, { QuackMark } from "./QuackLoader";
-import { API_URL } from "../api";
+import { API_URL, apiFetch } from "../api";
 import EditorialHero from "./EditorialHero";
 import { useNovaGuide } from "./Nova";
 import DeleteConfirm from "./DeleteConfirm";
@@ -31,7 +31,7 @@ function SavedSources() {
       let offset = 0;
 
       while (true) {
-        const response = await fetch(
+        const response = await apiFetch(
           `${API_URL}/v1/sources?limit=${limit}&offset=${offset}`
         );
 
@@ -73,7 +73,7 @@ function SavedSources() {
     setMessage("");
 
     try {
-      const response = await fetch(
+      const response = await apiFetch(
         `${API_URL}/v1/sources/${encodeURIComponent(source.id)}`,
         {
           method: "DELETE"

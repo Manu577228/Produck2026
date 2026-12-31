@@ -1,6 +1,6 @@
 import AppIcon from "./AppIcon";
 import QuackLoader, { QuackMark } from "./QuackLoader";
-import { API_URL } from "../api";
+import { API_URL, apiFetch } from "../api";
 import { useNovaGuide } from "./Nova";
 import React, { useId, useState } from "react";
 import "./SearchResultCard.css";
@@ -34,7 +34,7 @@ function SearchResultCard({ result, index }) {
     setError("");
 
     try {
-      const response = await fetch(`${API_URL}/v1/inspect`, {
+      const response = await apiFetch(`${API_URL}/v1/inspect`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json"

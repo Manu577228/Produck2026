@@ -1,6 +1,6 @@
 import AppIcon from "./AppIcon";
 import QuackLoader, { QuackMark } from "./QuackLoader";
-import { API_URL } from "../api";
+import { API_URL, apiFetch } from "../api";
 import EditorialHero from "./EditorialHero";
 import { useNovaGuide } from "./Nova";
 import React, { useState } from "react";
@@ -45,7 +45,7 @@ function SearchBar() {
     setLastSearch(null);
 
     try {
-      const response = await fetch(`${API_URL}/v1/find`, {
+      const response = await apiFetch(`${API_URL}/v1/find`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json"
