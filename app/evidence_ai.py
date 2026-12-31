@@ -4,7 +4,7 @@ from fastapi import HTTPException
 from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field
 
-from .ai_service import MODEL_NAME, generate_completion
+from .ai_service import MODEL_NAME, PROVIDER, generate_answer, generate_completion
 from .ai_routes import generation_lock
 
 
@@ -60,18 +60,34 @@ claims array.
     return GeneratedAnswer.model_validate_json(output)
 
 
+def general_answer(report, result):
+    """No citations are attached to a general-knowledge answer."""
+    if not generation_lock.acquire(blocking=False):
+        return {**result, "status": "busy", "message": "The AI model is busy. Try again shortly."}
+    try:
+        answer = generate_answer(report.question)
+        return {**result, "status": "general_answer", "answer": answer,
+                "message": "Unverified AI answer from general model knowledge. No supporting citations were checked; verify important or recent facts independently."}
+    except (OSError, ValueError, TypeError, KeyError, IndexError):
+        return {**result, "status": "unavailable",
+                "message": "AI generation is unavailable. Check the configured provider and retry."}
+    finally:
+        generation_lock.release()
+
+
 def build_answer(report, open_function, open_model):
 
     result = {
         "status": "insufficient_evidence",
         "model": MODEL_NAME,
+        "provider": PROVIDER,
         "claims": [],
         "citations_checked": 0,
         "message": "More supporting evidence is needed."
     }
 
     if report.check.decision != "review":
-        return result
+        return general_answer(report, result)
 
     candidates = [
         item for item in report.evidence
@@ -79,7 +95,7 @@ def build_answer(report, open_function, open_model):
     ][:3]
 
     if not candidates:
-        return result
+        return general_answer(report, result)
 
     if not generation_lock.acquire(blocking=False):
         result["status"] = "busy"
@@ -165,6 +181,8 @@ def build_answer(report, open_function, open_model):
             "Review the original passages below."
         )
 
+    if result["status"] == "insufficient_evidence":
+        return general_answer(report, result)
     return result
 
 

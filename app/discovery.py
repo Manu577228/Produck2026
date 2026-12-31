@@ -13,6 +13,7 @@ from pydantic import BaseModel, ConfigDict, Field, HttpUrl, ValidationError
 from .date_filter import Window, cutoff_for
 from .passages import INSTRUCTION
 from .transport import request
+from .hosted_produck import configured as hosted_configured
 from .ranking import doc_map, documentation_host, score_page, url_key
 
 router = APIRouter(tags=["Web search"])
@@ -54,7 +55,7 @@ class Candidate(BaseModel):
 
 
 class Discovery(BaseModel):
-    provider: Literal["Produck MCP / Tavily", "Produck MCP / Serper"] = "Produck MCP / Tavily"
+    provider: Literal["Produck MCP / Tavily", "Produck MCP / Serper", "Produck hosted / Tavily"] = "Produck MCP / Tavily"
     evidence_status: Literal["unverified"] = "unverified"
     results: list[Candidate]
     excluded: int
@@ -153,7 +154,8 @@ async def find(body: FindRequest):
         warnings.append(f"Skipped {date_filtered} results that did not meet the publication date filter.")
     if excluded:
         warnings.append("Some results contained instruction-like text and were excluded.")
-    provider = "Produck MCP / Serper" if cutoff else "Produck MCP / Tavily"
+    provider = ("Produck hosted / Tavily" if hosted_configured() else
+                "Produck MCP / Serper" if cutoff else "Produck MCP / Tavily")
     return Discovery(provider=provider, results=ranked[:body.limit], excluded=excluded, date_filtered=date_filtered,
                      documentation_lookup=bool(missing), warnings=warnings)
 

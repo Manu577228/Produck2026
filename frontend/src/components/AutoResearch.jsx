@@ -44,7 +44,8 @@ function AutoResearch() {
   const [autoExtract, setAutoExtract] = useState(true);
   const passages = research?.local_report?.evidence?.length || 0;
   useNovaGuide(speaking ? "dictation" : loading ? "research-pending" : error ? "research-error" :
-    snapshot ? "research-restored" : research?.web_error ? "research-web-error" :
+    snapshot ? "research-restored" : research?.ai_answer?.status === "general_answer" ? "research-unverified" :
+    research?.web_error ? "research-web-error" :
     !research ? "research-idle" : !passages ? "research-empty" :
     research.ai_answer?.status !== "ready" ? "research-ai-unavailable" : "research-ready",
     research ? { passages, results: research.web_results?.length || 0, checked: research.ai_answer?.citations_checked || 0,
@@ -179,7 +180,7 @@ function AutoResearch() {
           )}
 
           </div>
-          <p className="research-privacy"><AppIcon name="info" size={15} /> Answers are generated in English; exact source quotations remain unchanged.</p>
+          <p className="research-privacy"><AppIcon name="info" size={15} /> Answers are generated in English; your question may be sent to the AI provider. Answers without checked citations are labeled unverified.</p>
           {allowWeb && (
             <p className="research-privacy">
               <AppIcon name="info" size={15} /> Your question may be sent to Tavily through Produck.

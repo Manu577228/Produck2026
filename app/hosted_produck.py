@@ -1,0 +1,180 @@
+"""Hosted Produck REST transport using fixed, basic Tavily routes.
+
+The Produck API key stays on the server. Never forward it to Tavily.
+Only search/extract are supported; no arbitrary execution or paid upgrades.
+"""
+import asyncio
+import ipaddress
+import json
+import os
+import socket
+import time
+from collections import OrderedDict
+from urllib.error import HTTPError
+from urllib.parse import quote, urlsplit
+from urllib.request import Request, build_opener, HTTPRedirectHandler
+
+from fastapi import HTTPException
+from fastapi.concurrency import run_in_threadpool
+
+from .guest_session import guest_owner
+
+BASE = "https://agentic.tryproduck.com/api/v1"
+_routes = {}
+_candidates = OrderedDict()
+_lock = asyncio.Lock()
+MAX_BYTES = 2_000_000
+
+
+class NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+def configured():
+    return bool(os.getenv("PRODUCK_API_KEY", "").strip())
+
+
+def _json(endpoint, payload=None):
+    base = os.getenv("PRODUCK_API_BASE_URL", BASE).strip().rstrip("/")
+    if base != BASE:
+        raise HTTPException(503, "Hosted Produck requires its official HTTPS API base URL.")
+    key = os.getenv("PRODUCK_API_KEY", "").strip()
+    if not key:
+        raise HTTPException(503, "Hosted Produck API key is not configured.")
+    request = Request(base + "/" + endpoint,
+                      data=None if payload is None else json.dumps(payload).encode(),
+                      headers={"Authorization": "Bearer " + key,
+                               "Content-Type": "application/json", "Accept": "application/json"})
+    try:
+        with build_opener(NoRedirect()).open(request, timeout=12) as response:
+            raw = response.read(MAX_BYTES + 1)
+        if len(raw) > MAX_BYTES:
+            raise ValueError("response too large")
+        reply = json.loads(raw)
+        if not isinstance(reply, dict):
+            raise ValueError("invalid response")
+        return reply
+    except HTTPError as error:
+        if error.code in (401, 403):
+            raise HTTPException(503, "Hosted Produck authorization or provider access is unavailable. Check the Produck key and Tavily connection.") from None
+        if error.code in (402, 429):
+            raise HTTPException(429, "Hosted Produck free quota or usage limit reached.") from None
+        raise HTTPException(502, "Hosted Produck could not complete the request.") from None
+    except (OSError, ValueError):
+        raise HTTPException(503, "Hosted Produck returned an unavailable or invalid response.") from None
+
+
+def _route(operation):
+    cached = _routes.get(operation)
+    if cached and cached[0] > time.monotonic():
+        return cached[1]
+    # Official quickstart: search for a provider, select exact method/path,
+    # and inspect its route schema before calling it.
+    path = "/search" if operation == "find" else "/extract"
+    data = _json("search", {"query": path, "provider": "tavily"})
+    for row in data.get("candidates", []):
+        if not isinstance(row, dict):
+            continue
+        if row.get("method") != "POST" or row.get("path") not in (path, "/v1" + path):
+            continue
+        route_id = row.get("routeId")
+        if not isinstance(route_id, str) or not route_id or len(route_id) > 200:
+            continue
+        detail = _json("routes/" + quote(route_id, safe=""))
+        if detail.get("error"):
+            continue
+        _routes[operation] = (time.monotonic() + 900, route_id)
+        return route_id
+    raise HTTPException(503, "Hosted Produck could not discover the basic Tavily route.")
+
+
+def _call(operation, arguments):
+    route_id = _route(operation)
+    # A provider can require separate credentials, as documented in the
+    # quickstart. Never substitute other API keys or retry a paid provider.
+    reply = _json("call", {"route_id": route_id, "body": arguments})
+    for _ in range(4):
+        status = reply.get("status_code", reply.get("status"))
+        if status in (402, 429, "402", "429"):
+            raise HTTPException(429, "Hosted Produck or Tavily free quota was exhausted.")
+        if reply.get("error") or status in (401, 403, "401", "403"):
+            raise HTTPException(503, "Hosted Produck could not call Tavily. The route may require a separate provider credential.")
+        if isinstance(reply.get("results"), list):
+            return reply["results"]
+        nested = next((reply[k] for k in ("data", "response", "body", "result")
+                       if isinstance(reply.get(k), dict)), None)
+        if nested is None:
+            break
+        reply = nested
+    raise HTTPException(502, "Hosted Produck returned no usable Tavily results.")
+
+
+async def _public_url(url):
+    try:
+        parts = urlsplit(url)
+        host = parts.hostname
+        if (parts.scheme not in ("https", "http") or not host or "." not in host
+                or parts.username or parts.password or parts.port not in (None, 80, 443)
+                or "\\" in url or host.rstrip(".").endswith((".local", ".localhost", ".internal"))):
+            return False
+        async with asyncio.timeout(3):
+            records = await asyncio.get_running_loop().getaddrinfo(host, None, type=socket.SOCK_STREAM)
+        return bool(records) and all(ipaddress.ip_address(r[4][0]).is_global for r in records)
+    except (ValueError, OSError, TimeoutError):
+        return False
+
+
+async def request(operation, **data):
+    # Keep selection bound to the current signed guest session. Search
+    # results are leads, never citations; the existing save/open path
+    # performs the actual verification.
+    owner = guest_owner()
+    query = data["query"]
+    async with _lock:
+        if operation == "find":
+            args = {"query": query, "max_results": min(10, max(1, int(data["count"]))),
+                    "search_depth": "basic", "include_answer": False,
+                    "include_raw_content": False, "include_images": False}
+            if data.get("domains"):
+                args["include_domains"] = data["domains"]
+            if data.get("time_filter"):
+                args["time_range"] = data["time_filter"]
+            rows = await run_in_threadpool(_call, operation, args)
+            results = []
+            for row in rows[:10]:
+                if not isinstance(row, dict):
+                    continue
+                url = row.get("url")
+                if not isinstance(url, str) or not 0 < len(url) <= 2048:
+                    continue
+                published = row.get("published_date")
+                if not isinstance(published, str) or len(published) > 100:
+                    published = None
+                key = (owner, url)
+                _candidates[key] = (time.monotonic() + 900, published)
+                _candidates.move_to_end(key)
+                while len(_candidates) > 512:
+                    _candidates.popitem(last=False)
+                results.append({"url": url, "title": str(row.get("title") or "")[:300],
+                                "snippet": str(row.get("content") or "")[:500], "date": published})
+            return results
+        if operation != "inspect":
+            raise HTTPException(400, "Unsupported hosted Produck operation.")
+        url = data["url"]
+        expiry, published = _candidates.get((owner, url), (0, None))
+        if expiry < time.monotonic():
+            raise HTTPException(409, "Run find again and choose a recent result.")
+        if not await _public_url(url):
+            raise HTTPException(422, "Choose a public web URL.")
+        rows = await run_in_threadpool(_call, operation, {"urls": [url], "query": query,
+                    "chunks_per_source": 3, "format": "text", "extract_depth": "basic", "timeout": 10})
+        for row in rows:
+            if not isinstance(row, dict) or not isinstance(row.get("url"), str):
+                continue
+            if row["url"].rstrip("/") != url.rstrip("/"):
+                continue
+            content = row.get("raw_content")
+            if isinstance(content, str) and content.strip():
+                return {"text": content[:500_000], "published_date": published}
+        raise HTTPException(424, "No readable text for the selected source.")

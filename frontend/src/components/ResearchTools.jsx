@@ -199,6 +199,10 @@ export function Report({ data }) {
           <blockquote>{c.quote}</blockquote>
         </section>)}
         <p>Quotation matching does not establish the accuracy of the interpretation.</p>
+      </> : ai?.status === "general_answer" ? <>
+        <h2>Unverified AI answer · {ai.model}</h2>
+        <p style={{ whiteSpace: "pre-wrap" }}>{ai.answer}</p>
+        <p>{ai.message}</p>
       </> : <p>{ai?.message || "No generated answer available."}</p>}
       <h2>Saved evidence ({report.evidence.length})</h2>
       {report.evidence.map(e => <section key={e.citation_id}>

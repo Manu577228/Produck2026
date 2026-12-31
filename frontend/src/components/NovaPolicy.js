@@ -68,6 +68,8 @@ export function describeNova(event, facts = {}) {
       return need(12, "Web discovery needs attention", `Web discovery reported an error.${passages ? ` You still have ${plural(passages,"saved passage")} to review.` : ""} Check the backend and Produck connector before retrying web search.`, statusAction);
     case "research-restored":
       return need(16, "This is a saved report", "You're viewing a historical snapshot, not a fresh web search. Its saved evidence can still be checked if the source exists. Run a new research question to refresh the report.", researchInput);
+    case "research-unverified":
+      return milestone(11, "Unverified AI answer", "The model answered from general knowledge. No citations were checked. Treat this answer as a starting point and verify important facts with sources.", jump("Read the answer", ".ai-answer-general"));
     case "research-empty":
       return need(9, results ? "Web pages found, but no saved evidence" : "No matching evidence", results
         ? `Proofline discovered ${plural(results,"web result")} but found no matching saved passages. Inspect a source to collect evidence before relying on its snippet.`

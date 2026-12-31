@@ -216,3 +216,17 @@
     height: 38px;
   }
 }
+
+.ai-general-text { white-space: pre-wrap; }
+.ai-unverified-badge {
+  background: #fff0c2;
+  color: #713f12;
+  padding: 7px 14px;
+  font-size: 13px;
+  border-radius: 20px;
+  font-weight: 700;
+}
+:root[data-theme="dark"] .ai-unverified-badge {
+  background: #f6d98b;
+  color: #422706;
+}

@@ -27,7 +27,7 @@ class EnglishLanguageContractTests(unittest.TestCase):
             "source": 1,
             "quote": quotation,
         }]})
-        with patch("app.evidence_ai.urlopen", return_value=ollama_response(model_response)) as send:
+        with patch("app.ai_service.urlopen", return_value=ollama_response(model_response)) as send:
             result = generate_from_evidence("¿Qué hace la fotosíntesis?", [SimpleNamespace(passage=quotation)])
         payload = json.loads(send.call_args.args[0].data)
         self.assertIn("Every summary and claim explanation must be in English", payload["system"])

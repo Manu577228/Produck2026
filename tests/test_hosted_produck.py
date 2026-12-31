@@ -1,0 +1,37 @@
+import unittest
+from unittest.mock import patch
+
+from app import hosted_produck
+from app.guest_session import current_guest
+
+
+class HostedProduckTests(unittest.IsolatedAsyncioTestCase):
+    async def test_search_discovers_exact_route_and_calls_basic(self):
+        token = current_guest.set("test-owner")
+        hosted_produck._routes.clear()
+        self.addCleanup(current_guest.reset, token)
+        self.addCleanup(hosted_produck._routes.clear)
+        self.addCleanup(hosted_produck._candidates.clear)
+        with patch("app.hosted_produck._json", side_effect=[
+            {"candidates": [{"method": "POST", "path": "/unrelated", "routeId": "no"},
+                            {"method": "POST", "path": "/search", "routeId": "tavily-search"}]},
+            {"routeId": "tavily-search"},
+            {"data": {"results": [{"url": "https://example.com/", "title": "Example",
+                                    "content": "Search result"}]}}
+        ]) as send:
+            rows = await hosted_produck.request("find", query="passkeys", count=5)
+        self.assertEqual(rows[0]["snippet"], "Search result")
+        self.assertEqual(send.call_args_list[0].args, ("search", {"query": "/search", "provider": "tavily"}))
+        self.assertEqual(send.call_args_list[1].args, ("routes/tavily-search",))
+        body = send.call_args_list[2].args[1]
+        self.assertEqual(body["route_id"], "tavily-search")
+        self.assertEqual(body["body"]["search_depth"], "basic")
+        self.assertFalse(body["body"]["include_raw_content"])
+
+    async def test_extraction_requires_current_guest_search_result(self):
+        token = current_guest.set("another-owner")
+        self.addCleanup(current_guest.reset, token)
+        from fastapi import HTTPException
+        with self.assertRaises(HTTPException) as failure:
+            await hosted_produck.request("inspect", query="passkeys", url="https://example.com/")
+        self.assertEqual(failure.exception.status_code, 409)

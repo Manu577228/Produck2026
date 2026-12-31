@@ -6,6 +6,8 @@ import secrets
 
 from fastapi import APIRouter, HTTPException, WebSocket, WebSocketDisconnect
 
+from . import hosted_produck
+
 router = APIRouter()
 _connector: WebSocket | None = None
 _serial = asyncio.Lock()
@@ -40,11 +42,16 @@ async def connect_produck(socket: WebSocket):
 
 @router.get("/v1/produck/status", tags=["Web search"])
 async def status():
+    if hosted_produck.configured():
+        return {"connected": bool(hosted_produck._routes), "configured": True,
+                "transport": "hosted REST", "tools": ["TAVILY_SEARCH", "TAVILY_EXTRACT"]}
     return {"connected": _connector is not None, "transport": "local MCP",
             "tools": ["TAVILY_SEARCH", "TAVILY_EXTRACT"] if _connector else []}
 
 
 async def request(operation: str, **data):
+    if hosted_produck.configured():
+        return await hosted_produck.request(operation, **data)
     job = secrets.token_hex(12)
     try:
         async with asyncio.timeout(45), _serial:

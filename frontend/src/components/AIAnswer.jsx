@@ -11,7 +11,9 @@ function AIAnswer({ answer }) {
   if (!answer) return null;
 
   const copyAnswer = async () => {
-    const text = answer.claims
+    const text = answer.status === "general_answer"
+      ? "Unverified AI answer — no citations checked.\n\n" + answer.answer
+      : answer.claims
       .map((claim, index) =>
         `${claim.text} [${index + 1}]\n${claim.url}`
       )
@@ -27,6 +29,29 @@ function AIAnswer({ answer }) {
       setCopyError(true);
     }
   };
+
+  if (answer.status === "general_answer") {
+    return (
+      <section className="ai-answer-panel ai-answer-general">
+        <div className="ai-answer-header">
+          <div className="ai-answer-title">
+            <span className="ai-answer-icon"><AppIcon name="sparkle" size={24} /></span>
+            <div><h2>AI answer</h2><p>General model knowledge · Unverified</p></div>
+          </div>
+          <button className="ai-copy-button" onClick={copyAnswer}>
+            <AppIcon name={copied ? "check" : "copy"} size={16} /> {copied ? "Copied" : "Copy answer"}
+          </button>
+        </div>
+        {copyError && <p role="alert">Unable to copy the answer.</p>}
+        <div className="ai-answer-body"><p className="ai-general-text">{answer.answer}</p></div>
+        <div className="ai-answer-metadata">
+          <span className="ai-model-badge">{answer.model}</span>
+          <span className="ai-unverified-badge"><AppIcon name="info" size={16} /> Unverified · 0 citations checked</span>
+        </div>
+        <p className="ai-answer-disclaimer">{answer.message}</p>
+      </section>
+    );
+  }
 
   if (answer.status !== "ready") {
     return (
