@@ -40,12 +40,12 @@ function inlineMarkdown(value, depth = 0) {
 function MarkdownAnswer({ text }) {
   // Some providers return Markdown with escaped punctuation and HTML-space entities.
   // Normalize presentation only; keep the original answer untouched for copying.
+  // Decode escaped Markdown punctuation without changing the copyable source.
   const normalized = String(text ?? "")
-    .replace(/\\r\\n?/g, "\\n")
+    .replace(/\r\n?/g, "\n")
     .replace(/&(?:#x20|#32|nbsp);/gi, " ")
-    .replace(/\\\\([\\\\`*_{}\\[\\]()#+.!|>~-])/g, "$1")
-    .replace(/(^|\\n)\\s*\\d+\\.\\s+(?=\\S)/g, "const lines = String(text ?? "").replace(/\r\n?/g, "\n").split("\n");");
-  const lines = normalized.split("\\n");
+    .replace(/\\([\\\`*_{}\[\]()#+.!|>~-])/g, "$1");
+  const lines = normalized.split("\n");
   const blocks = [];
   const fence = /^\s*(?:\x60{3,}|~{3,})/;
   const heading = /^\s*(#{1,6})\s+(.+?)\s*#*\s*$/;
@@ -87,25 +87,25 @@ function MarkdownAnswer({ text }) {
     if (item) {
       const ordered = Boolean(item[1]);
       const items = [];
-      const indent = line.match(/^\\s*/)[0].length;
+      const indent = line.match(/^\s*/)[0].length;
       while (i < lines.length) {
         const current = lines[i];
         if (!current.trim()) {
-          if (i + 1 < lines.length && /^\\s*(?:\\d+[.)]|[-+*])\\s+/.test(lines[i + 1])) { i++; continue; }
+          if (i + 1 < lines.length && /^\s*(?:\d+[.)]|[-+*])\s+/.test(lines[i + 1])) { i++; continue; }
           break;
         }
         const match = current.match(list);
-        const currentIndent = current.match(/^\\s*/)[0].length;
+        const currentIndent = current.match(/^\s*/)[0].length;
         if (!match || currentIndent !== indent || Boolean(match[1]) !== ordered) break;
         i++;
         const children = [];
         while (i < lines.length) {
           const next = lines[i];
           if (!next.trim()) {
-            if (i + 1 < lines.length && lines[i + 1].match(/^\\s*/)[0].length > indent) { i++; continue; }
+            if (i + 1 < lines.length && lines[i + 1].match(/^\s*/)[0].length > indent) { i++; continue; }
             break;
           }
-          const nextIndent = next.match(/^\\s*/)[0].length;
+          const nextIndent = next.match(/^\s*/)[0].length;
           if (nextIndent <= indent) break;
           children.push(next.slice(Math.min(nextIndent, indent + 2)));
           i++;
@@ -113,7 +113,7 @@ function MarkdownAnswer({ text }) {
         items.push({ label: match[3], children });
       }
       const Tag = ordered ? "ol" : "ul";
-      blocks.push(<Tag key={start} {...(ordered ? {start:Number(item[1])} : {})} style={{...blockStyle,paddingInlineStart:"1.5em",listStyleType:ordered?"decimal":"disc"}}>{items.map((x,j)=><li key={j} style={{margin:".4em 0",lineHeight:1.7}}>{inlineMarkdown(x.label)}{x.children.length > 0 && <MarkdownAnswer text={x.children.join("\\n")} />}</li>)}</Tag>);
+      blocks.push(<Tag key={start} {...(ordered ? {start:Number(item[1])} : {})} style={{...blockStyle,paddingInlineStart:"1.5em",listStyleType:ordered?"decimal":"disc"}}>{items.map((x,j)=><li key={j} style={{margin:".4em 0",lineHeight:1.7}}>{inlineMarkdown(x.label)}{x.children.length > 0 && <MarkdownAnswer text={x.children.join("\n")} />}</li>)}</Tag>);
       continue;
     }
 
