@@ -112,7 +112,7 @@ function AIAnswer({ answer }) {
       ? "Unverified AI answer — no citations checked.\n\n" + answer.answer
       : answer.claims
       .map((claim, index) =>
-        `${inlineMarkdown(claim.text)} [${index + 1}]\n${claim.url}`
+        `${claim.text} [${index + 1}]\n${claim.url}`
       )
       .join("\n\n");
 
@@ -190,7 +190,7 @@ function AIAnswer({ answer }) {
         {answer.claims.map((claim, index) => (
           <p key={`${claim.citation_id}-${index}`}>
 
-            {claim.text}
+            {inlineMarkdown(claim.text)}
 
             <a
               className="ai-reference"
