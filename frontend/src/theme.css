@@ -45,7 +45,7 @@
 :root[data-theme="dark"] :is(.pl-workflow-card,.pl-art,.pl-evidence-meta > span,.pl-eyebrow,.pl-form-symbol,.pl-source-domain .pl-icon,.pl-art-spark,.pl-art-stamp,.source-rank,.citation-badge,.saved-badge,.passage-count,.extracted-label,.freshness,.freshness-badge,.pl-freshness,.pl-citation-id,.pl-notes-icon) {
   color:#161923;
 }
-:root[data-theme="dark"] .pl-workflow-card small {color:#23212a;}
+:root[data-theme="dark"] .pl-workflow-card small {color:var(--pl-muted);}
 :root[data-theme="dark"] .pl-workflow-icon {background:#f8f4ea;color:#161923;}
 :root[data-theme="dark"] .pl-evidence-meta .pl-offset {background:#303849;color:#f4f6fc;}
 :root[data-theme="dark"] :is(.pl-evidence-notes,.research-warning,.extraction-warning,.notice) {
@@ -103,3 +103,18 @@
 :root[data-theme="dark"] .pl-guest-access small {color:var(--pl-muted);}
 :root[data-theme="dark"] :is(.freshness.recent,.freshness.older,.freshness.stale,.freshness.future_date,.freshness.unknown) {color:#171614;}
 :root[data-theme="dark"] :is(.source-rank,.result-count,.freshness-badge) {background:#303849;color:#f4f6fc;}
+
+/* High-specificity surface rules: never place dark foreground on a dark panel. */
+:root[data-theme="dark"] :is(.pl-workflow-card,.pl-workflow-card strong,.pl-workflow-card small,.pl-workflow-card > .pl-icon,.pl-eyebrow,.pl-evidence-meta > span,.pl-source-domain,.pl-source-domain .pl-icon,.pl-freshness,.pl-citation-id,.pl-notes-icon,.freshness-badge,.result-count,.source-rank) {color:#f4f6fc;}
+:root[data-theme="dark"] :is(.pl-workflow-search,.pl-workflow-evidence,.pl-workflow-library) {background:#263044;}
+:root[data-theme="dark"] .pl-workflow-icon {background:#39465c;color:#f4f6fc;}
+:root[data-theme="dark"] :is(.research-page,.search-page,.library-page,.shell,.pl-route,.research-output,.search-results,.library-grid) :is(h1,h2,h3,h4,p,label,strong,blockquote) {color:inherit;}
+:root[data-theme="dark"] :is(.research-page,.search-page,.library-page,.shell) :is(.research-form,.search-form,.search-box,.filter-panel,.library-card,.source-card,.research-passage,.ai-answer-panel,.ai-source-card,.verified-citation,.passage-card,.extracted-evidence,.evidence,.library-stat,.library-empty,.search-empty,.result-card,.empty,.pl-tools,.pl-history) {color:#f4f6fc;background:#202531;}
+:root[data-theme="dark"] :is(.ai-answer-panel,.ai-source-card) :is(h2,h3,p,blockquote,a:not(.ai-reference)) {color:#f4f6fc;}
+:root[data-theme="dark"] .ai-answer-panel .ai-source-heading a {color:#d0c3ff;}
+:root[data-theme="dark"] :is(.research-form,.search-form,.filter-panel,.library-card,.source-card,.research-passage,.ai-answer-panel) :is(input:not([type=checkbox]),textarea,select) {background:#151b26;color:#f4f6fc;}
+:root[data-theme="dark"] :is(.pl-example-row button,.pl-theme-toggle,.pl-history-button) {background:#303849;color:#f4f6fc;}
+:root[data-theme="dark"] :is(.pl-example-row button,.pl-theme-toggle,.pl-history-button):hover {background:#f5cb52;color:#171614;}
+:root[data-theme="dark"] :is(.research-error,.library-error,.inspection-error,.notice.error) {color:#ffd5df;background:#44262f;}
+:root[data-theme="dark"] :is(.research-warning,.ai-answer-unavailable,.notice:not(.error)) {color:#fff0c3;background:#3b3321;}
+:root[data-theme="dark"] :is(.saved-badge,.passage-count,.extracted-label) {color:#183923;background:#b9eac9;}
