@@ -18,10 +18,23 @@ function inline(source) {
 }
 
 function MarkdownAnswer({ text }) {
-  const cleaned = String(text ?? "")
+  // Some model providers return Markdown escaped for transport (\\*\\*bold\\*\\*,
+  // 1\\. and &#x20;). Normalize the display copy, not the saved answer.
+  const decoded = String(text ?? "")
     .replace(/\r\n?/g, "\n")
-    .replace(/&(?:nbsp|#32|#x20);/gi, " ")
-    .replace(/\\([\\*_{}\[\]()#+.!|>~-])/g, "$1");
+    .replace(/&(?:nbsp|#0*32|#x0*20);/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">");
+  let cleaned = decoded;
+  for (let pass = 0; pass < 3; pass++) {
+    const next = cleaned.replace(/\\([\\*_{}\[\]()#+.!|>~-])/g, "$1");
+    if (next === cleaned) break;
+    cleaned = next;
+  }
+  cleaned = cleaned
+    .replace(/[ \t]+\n/g, "\n")
+    .replace(/^[ \t]+(?=(?:[-*+]|\d+[.)])\s)/gm, "");
   const lines = cleaned.split("\n");
   const blocks = [];
   const listItem = /^(\s*)(\d+[.)]|[-+*])\s+(.+)$/;
