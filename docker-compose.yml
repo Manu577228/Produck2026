@@ -14,6 +14,22 @@ services:
     volumes:
       - proofline-ollama:/root/.ollama
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  ollama-pull:
+    image: ollama/ollama:latest
+    entrypoint: ["/bin/sh", "-c"]
+    command: ["ollama pull ${OLLAMA_MODEL:-qwen2.5:1.5b}"]
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+    depends_on:
+      ollama:
+        condition: service_healthy
+    restart: "no"
 
   postgres:
     image: postgres:16
@@ -47,11 +63,15 @@ services:
       - "127.0.0.1:8000:8000"
     environment:
       DATABASE_URL: *local-url
+      OLLAMA_URL: http://ollama:11434
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:1.5b}
       EVIDENCE_API_KEY: ${EVIDENCE_API_KEY:-}
       PROOFLINE_CONNECTOR_TOKEN: ${PROOFLINE_CONNECTOR_TOKEN:-}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173}
     depends_on:
       migrate:
+        condition: service_completed_successfully
+      ollama-pull:
         condition: service_completed_successfully
 
 volumes:
