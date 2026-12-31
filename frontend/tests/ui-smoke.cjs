@@ -80,7 +80,7 @@ async function start() {
  await page.locator('.pl-art').hover({position:{x:75,y:70}});await page.waitForTimeout(280);assert.notEqual(await page.locator('.pl-art-stage').evaluate(el=>getComputedStyle(el).transform),'none');
  await page.getByRole('button',{name:'How do vector databases work?'}).click();assert.equal(await page.locator('#research-question').inputValue(),'How do vector databases work?');
  await page.getByRole('button',{name:'Ask Proofline'}).click();
- await page.locator('.pl-quack-loader').waitFor(); assert.equal(await page.locator('.pl-quack-art').count(),1);
+ await page.locator('.pl-quack-loader').waitFor({timeout:10000}).catch(async error=>{console.log('Research debug',JSON.stringify({errors,failed,requests,body:(await page.locator('body').innerText()).slice(-2500)}));throw error;}); assert.equal(await page.locator('.pl-quack-art').count(),1);
  assert.equal(await page.locator('.nv-nudge,.nv-media video').count(),0,'routine loading remains quiet');
  assert.match(await page.locator('.pl-quack-hop').first().evaluate(el=>getComputedStyle(el).animationName),/duck/);
  await screenshot(page,'quack-loader.png');await page.getByRole('heading' ,{name:'AI answer',exact:true}).waitFor();assert.equal(await page.locator('.pl-quack-loader').count(),0);assert.equal(requests.find(r=>r.path==='/v1/research').body.question,'How do vector databases work?');
