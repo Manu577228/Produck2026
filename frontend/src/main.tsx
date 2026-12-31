@@ -1,4 +1,5 @@
 import React from "react";
+try { const saved = localStorage.getItem("proofline-theme"); document.documentElement.dataset.theme = saved === "light" || saved === "dark" ? saved : (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"); } catch { document.documentElement.dataset.theme = "light"; }
 import ReactDOM from "react-dom/client";
 import AppRouter from "./AppRouter";
 import "@fontsource-variable/space-grotesk";
@@ -11,3 +12,5 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
     <AppRouter />
   </React.StrictMode>
 );
+
+import "./theme.css";
