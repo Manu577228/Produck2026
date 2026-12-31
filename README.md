@@ -1,81 +1,207 @@
-# Proofline • Produck search and evidence
+<div align="center">
 
-Proofline discovers pages via Produck MCP, saves selected text to PostgreSQL and returns matching quotations with their source and position.
+<img src="frontend/public/illustrations/research-duck.webp" alt="Proofline research duck" width="180" />
 
-## Search the web with Produck
+# Proofline
 
-Open this folder in VS Code. You need Docker Desktop, Python 3.12 and a linked Produck plugin on the Mac. Run the following command in the integrated terminal.
+### Ask anything. Prove everything.
 
-```sh
-bash scripts/produck.sh
-```
+**An evidence-first AI research workspace powered by Produck.**
 
-Leave the terminal open. The launcher prepares an isolated Python environment for the connector. It starts the installed Produck MCP command, discovers Tavily Search and Extract and starts the Compose services. The connector establishes an authenticated WebSocket to the API on 127.0.0.1. Docker receives a temporary connector secret. Your Produck credentials stay with the installed plugin.
+Built by **Team Cupcake** for **Quackathon 2026**
 
-When you see **Produck connected**, open a second terminal in this folder.
+[Live application](https://proofline-web-2026.onrender.com) · [API documentation](https://proofline-api-2026.onrender.com/docs) · [System health](https://proofline-api-2026.onrender.com/health)
 
-```sh
-python3 scripts/search.py "How does FastAPI validate request bodies?" --role engineering
-```
+[![Backend CI](https://github.com/Manu577228/Produck2026/actions/workflows/backend-ci.yml/badge.svg)](https://github.com/Manu577228/Produck2026/actions/workflows/backend-ci.yml)
+[![Frontend CI](https://github.com/Manu577228/Produck2026/actions/workflows/frontend-ci.yml/badge.svg)](https://github.com/Manu577228/Produck2026/actions/workflows/frontend-ci.yml)
 
-Choose a page number to extract and save. Choose a passage number to reopen its citation from PostgreSQL. Press Return at either prompt to exit. The terminal display tidies whitespace. The JSON response preserves the exact quote.
+</div>
 
-### Agent API
+## The problem
 
-Use [Swagger](http://127.0.0.1:8000/docs) or an HTTP client. If you enable `EVIDENCE_API_KEY`, export it to the CLI shell or set the HTTP header `X-API-Key`.
+AI makes information easy to generate, but difficult to audit. A plausible answer may contain unsupported claims, invented citations, or outdated information. Traditional search, meanwhile, leaves users to manually collect, compare and organize evidence across dozens of tabs.
 
-| Request | Input and behavior |
+**Proofline bridges the gap between AI answers and reproducible evidence.** It gives researchers a workspace to discover web sources, extract original passages, build a searchable evidence library, verify quotations against stored text, and generate research reports without pretending that unsupported answers are verified.
+
+## What we built
+
+| Feature | What it does |
 | --- | --- |
-| `GET /v1/produck/status` | Shows whether the local connector completed discovery and connected to FastAPI. |
-| `POST /v1/find` | Send `{"query":"How does FastAPI validate request bodies?","role":"engineering","freshness":"any","limit":5}`. Returns URL candidates and a reason for each rank. |
-| `POST /v1/inspect` | Paste a result's `inspect` object. This sends the URL and query to Tavily through Produck and stores up to three selected text chunks as one source. It returns matching passages, offsets, character counts, elapsed time and warnings. |
-| `POST /v1/open` | Send the inspection's `url` and a `slice_id` equal to the passage's `citation_id`. Reads the saved snapshot, checks the URL and compares the exact stored substring. |
+| 🔎 **Produck-powered web discovery** | Searches the web, ranks results by relevance and authority, and offers role, publication-date and result-count filters. |
+| 📑 **Evidence extraction** | Inspects selected sources and stores meaningful passages rather than relying only on short search snippets. |
+| 🧾 **Citation verification** | Reopens a citation and checks that its source URL and exact saved text agree with the stored snapshot. |
+| 🤖 **Evidence-aware AI research** | Searches saved passages first, optionally discovers web results and extracts sources, then generates explanations with checked quotations when available. |
+| ⚠️ **Transparent AI fallback** | General knowledge or search-provider synthesis is explicitly labeled unverified when supporting citations cannot be checked. |
+| 📚 **Research library** | Saves sources for later retrieval and inspection; supports source deletion and research history. |
+| 🎙️ **Nova guide** | Contextual video-based assistant with guided explanations, research-state feedback and accessible voice input where supported by the browser. |
+| ✋ **Guest palm gesture** | An optional interactive open-palm gesture using browser-side hand landmarks. It unlocks the guest experience; it is not biometric identity verification. |
+| 📄 **Research reports** | Review findings, supporting passages and source links, and print or save the report as PDF. |
+| 🎨 **Product experience** | Responsive React workspace, theme switching, motion, illustrated empty states, Hugeicons and clear error handling. |
 
-Results can be inspected for 15 minutes while the connector keeps them in its recent URL list (128 entries). A new connector starts with an empty list. Saved quotes remain available through `open` until you delete the source via `DELETE /v1/sources/{source_id}`.
+## Try it as a judge
 
-### What the results mean
+1. Open [Proofline](https://proofline-web-2026.onrender.com). The hosted backend may need a short warm-up.
+2. Start a guest session and, if desired, try the palm gesture (camera permission is required; landmarks are processed in the browser).
+3. Open **Web search**. Search for `How does FastAPI validate request bodies?` with the Engineering role and Any time freshness.
+4. Choose a result and inspect its evidence. Read the extracted text and select **Verify citation**.
+5. Open **Saved sources** to revisit the evidence library.
+6. Go to **Research**, ask a question, and optionally enable web search and automatic extraction.
+7. Review the AI answer, supporting passages, verification status and Nova's guidance. Save a report using the print/PDF action.
 
-- Roles are general, engineering, security and sales. Keywords can move a result up to two positions in the Tavily ranking.
-- The managed search tool has no strict date filter. The day, week, month and year options add a date hint. Known out-of-window dates are excluded and undated candidates appear after dated ones. Extracts retain an unknown publication date. Saving a page does not establish its publication date.
-- Search snippets and page text are untrusted. Pattern checks can miss instructions or exclude legitimate discussion. The connector exposes only search and extraction. Text is never executed.
-- The extract may omit parts of the original page. Offsets and character counts refer to that saved extract. Counts exclude JSON overhead. A matching quotation establishes what the saved text says. Check whether it supports the requested claim.
-- A missing or restricted page yields an error. If no eligible passage matches a query, the response includes `no_match`. An exact match in storage says nothing about subsequent changes on the live page.
+**Demo video:** The Quackathon submission includes a three-minute walkthrough of the guest experience, web search, citation checks, library, AI research, report export and Nova.
 
-### Local operation
+> The hosted demo depends on configured providers and available quotas. A search or model failure is surfaced as a status or warning rather than disguised as verified evidence.
 
-Use Ctrl+C to stop the connector. Saved-source search still runs in Docker. Restart with `bash scripts/produck.sh` after recreating Compose containers. If a connection fails, check that Docker Desktop is running, Produck is linked, and port 8000 is available. Run `docker compose logs --tail=20 api` for API startup errors.
+## How Proofline works
 
-This connector targets the local single-worker Docker setup. A hosted deployment needs a separately configured remote integration. Do not publish the local connector or copy your Produck configuration into the Docker image.
+```mermaid
+flowchart TD
+    U[Researcher] --> UI[React workspace]
+    UI --> API[FastAPI]
+    API --> E[Search saved evidence]
+    E --> DB[(PostgreSQL)]
+    E --> R{Enough matching evidence?}
+    R -->|Yes| A[Evidence-aware AI]
+    R -->|No and web allowed| P[Produck]
+    P --> T[Tavily search and extraction]
+    P --> F[Supported extraction fallback]
+    T --> S[Source snapshot and passages]
+    F --> S
+    S --> DB
+    S --> A
+    A --> C[Check quotations against saved text]
+    C -->|Match| V[Answer with checked citations]
+    C -->|Missing or unsupported| W[Unverified answer or explicit warning]
+    R -->|No and web disabled| W
+    V --> UI
+    W --> UI
+```
 
-## Start only the saved-source API and database
+### Evidence lifecycle
 
-Open the folder containing `docker-compose.yml`. With Docker Desktop running, use the integrated terminal.
+- **Discover:** Produck obtains candidate URLs; snippets are treated as discovery data, not verified citations.
+- **Inspect:** Retrieve source text, reject unusable extracts and store a snapshot with original passage offsets.
+- **Retrieve:** PostgreSQL full-text search and bounded ranking surface passages relevant to a question.
+- **Generate:** The language model receives selected passages as untrusted data and returns structured claims with quotations.
+- **Verify:** Proofline compares quotations with the original saved passage and reopens the citation before attaching it to an answer.
+- **Review:** A quotation match proves textual provenance, not that a statement is true. Users can inspect the underlying evidence and decide whether the interpretation is supported.
 
-```sh
+## Produck integration
+
+Produck is a core part of the source-discovery workflow, not simply a branding integration.
+
+- **Hosted:** The backend uses the official [Produck API](https://agentic.tryproduck.com/quickstart), discovering and invoking the basic Tavily search and extract routes. Supported extraction fallback paths are handled by the backend.
+- **Local:** The launcher discovers the installed Produck MCP tools and connects the local process to FastAPI over an authenticated WebSocket.
+- **Consent and scope:** Web research is opt-in in automatic research; saved-source retrieval can operate without a live web provider.
+- **Graceful degradation:** Provider authorization, quota, and extraction failures are handled explicitly. A genuine provider-generated search answer may be shown as unverified; short snippets are never presented as verified page extracts.
+
+See [hosted_produck.py](app/hosted_produck.py), [transport.py](app/transport.py), [discovery.py](app/discovery.py) and [auto_research.py](app/auto_research.py).
+
+## Technology stack
+
+| Layer | Technologies |
+| --- | --- |
+| Frontend | React 19, TypeScript/JavaScript, Vite, CSS/Tailwind, Motion, Hugeicons |
+| Backend | Python 3.12, FastAPI, Pydantic |
+| Data | PostgreSQL 16, full-text search, versioned SQL migrations, Neon-compatible database configuration |
+| Search and extraction | Produck hosted API / MCP, Tavily, supported extraction alternatives |
+| AI synthesis | Groq or local Ollama, structured claim generation, exact-quote checking |
+| Guide and interaction | Nova contextual media, browser voice input, MediaPipe Hands |
+| Deployment | Render static site and API service |
+| Testing | Python unittest, Playwright smoke tests, GitHub Actions |
+
+## Run locally
+
+### Prerequisites
+
+- Git, Docker Desktop, Python 3.12+
+- Node.js 20+ and npm
+- A configured Produck connection for live discovery; Groq credentials or local Ollama for AI generation
+
+```bash
+git clone https://github.com/Manu577228/Produck2026.git
+cd Produck2026
+cp .env.example .env
 docker compose up -d --build
 ```
 
-PostgreSQL 16 starts first. The migration job applies any pending files and exits. FastAPI then starts at [localhost:8000/docs](http://localhost:8000/docs). The API reloads when you edit Python files under `app/`. Compose uses a local database even when you have a Neon URL in your shell.
+In another terminal:
 
-If you already have a starter database under a different Compose project name, use `docker compose -p YOUR_OLD_PROJECT up -d --build` to reuse its volume. The default project name is `proofline-starter`. Stop older API processes on port 8000 before starting a second copy.
+```bash
+cd frontend
+npm ci
+npm run dev
+```
 
-| Task | Terminal command |
+Open [localhost:5173](http://localhost:5173). API Swagger is available at [localhost:8000/docs](http://localhost:8000/docs).
+
+**Local Produck MCP:** On a Mac with the Produck plugin linked, use the launcher instead of starting a duplicate API stack:
+
+```bash
+bash scripts/produck.sh
+```
+
+Keep that terminal running. When it reports that Produck is connected, try:
+
+```bash
+python3 scripts/search.py "How does FastAPI validate request bodies?" --role engineering
+```
+
+**Run Python directly:** With a PostgreSQL database available, create a virtual environment and run:
+
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m app.migrate
+python -m uvicorn app.main:app --reload
+```
+
+## Configuration and deployment
+
+Keep backend secrets in environment variables; never commit a real `.env` or expose credentials through a Vite variable.
+
+| Environment variable | Purpose |
 | --- | --- |
-| See the migration output | `docker compose logs migrate` |
-| Open a PostgreSQL prompt | `docker compose exec postgres psql -U postgres -d proofline` |
-| Follow API logs | `docker compose logs -f api` |
-| Stop the stack and retain saved sources | `docker compose down` |
+| `DATABASE_URL` | PostgreSQL connection; pooled Neon connection supported. |
+| `DATABASE_URL_UNPOOLED` | Direct connection for migration jobs on the same database. |
+| `CORS_ORIGINS` | Comma-separated allowed frontend origins. |
+| `APP_ENV` | Set to `production` for hosted production behavior. |
+| `EVIDENCE_API_KEY` | Backend API key; required in production. |
+| `SESSION_SIGNING_KEY` | Secret of at least 32 characters for production guest sessions. |
+| `RATE_LIMIT_ENABLED` | Enables rate-limit middleware when set to `true`. |
+| `PRODUCK_API_KEY` | Hosted Produck credential; server-side only. |
+| `PRODUCK_API_BASE_URL` | Official hosted base URL; defaults to `https://agentic.tryproduck.com/api/v1`. |
+| `AI_PROVIDER` | `groq` or `ollama`; defaults to Groq if a key is present. |
+| `GROQ_API_KEY`, `GROQ_MODEL` | Groq credentials and selected model. |
+| `OLLAMA_URL`, `OLLAMA_MODEL` | Local Ollama service and model when using Ollama. |
+| `VITE_API_URL` | Public API URL for the frontend build (not a secret). |
 
-## Review the component
+The repository is deployed to Render as a Python API and a static Vite frontend. Apply database migrations before starting the API. Build the frontend from `frontend/` with `npm ci && npm run build`, publish `dist/`, and configure SPA routing to serve `index.html` for client-side routes. Configure the API's CORS origin to match the deployed frontend.
 
-1. [001_sources.sql](migrations/001_sources.sql) creates or adopts the starter table. It converts legacy ISO date strings and preserves source IDs.
-2. [002_passages.sql](migrations/002_passages.sql) links each quote to its source and indexes words with PostgreSQL full-text search. Deleting the source also deletes its passages.
-3. [migrate.py](app/migrate.py) tracks the SQL checksums in `proofline_migrations` and indexes previous sources. Pending changes commit together. If one fails, the transaction rolls back. Add a new numbered file for future schema changes.
-4. [passages.py](app/passages.py) records the original text and offsets of each eligible passage. [main.py](app/main.py) searches the index, then ranks a bounded set of candidates by term coverage and density.
+Do not expose the local connector or its credentials to the public network. Hosted search uses the server-side Produck integration.
 
-## Add a page
+## API reference
 
-In the [API docs](http://localhost:8000/docs), open `POST /v1/sources`, choose **Try it out**, enter the following fictional example and click **Execute**.
+Interactive reference: [Swagger](http://localhost:8000/docs). Obtain a guest session as required; use the configured `X-API-Key` where API-key enforcement is enabled.
+
+| Method | Route | Purpose |
+| --- | --- | --- |
+| GET | `/health` | Backend/database availability |
+| POST | `/v1/session` | Establish a signed guest session |
+| GET | `/v1/produck/status` | Connector status |
+| POST | `/v1/find` | Discover and rank source URLs |
+| POST | `/v1/inspect` | Extract, save and inspect source evidence |
+| POST | `/v1/open` | Reopen a citation against saved text |
+| POST | `/v1/sources` | Add a supplied source |
+| GET | `/v1/sources` | List saved sources |
+| DELETE | `/v1/sources/{source_id}` | Delete a source and its passages |
+| POST | `/v1/answer` | Retrieve supporting saved passages |
+| POST | `/v1/research` | Research using saved evidence, optional web search and AI synthesis |
+
+### Reproduce a citation without a web provider
+
+Use Swagger to add this fictional test source via `POST /v1/sources`:
 
 ```json
 {
@@ -86,52 +212,81 @@ In the [API docs](http://localhost:8000/docs), open `POST /v1/sources`, choose *
 }
 ```
 
-Open `POST /v1/answer` and submit the question below.
+Then call `POST /v1/answer` with:
 
 ```json
-{
-  "question": "When do download links expire?",
-  "limit": 3
-}
+{"question": "When do download links expire?", "limit": 3}
 ```
 
-The matching quote is **Download links expire after 24 hours.** The API returns the source, date, fit score and citation ID. The offsets use Unicode characters, starting at zero with an exclusive end. In Python, `content[start_char:end_char]` gives the quote. Each passage has at most 800 characters. Identical quotes at different positions have distinct IDs. Earlier starter citation IDs change on migration.
+The matching passage should include **Download links expire after 24 hours.** Reopen its citation ID and URL via `POST /v1/open`. This demonstrates extraction-independent provenance verification against a known saved snapshot.
 
-Omit `source_ids` or pass an empty list to search all saved sources. Use `GET /v1/sources` to find IDs. `DELETE /v1/sources/{source_id}` removes the selected page and its quotes.
+## Repository structure
 
-For manually submitted sources, the URL is supplied by the caller. Proofline does not fetch it on import. A small set of patterns excludes some instruction-like passages. Keep treating all retrieved text as untrusted. Relevance scores measure keyword fit, and freshness uses the supplied publication date.
-
-## Optional React UI
-
-With Node.js 20 or newer, open a second terminal.
-
-```sh
-cd frontend
-npm install
-npm run dev
+```text
+Produck2026/
+├── app/                 FastAPI services, search, ranking, AI and session logic
+├── frontend/            React workspace, Nova, UI assets and smoke tests
+├── migrations/          Versioned PostgreSQL schema and passage indexing
+├── scripts/             Local Produck connector and command-line research
+├── tests/               API, security, evidence and reliability tests
+├── .github/workflows/   Backend and frontend CI
+├── Dockerfile
+├── docker-compose.yml
+└── README.md
 ```
 
-Open [localhost:5173](http://localhost:5173) and search your saved pages. The UI expects the API on localhost port 8000. Use `VITE_API_URL` for a different backend. The starter UI expects an empty `EVIDENCE_API_KEY`. If you enable this key, use an API client with the `X-API-Key` header. Keep secrets out of the frontend.
+## Testing and reliability
 
-## Run Python directly or use Neon
+Backend (with a working test PostgreSQL instance):
 
-For a Python 3.12 environment on macOS or Linux, start only the database service if you need local PostgreSQL. Use a separate terminal from any running API.
-
-```sh
-docker compose up -d --wait postgres
-python3.12 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
+```bash
+python -m pip install -r requirements-test.txt
 python -m app.migrate
-python -m uvicorn app.main:app --reload
+python -m unittest discover -s tests -v
 ```
 
-The Python commands load a project-root `.env` if present. Existing shell settings take precedence. Local PostgreSQL works with the defaults. For Neon, skip the Docker command and set the following values for the same branch and database before migrating.
+Frontend:
 
-| Variable | Use |
-| --- | --- |
-| `DATABASE_URL` | Pooled Neon URL for FastAPI |
-| `DATABASE_URL_UNPOOLED` | Direct Neon URL for the migration command |
-| `CORS_ORIGINS` | Comma-separated frontend origins for FastAPI |
+```bash
+cd frontend
+npm ci
+npm run build
+npx playwright install chromium
+npm run smoke
+```
 
-For a hosted release, apply the migrations separately before deploying the API. The FastAPI entry point is `app/main.py` in the repository root. Use `frontend/` for a separate Vercel frontend project.
+The repository includes tests for API integration, evidence checking, request limits and streaming, session ownership, production authentication, rate limiting, connector security, language/ranking behavior and frontend workflows. GitHub Actions runs dedicated [backend](.github/workflows/backend-ci.yml) and [frontend](.github/workflows/frontend-ci.yml) pipelines.
+
+## Trust, privacy and known limitations
+
+- Source text is untrusted. Pattern filters and model instructions reduce prompt-injection risk but cannot eliminate it.
+- Citation verification means exact text matches a saved extract, not that a claim is correct or that the live page has remained unchanged.
+- Date filters depend on available publication metadata; pages missing a date can be excluded by strict filters.
+- Guest sessions isolate saved research by signed session ownership. Palm gesture detection is browser-side interaction, not proof of a person's identity.
+- Search, extraction, and AI generation depend on external provider availability, rate limits and access. Unverified answers are deliberately labeled.
+- The current project is a hackathon prototype, not a production-grade fact-checking or biometric authentication system.
+
+## What's next
+
+- Claim-level evidence entailment and contradiction detection across independent sources.
+- Better multilingual ranking, source diversification and evaluation datasets.
+- Durable background research jobs and more robust provider observability.
+- Optional account-based research libraries and collaborative workspaces.
+
+## Team Cupcake
+
+**Manu · Abhiram · Gowri**
+
+Built for Quackathon 2026.
+
+Special thanks to Produck and the open-source ecosystem powering the project. Illustration attribution is documented in [the asset license](frontend/public/illustrations/LICENSE-getillustrations.txt).
+
+---
+
+<div align="center">
+
+**Proofline — Research with evidence.** 🐣
+
+*An answer is only the beginning. The evidence is what makes it useful.*
+
+</div>
