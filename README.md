@@ -1,21 +1,42 @@
-<div align="center">
+<p align="center">
+  <img src="docs/visuals/hero.svg" alt="Proofline — Ask anything. Prove everything. Team Cupcake, Quackathon 2026" width="100%">
+</p>
 
-<img src="frontend/public/illustrations/research-duck.webp" alt="Proofline research duck" width="180" />
+<p align="center">
+  <a href="https://proofline-web-2026.onrender.com"><b>Launch live demo</b></a> ·
+  <a href="https://proofline-api-2026.onrender.com/docs">API documentation</a> ·
+  <a href="https://proofline-api-2026.onrender.com/health">System health</a>
+</p>
 
-# Proofline
+<p align="center">
+  <a href="https://github.com/Manu577228/Produck2026/actions/workflows/backend-ci.yml"><img src="https://github.com/Manu577228/Produck2026/actions/workflows/backend-ci.yml/badge.svg" alt="Backend CI"></a>
+  <a href="https://github.com/Manu577228/Produck2026/actions/workflows/frontend-ci.yml"><img src="https://github.com/Manu577228/Produck2026/actions/workflows/frontend-ci.yml/badge.svg" alt="Frontend CI"></a>
+</p>
 
-### Ask anything. Prove everything.
+# Proofline — Quackathon 2026
 
-**An evidence-first AI research workspace powered by Produck.**
+> **One-line pitch:** Proofline turns AI research into inspectable evidence. Discover real sources with Produck, extract their original passages, generate explanations, and verify quotations against saved snapshots.
 
-Built by **Team Cupcake** for **Quackathon 2026**
+**Team Cupcake:** Manu · Abhiram · Gowri
 
-[Live application](https://proofline-web-2026.onrender.com) · [API documentation](https://proofline-api-2026.onrender.com/docs) · [System health](https://proofline-api-2026.onrender.com/health)
+### Judges: start here
 
-[![Backend CI](https://github.com/Manu577228/Produck2026/actions/workflows/backend-ci.yml/badge.svg)](https://github.com/Manu577228/Produck2026/actions/workflows/backend-ci.yml)
-[![Frontend CI](https://github.com/Manu577228/Produck2026/actions/workflows/frontend-ci.yml/badge.svg)](https://github.com/Manu577228/Produck2026/actions/workflows/frontend-ci.yml)
+| What to evaluate | Where to see it |
+| --- | --- |
+| **Problem & impact** | AI answers can sound authoritative without evidence. Proofline makes their provenance inspectable. |
+| **Innovation** | Separates source discovery, original evidence, generated explanation, and citation checking rather than treating an AI answer as proof. |
+| **Produck integration** | Live web discovery and extraction are central to the workflow; local MCP and hosted API paths are implemented. |
+| **Working product** | [Open the deployed workspace](https://proofline-web-2026.onrender.com), perform a search, inspect evidence, verify a citation, and export a report. |
+| **Engineering** | FastAPI, PostgreSQL snapshots and full-text search, guest ownership, structured AI claims, rate limits and CI. |
+| **Honesty** | Checked quotations prove textual provenance; unsupported model or search synthesis is clearly labeled unverified. |
 
-</div>
+**3-minute demo:** The submitted video follows the workflow below. For the live site, allow a short backend warm-up if needed.
+
+<p align="center">
+  <img src="docs/visuals/judge-walkthrough.svg" alt="Eight-step judge walkthrough: enter, discover, inspect, verify, save, ask, report, Nova" width="100%">
+</p>
+
+**Navigation:** [Problem](#the-problem) · [Features](#what-we-built) · [Architecture](#how-proofline-works) · [Produck](#produck-integration) · [Run locally](#run-locally) · [Testing](#testing-and-reliability) · [Team](#team-cupcake)
 
 ## The problem
 
@@ -24,6 +45,8 @@ AI makes information easy to generate, but difficult to audit. A plausible answe
 **Proofline bridges the gap between AI answers and reproducible evidence.** It gives researchers a workspace to discover web sources, extract original passages, build a searchable evidence library, verify quotations against stored text, and generate research reports without pretending that unsupported answers are verified.
 
 ## What we built
+
+<p align="center"><img src="docs/visuals/why-proofline.svg" alt="Why Proofline stands out: real discovery, provenance, uncertainty, research experience" width="100%"></p>
 
 | Feature | What it does |
 | --- | --- |
@@ -48,36 +71,28 @@ AI makes information easy to generate, but difficult to audit. A plausible answe
 6. Go to **Research**, ask a question, and optionally enable web search and automatic extraction.
 7. Review the AI answer, supporting passages, verification status and Nova's guidance. Save a report using the print/PDF action.
 
-**Demo video:** The Quackathon submission includes a three-minute walkthrough of the guest experience, web search, citation checks, library, AI research, report export and Nova.
+**Demo video:** The Quackathon submission includes a three-minute walkthrough of the guest experience, web search, citation checks, library, AI research, report export and Nova. The video is supplied with the submission; the live application above is the interactive demonstration.
 
 > The hosted demo depends on configured providers and available quotas. A search or model failure is surfaced as a status or warning rather than disguised as verified evidence.
 
 ## How Proofline works
 
-```mermaid
-flowchart TD
-    U[Researcher] --> UI[React workspace]
-    UI --> API[FastAPI]
-    API --> E[Search saved evidence]
-    E --> DB[(PostgreSQL)]
-    E --> R{Enough matching evidence?}
-    R -->|Yes| A[Evidence-aware AI]
-    R -->|No and web allowed| P[Produck]
-    P --> T[Tavily search and extraction]
-    P --> F[Supported extraction fallback]
-    T --> S[Source snapshot and passages]
-    F --> S
-    S --> DB
-    S --> A
-    A --> C[Check quotations against saved text]
-    C -->|Match| V[Answer with checked citations]
-    C -->|Missing or unsupported| W[Unverified answer or explicit warning]
-    R -->|No and web disabled| W
-    V --> UI
-    W --> UI
-```
+<p align="center">
+  <img src="docs/visuals/architecture.svg" alt="Architecture showing React, FastAPI, Produck providers, PostgreSQL, language models, citation verification and response states" width="100%">
+</p>
+
+**Request path:** React → FastAPI → saved-evidence retrieval or consented Produck discovery → stored source text → AI interpretation → citation checks → clearly labeled result.
+
+- **Frontend:** presents research, library, Nova, evidence and report workflows.
+- **API:** validates requests, manages sessions and orchestrates search and extraction.
+- **Produck:** searches and retrieves candidate source material through authorized provider routes.
+- **Database:** preserves source snapshots and exact offsets for reproducible citation checks.
+- **AI layer:** generates explanations and checks the supporting quotation; it never makes a short search snippet a verified citation.
+- **Result states:** checked quotations, unverified synthesis, or an explicit unavailable/insufficient-evidence message.
 
 ### Evidence lifecycle
+
+<p align="center"><img src="docs/visuals/evidence-flow.svg" alt="Discover, inspect, store, generate, verify: the evidence lifecycle" width="100%"></p>
 
 - **Discover:** Produck obtains candidate URLs; snippets are treated as discovery data, not verified citations.
 - **Inspect:** Retrieve source text, reject unusable extracts and store a snapshot with original passage offsets.
@@ -266,7 +281,7 @@ The repository includes tests for API integration, evidence checking, request li
 - Search, extraction, and AI generation depend on external provider availability, rate limits and access. Unverified answers are deliberately labeled.
 - The current project is a hackathon prototype, not a production-grade fact-checking or biometric authentication system.
 
-## What's next
+## What we would build next
 
 - Claim-level evidence entailment and contradiction detection across independent sources.
 - Better multilingual ranking, source diversification and evaluation datasets.
@@ -274,6 +289,8 @@ The repository includes tests for API integration, evidence checking, request li
 - Optional account-based research libraries and collaborative workspaces.
 
 ## Team Cupcake
+
+<p align="center"><img src="frontend/src/components/history-ducks.gif" alt="Animated Proofline ducks" width="240"></p>
 
 **Manu · Abhiram · Gowri**
 
