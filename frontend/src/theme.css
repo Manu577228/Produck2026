@@ -1,0 +1,18 @@
+/* Site-wide theme: semantic tokens and legacy component surface overrides. */
+.pl-theme-toggle { display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 12px;border:2px solid var(--pl-ink);border-radius:9px;background:var(--pl-white);color:var(--pl-ink);font:700 13px var(--pl-body);cursor:pointer;white-space:nowrap; }
+.pl-theme-toggle:hover { background:var(--pl-yellow); }
+.pl-theme-toggle:focus-visible { outline:3px solid var(--pl-violet);outline-offset:3px; }
+:root[data-theme="dark"] { color-scheme:dark; --pl-paper:#15151c;--pl-white:#22232d;--pl-ink:#f4f0e7;--pl-muted:#c2bfcc;--pl-yellow:#b99130;--pl-violet:#6d569b;--pl-mint:#34745c;--pl-pink:#8c4769;--pl-orange:#9b5837;--pl-red:#6e353b;--pl-shadow:5px 5px 0 #09090e; }
+:root[data-theme="dark"] body, :root[data-theme="dark"] #root {background:var(--pl-paper);color:var(--pl-ink);}
+:root[data-theme="dark"] input,:root[data-theme="dark"] textarea,:root[data-theme="dark"] select {background:#272833;color:#f4f0e7;border-color:#a4a0ae;}
+:root[data-theme="dark"] input::placeholder,:root[data-theme="dark"] textarea::placeholder {color:#b4afbf;}
+:root[data-theme="dark"] .search-box,:root[data-theme="dark"] .evidence,:root[data-theme="dark"] .empty,:root[data-theme="dark"] .notice,:root[data-theme="dark"] .tc-dialog,:root[data-theme="dark"] .tc-dialog-content {background:var(--pl-white);color:var(--pl-ink);border-color:var(--pl-ink);}
+:root[data-theme="dark"] .search-row input {background:#272833;color:#f4f0e7;border-color:#a4a0ae;}
+:root[data-theme="dark"] .lede,:root[data-theme="dark"] .summary,:root[data-theme="dark"] .empty p,:root[data-theme="dark"] .source-row,:root[data-theme="dark"] .score {color:var(--pl-muted);}
+:root[data-theme="dark"] .search-foot,:root[data-theme="dark"] .kicker {color:#d5c5ff;}
+:root[data-theme="dark"] .tc-dialog::backdrop {background:rgba(0,0,0,.8);}
+:root[data-theme="dark"] a {color:inherit;}
+:root[data-theme="dark"] .source-row a {color:#b9adff;}
+:root[data-theme="dark"] .pl-history-button {background:#eee9f8;color:#1b1920;}
+:root[data-theme="dark"] .pl-history-button:hover {background:#d3c7ef;color:#1b1920;}
+@media(max-width:760px){.pl-theme-toggle {padding:8px;gap:4px;font-size:12px;}}

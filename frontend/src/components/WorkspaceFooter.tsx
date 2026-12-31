@@ -5,8 +5,8 @@ import AppIcon from "./AppIcon";
 import "./WorkspaceFooter.css";
 
 const team = [
-  { name: "Abhiram", art: "abhiram.svg", tone: "lavender" },
   { name: "Manu", art: "manu.svg", tone: "yellow" },
+  { name: "Abhiram", art: "abhiram.svg", tone: "lavender" },
   { name: "Gowri", art: "gowri.svg", tone: "mint" }
 ] as const;
 
