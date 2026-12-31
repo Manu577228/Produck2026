@@ -15,6 +15,20 @@
 
 # Proofline — Quackathon 2026
 
+<p align="center">
+  <a href="https://vimeo.com/1258974971?share=copy&amp;fl=sv&amp;fe=ci" title="Watch the Proofline Quackathon demo">
+    <img src="docs/visuals/demo-video.svg" alt="Play the Proofline Quackathon 2026 demo video" width="720">
+  </a>
+</p>
+<p align="center">
+  <a href="https://vimeo.com/1258974971?share=copy&amp;fl=sv&amp;fe=ci"><strong>▶ Watch the demo video</strong></a> &nbsp;·&nbsp;
+  <a href="https://proofline-web-2026.onrender.com"><strong>🚀 Try Proofline live</strong></a> &nbsp;·&nbsp;
+  <a href="#try-it-as-a-judge"><strong>🧪 Follow the judge walkthrough</strong></a>
+</p>
+
+> **The challenge:** AI can give a convincing answer without showing whether its evidence actually supports it. **The breakthrough:** Proofline separates discovery, saved source passages, generated explanations, and exact-quotation verification—so users can distinguish traceable evidence from unverified synthesis.
+
+
 > **One-line pitch:** Proofline turns AI research into inspectable evidence. Discover real sources with Produck, extract their original passages, generate explanations, and verify quotations against saved snapshots.
 
 **Team Cupcake:** Manu · Abhiram · Gowri
@@ -26,11 +40,12 @@
 | **Problem & impact** | AI answers can sound authoritative without evidence. Proofline makes their provenance inspectable. |
 | **Innovation** | Separates source discovery, original evidence, generated explanation, and citation checking rather than treating an AI answer as proof. |
 | **Produck integration** | Live web discovery and extraction are central to the workflow; local MCP and hosted API paths are implemented. |
+| **Demo video** | [Watch the submitted Vimeo walkthrough](https://vimeo.com/1258974971) and follow the on-screen workflow. |
 | **Working product** | [Open the deployed workspace](https://proofline-web-2026.onrender.com), perform a search, inspect evidence, verify a citation, and export a report. |
 | **Engineering** | FastAPI, PostgreSQL snapshots and full-text search, guest ownership, structured AI claims, rate limits and CI. |
 | **Honesty** | Checked quotations prove textual provenance; unsupported model or search synthesis is clearly labeled unverified. |
 
-**3-minute demo:** The submitted video follows the workflow below. For the live site, allow a short backend warm-up if needed.
+**Watch the [Proofline demo video](https://vimeo.com/1258974971)**, then follow the workflow below. For the live site, allow a short backend warm-up if needed.
 
 <p align="center">
   <img src="docs/visuals/judge-walkthrough.svg" alt="Eight-step judge walkthrough: enter, discover, inspect, verify, save, ask, report, Nova" width="100%">
@@ -71,7 +86,7 @@ AI makes information easy to generate, but difficult to audit. A plausible answe
 6. Go to **Research**, ask a question, and optionally enable web search and automatic extraction.
 7. Review the AI answer, supporting passages, verification status and Nova's guidance. Save a report using the print/PDF action.
 
-**Demo video:** The Quackathon submission includes a three-minute walkthrough of the guest experience, web search, citation checks, library, AI research, report export and Nova. The video is supplied with the submission; the live application above is the interactive demonstration.
+**Demo video:** [Watch the Proofline walkthrough on Vimeo](https://vimeo.com/1258974971). Explore the guest experience, web discovery, citation checks, saved library, AI research, report export, and Nova; the live application above is the interactive demonstration.
 
 > The hosted demo depends on configured providers and available quotas. A search or model failure is surfaced as a status or warning rather than disguised as verified evidence.
 
