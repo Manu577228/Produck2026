@@ -46,10 +46,11 @@ def select_evidence(question, ranked, limit):
 
     assessed = []
     for item in ranked:
-        # Skip navigation headings, bibliography entries and bare links: lexical
-        # overlap in these snippets does not make them useful answer evidence.
+        # Exclude standalone Markdown links and FAQ headings, keeping short facts.
         passage = item.passage.strip()
-        if len(passage) < 65 or re.match(r"^(?:[-*]\\s*)?\\[", passage) or re.match(r"^\\d+[.)]\\s*\\[", passage):
+        if re.fullmatch(r"(?:[-*+]|\d+[.)])?\s*\[[^\]\n]+\]\(https?://[^\s]+\)(?:\s*· checked .+)?", passage):
+            continue
+        if passage.endswith("?") and "\n" not in passage and passage.count("?") == 1 and ". " not in passage:
             continue
         text = _fold(item.passage)
         tokens = set(WORD_RE.findall(text))
