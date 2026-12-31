@@ -2,6 +2,10 @@
 import json
 import os
 from urllib.request import Request, urlopen
+from urllib.error import HTTPError, URLError
+import logging
+import ssl
+import socket
 
 OLLAMA_URL = os.getenv("OLLAMA_URL", "http://ollama:11434")
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
@@ -10,11 +14,39 @@ MODEL_NAME = (os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile") if PROVIDER == 
               else os.getenv("OLLAMA_MODEL", "qwen2.5:1.5b"))
 
 
+class ProviderError(ValueError):
+    """Safe diagnostic text, never the raw upstream body or credentials."""
+
+
 def _request_json(url, payload, headers):
     req = Request(url, data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
                   headers=headers, method="POST")
-    with urlopen(req, timeout=90) as response:
-        return json.load(response)
+    try:
+        with urlopen(req, timeout=25) as response:
+            return json.load(response)
+    except HTTPError as error:
+        code = error.code
+        safe = {
+            400: "The provider rejected the request or configured model.",
+            401: "The provider rejected its API key. Check the backend credential.",
+            403: "The provider denied access to the configured model or account.",
+            404: "The configured model or provider endpoint was not found.",
+            429: "The provider rate limit or free quota was reached. Retry later.",
+        }.get(code, "The AI provider returned an error.")
+        logging.getLogger(__name__).warning("AI provider %s HTTP %s", PROVIDER, code)
+        raise ProviderError(f"{safe} ({PROVIDER} HTTP {code})") from None
+    except (URLError, TimeoutError, OSError) as error:
+        reason = getattr(error, "reason", error)
+        if isinstance(reason, ssl.SSLError):
+            detail = "TLS certificate validation failed."
+        elif isinstance(reason, socket.gaierror):
+            detail = "Provider DNS lookup failed."
+        elif isinstance(reason, TimeoutError):
+            detail = "Provider connection timed out."
+        else:
+            detail = "Provider connection failed."
+        logging.getLogger(__name__).warning("AI provider %s network error type %s", PROVIDER, type(reason).__name__)
+        raise ProviderError(f"{detail} ({PROVIDER})") from None
 
 
 def generate_completion(system: str, prompt: str, *, structured: bool = False,
@@ -22,7 +54,7 @@ def generate_completion(system: str, prompt: str, *, structured: bool = False,
     if PROVIDER == "groq":
         key = os.getenv("GROQ_API_KEY", "").strip()
         if not key:
-            raise ValueError("GROQ_API_KEY is missing.")
+            raise ProviderError("GROQ_API_KEY is missing on the backend.")
         payload = {"model": MODEL_NAME, "messages": [
             {"role": "system", "content": system},
             {"role": "user", "content": prompt}],

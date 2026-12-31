@@ -4,7 +4,7 @@ from fastapi import HTTPException
 from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field
 
-from .ai_service import MODEL_NAME, PROVIDER, generate_answer, generate_completion
+from .ai_service import MODEL_NAME, PROVIDER, ProviderError, generate_answer, generate_completion
 from .ai_routes import generation_lock
 
 
@@ -68,6 +68,8 @@ def general_answer(report, result):
         answer = generate_answer(report.question)
         return {**result, "status": "general_answer", "answer": answer,
                 "message": "Unverified AI answer from general model knowledge. No supporting citations were checked; verify important or recent facts independently."}
+    except ProviderError as error:
+        return {**result, "status": "unavailable", "message": str(error)}
     except (OSError, ValueError, TypeError, KeyError, IndexError):
         return {**result, "status": "unavailable",
                 "message": "AI generation is unavailable. Check the configured provider and retry."}
@@ -108,6 +110,10 @@ def build_answer(report, open_function, open_model):
             candidates
         )
 
+    except ProviderError as error:
+        result["status"] = "unavailable"
+        result["message"] = str(error)
+        return result
     except (OSError, ValueError, TypeError, KeyError, IndexError):
         result["status"] = "unavailable"
         result["message"] = (

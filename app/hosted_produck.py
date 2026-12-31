@@ -10,7 +10,9 @@ import os
 import socket
 import time
 from collections import OrderedDict
-from urllib.error import HTTPError
+from urllib.error import HTTPError, URLError
+import ssl
+import logging
 from urllib.parse import quote, urlsplit
 from urllib.request import Request, build_opener, HTTPRedirectHandler
 
@@ -61,8 +63,20 @@ def _json(endpoint, payload=None):
         if error.code in (402, 429):
             raise HTTPException(429, "Hosted Produck free quota or usage limit reached.") from None
         raise HTTPException(502, "Hosted Produck could not complete the request.") from None
-    except (OSError, ValueError):
-        raise HTTPException(503, "Hosted Produck returned an unavailable or invalid response.") from None
+    except (URLError, OSError) as error:
+        reason = getattr(error, "reason", error)
+        logging.getLogger(__name__).warning("Hosted Produck %s network error type %s", endpoint.split("/")[0], type(reason).__name__)
+        if isinstance(reason, ssl.SSLError):
+            detail = "TLS certificate validation failed"
+        elif isinstance(reason, socket.gaierror):
+            detail = "DNS resolution failed"
+        elif isinstance(reason, TimeoutError):
+            detail = "connection timed out"
+        else:
+            detail = "network connection failed"
+        raise HTTPException(503, f"Hosted Produck {endpoint.split('/')[0]}: {detail}.") from None
+    except ValueError:
+        raise HTTPException(502, "Hosted Produck returned an invalid JSON response.") from None
 
 
 def _route(operation):
