@@ -15,6 +15,7 @@ from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field, HttpUrl, field_validator
 from psycopg.errors import UndefinedColumn, UndefinedTable
 
+from .guest_session import router as guest_session_router
 from .db import connect
 from .date_filter import BLOCKED, CANDIDATES, DateFilter, Window, cutoff_for, date_message
 from .evidence_check import EvidenceCheck, WORD_RE, search_terms, select_evidence
@@ -101,6 +102,7 @@ app = FastAPI(
     version="0.3.0",
 )
 app.include_router(connector_router)
+app.include_router(guest_session_router)
 app.add_middleware(RequestSizeLimit)
 
 if os.environ.get("RATE_LIMIT_ENABLED", "false").lower() == "true":
@@ -188,7 +190,7 @@ async def missing_schema(request, exc):
 
 @app.middleware("http")
 async def optional_api_key(request, call_next):
-    if API_KEY and request.method != "OPTIONS" and request.url.path.startswith("/v1/"):
+    if API_KEY and request.method != "OPTIONS" and request.url.path.startswith("/v1/") and not request.url.path.startswith("/v1/session"):
         if request.headers.get("x-api-key") != API_KEY:
             return JSONResponse(
                 {"detail": "A valid X-API-Key header is required."}, status_code=401
