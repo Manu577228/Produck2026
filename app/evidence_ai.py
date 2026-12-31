@@ -6,6 +6,7 @@ from pydantic import BaseModel, Field
 
 from .ai_service import MODEL_NAME, PROVIDER, ProviderError, generate_answer, generate_completion
 from .ai_routes import generation_lock
+from .hosted_produck import cached_search_answer
 
 
 class Claim(BaseModel):
@@ -204,4 +205,17 @@ async def attach_ai_answer(
         open_model
     )
 
+    # The same consented basic Tavily search can return an actual LLM-generated
+    # answer even when the direct AI provider denies access. It is never a
+    # verified claim or a substitute for the original citation checks.
+    if (research.get("web_searched") and research["ai_answer"]["status"] in
+            ("unavailable", "insufficient_evidence", "citation_mismatch")):
+        fallback = cached_search_answer(research["question"])
+        if fallback:
+            research["ai_answer"] = {
+                "status": "general_answer", "model": "Tavily Search AI",
+                "provider": "Produck / Tavily", "claims": [], "citations_checked": 0,
+                "answer": fallback,
+                "message": "AI-generated web-search synthesis via Produck/Tavily. Groq was unavailable or its evidence could not be verified. No citations were checked; review the original sources independently."
+            }
     return research
