@@ -151,7 +151,7 @@ function SearchBar() {
 
             </div>
 
-            {lastSearch.freshness !== "any" && lastSearch.warnings.map((warning, i) => (
+            {lastSearch.warnings.map((warning, i) => (
               <p key={i} className="filter-note">{warning}</p>
             ))}
 
@@ -160,7 +160,7 @@ function SearchBar() {
                 <AppIcon name="search" size={28} /><h3>No results found</h3>
                 <p>
                   {lastSearch.freshness === "any" ? "Try a broader search or change your filters."
-                    : "No dated matches in this window. Widen the date range or choose Any time."}
+                    : "No eligible results in this window. Widen the date range or choose Any time."}
                 </p>
               </div>
             )}

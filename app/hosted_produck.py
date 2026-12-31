@@ -187,7 +187,8 @@ async def request(operation, **data):
                 url = row.get("url")
                 if not isinstance(url, str) or not 0 < len(url) <= 2048:
                     continue
-                published = row.get("published_date")
+                published = next((row.get(field) for field in ("published_date", "published_at", "publishedAt", "date")
+                                  if isinstance(row.get(field), str) and row[field].strip()), None)
                 if not isinstance(published, str) or len(published) > 100:
                     published = None
                 key = (owner, url)

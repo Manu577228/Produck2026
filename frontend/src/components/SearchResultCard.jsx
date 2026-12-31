@@ -76,7 +76,7 @@ function SearchResultCard({ result, index }) {
         <div className="source-info">
           <div className="pl-source-topline">
             <SourceDomain url={result.url} />
-            {result.date_hint && <span className="pl-source-date"><AppIcon name="calendar" size={15}/><time dateTime={result.date_hint}>{result.date_hint}</time></span>}
+            {result.date_hint ? <span className="pl-source-date"><AppIcon name="calendar" size={15}/><time dateTime={result.date_hint}>{result.date_hint}</time></span> : <span className="pl-source-date"><AppIcon name="calendar" size={15}/> {result.date_unverified ? "Date unverified · window not confirmed" : "Publication date unknown"}</span>}
           </div>
           <h3>{safeUrl ? <a href={safeUrl} target="_blank" rel="noopener noreferrer">{result.title || result.url}</a> : (result.title || result.url || "Untitled source")}</h3>
           {safeUrl && <a className="source-link" href={safeUrl} title={safeUrl} target="_blank" rel="noopener noreferrer">{safeUrl}</a>}

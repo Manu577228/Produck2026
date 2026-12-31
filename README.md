@@ -276,7 +276,7 @@ The repository includes tests for API integration, evidence checking, request li
 
 - Source text is untrusted. Pattern filters and model instructions reduce prompt-injection risk but cannot eliminate it.
 - Citation verification means exact text matches a saved extract, not that a claim is correct or that the live page has remained unchanged.
-- Date filters depend on available publication metadata; pages missing a date can be excluded by strict filters.
+- Dated web search prefers provider-reported publication dates inside the requested window. If the provider supplies no confirmed dated matches, undated leads may be shown with an explicit unverified-date label; known out-of-window results remain excluded. Saved-evidence date filters remain strict.
 - Guest sessions isolate saved research by signed session ownership. Palm gesture detection is browser-side interaction, not proof of a person's identity.
 - Search, extraction, and AI generation depend on external provider availability, rate limits and access. Unverified answers are deliberately labeled.
 - The current project is a hackathon prototype, not a production-grade fact-checking or biometric authentication system.

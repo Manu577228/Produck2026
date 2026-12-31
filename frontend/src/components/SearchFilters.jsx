@@ -108,7 +108,7 @@ function SearchFilters({
 
       {freshness !== "any" && (
         <p className="filter-note">
-          <AppIcon name="info" size={16} /> Dated searches use Serper through Produck. Dates are provider estimates. Undated pages are excluded.
+          <AppIcon name="info" size={16} /> Search requests use your selected publication window. Dated matches come first; if dates are unavailable, relevant results may appear with an unverified date label.
         </p>
       )}
 

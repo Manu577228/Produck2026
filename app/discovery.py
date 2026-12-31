@@ -51,6 +51,7 @@ class Candidate(BaseModel):
     freshness: str
     search_scope: Literal["web", "documentation"]
     provider_position: int
+    date_unverified: bool = False
     inspect: InspectRequest
 
 
@@ -84,8 +85,9 @@ async def find(body: FindRequest):
     query = body.query
     filters = {"time_filter": body.freshness} if cutoff else {}
     docs = doc_map(body.query)
-    warnings, ranked = [], []
+    warnings, ranked, undated = [], [], []
     seen = set()
+    undated_keys = set()
     excluded = date_filtered = 0
 
     def collect(rows, scope, allowed=None):
@@ -112,20 +114,33 @@ async def find(body: FindRequest):
                 excluded += 1
                 continue
             hint = page_date(row.get("date"))
-            if (hint and hint > today) or (cutoff and (hint is None or hint < cutoff)):
+            if (hint and hint > today) or (cutoff and hint is not None and hint < cutoff):
                 date_filtered += 1
                 continue
-            seen.add(key)
+            unknown_in_window = cutoff is not None and hint is None
+            if unknown_in_window and key in undated_keys:
+                continue
             rating = score_page(body.query, body.role, title, snippet, url,
                                 host, position, hint, today)
             if scope == "documentation" and not rating["score_parts"]["authority"]:
                 continue
-            ranked.append(Candidate(
+            candidate = Candidate(
                 title=title or url.host, url=link, snippet=snippet[:320], date_hint=hint,
-                inspect=InspectRequest(url=link, query=body.query, freshness=body.freshness),
+                date_unverified=unknown_in_window,
+                # Inspection can verify a quotation from an undated page,
+                # but the selected date window is NOT verified. Saved-source
+                # research keeps its original strict publication-date filter.
+                inspect=InspectRequest(url=link, query=body.query,
+                                       freshness="any" if unknown_in_window else body.freshness),
                 search_scope=scope,
                 provider_position=position, **rating,
-            ))
+            )
+            if unknown_in_window:
+                undated_keys.add(key)
+                undated.append(candidate)
+            else:
+                seen.add(key)
+                ranked.append(candidate)
 
     collect(await request("find", query=query, count=min(10, max(5, body.limit * 2)), **filters), "web")
     present = {r.official_host for r in ranked if r.score_parts["authority"]}
@@ -142,14 +157,22 @@ async def find(body: FindRequest):
             if not any(r.search_scope == "documentation" for r in ranked):
                 warnings.append("No additional eligible documentation pages were found.")
 
-    ranked.sort(key=lambda page: (
-        -page.score,
-        -page.score_parts["relevance"], page.provider_position, page.url,
-    ))
+    def rank_key(page):
+        return (-page.score, -page.score_parts["relevance"], page.provider_position, page.url)
+
+    ranked.sort(key=rank_key)
     if cutoff:
-        warnings.append(f"Using reported publication dates from {cutoff} through {today} inclusive.")
-        if not ranked:
-            warnings.append("Try freshness any to include undated pages and older sources.")
+        # The web provider has already received the requested time window.
+        # Some providers omit per-result publication metadata. Do not
+        # misrepresent missing dates as in-window, or discard all real leads.
+        warnings.append(f"Requested publication window: {cutoff} through {today} inclusive.")
+        if not ranked and undated:
+            ranked = sorted(undated, key=rank_key)
+            warnings.append("No results have a confirmed publication date in this window. Showing relevant undated results from the provider's filtered search; their publication dates and freshness are unverified.")
+        elif not ranked:
+            warnings.append("No eligible results. Try a broader publication window or Any time.")
+        elif undated:
+            warnings.append(f"Excluded {len(undated)} undated results because dated matches were available.")
     if date_filtered:
         warnings.append(f"Skipped {date_filtered} results that did not meet the publication date filter.")
     if excluded:
@@ -174,5 +197,5 @@ async def extract(body: InspectRequest):
         r"access denied|enable javascript to continue|verify you are human)\b", text, re.I
     )):
         raise HTTPException(424, "The extract looks empty or access restricted. Try another result.")
-    # Only the local connector can supply web metadata. Ignore dates in page text.
+    # Use provider-reported publication metadata, never infer dates from page text.
     return parsed, text, page_date(data.get("published_date"))
