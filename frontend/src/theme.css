@@ -138,3 +138,10 @@
 :root[data-theme="dark"] .verified-citation .citation-source-link {
   color: #c8b9ff;
 }
+
+/* Lavender accents for lower citation details in dark mode, with readable contrast. */
+:root[data-theme="dark"] .verified-citation .citation-details span {color:#d5c5ff;}
+:root[data-theme="dark"] .verified-citation .citation-details strong {color:#bca8f1;}
+:root[data-theme="dark"] .verified-citation .citation-source-link {color:#cdbbff;}
+:root[data-theme="dark"] .tc-footer-brand .tc-brand-description,
+:root[data-theme="dark"] .tc-footer .tc-team-label small {color:#cdbbff;}
