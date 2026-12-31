@@ -1,6 +1,6 @@
 import AppIcon from "./components/AppIcon";
 import QuackLoader, { QuackMark } from "./components/QuackLoader";
-import { API_URL } from "./api";
+import { API_URL, apiFetch } from "./api";
 import EditorialHero from "./components/EditorialHero";
 import CitationViewer from "./components/CitationViewer";
 import { ScrollReveal, SourceDomain, EvidenceMetadata, EvidenceNotes, safeSourceUrl } from "./components/ResultPresentation";
@@ -41,7 +41,7 @@ export default function App() {
     setError('')
     setAnswer(null)
     try {
-      const response = await fetch(`${API_URL}/v1/answer`, {
+      const response = await apiFetch(`${API_URL}/v1/answer`, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ question, limit: 8 }),
