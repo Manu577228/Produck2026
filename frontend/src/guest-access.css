@@ -17,3 +17,25 @@
 .pl-hand-point{position:absolute;width:7px;height:7px;border-radius:50%;background:#b9fff2;box-shadow:0 0 10px #8debdc;transform:translate(-50%,-50%);transition:left .09s linear,top .09s linear}
 .pl-hand-hint{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:10px;color:#f4f6fc;font-size:12px}
 .pl-gesture-unlocked{font-weight:800;color:var(--pl-ink)}
+
+/* Centered gesture verification. Modal stays above Nova and navigation. */
+.pl-scan-backdrop{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:20px;background:rgba(6,10,20,.78);backdrop-filter:blur(12px)}
+.pl-scan-dialog{position:relative;width:min(100%,470px);max-height:calc(100dvh - 40px);overflow:auto;padding:32px;border-radius:26px;border:1px solid #63718c;background:#171d2c;color:#f5f7ff;box-shadow:0 24px 90px #0009;text-align:center}
+.pl-scan-dialog h2{color:#fff!important;font-size:clamp(24px,4vw,32px);margin:12px 0 8px;letter-spacing:-.035em}
+.pl-scan-dialog p{color:#cbd5e5!important;line-height:1.5;font-size:14px}
+.pl-scan-eyebrow{color:#bca7ff;font-size:11px;letter-spacing:.18em;font-weight:800}
+.pl-scan-close{position:absolute;right:14px;top:14px;width:34px;height:34px;border:1px solid #61708b!important;color:#f5f7ff!important;background:#293248!important;padding:0!important;font-size:24px;line-height:1}
+.pl-scan-stage{position:relative;display:grid;place-items:center;min-height:300px;margin:22px 0;border:1px solid #435472;border-radius:22px;overflow:hidden;background:radial-gradient(circle at center,#233b49 0%,#111827 72%)}
+.pl-scan-stage::before{content:"";position:absolute;inset:12px;border:1px dashed #64748b70;border-radius:18px;pointer-events:none}
+.pl-scan-stage .pl-hand-field{width:min(100%,290px);height:250px;flex:none;border:0;background:transparent;border-radius:0}
+.pl-scan-stage .pl-hand-point{width:8px;height:8px;background:#8cffe0;box-shadow:0 0 14px #55ffe0;animation:pl-scan-pulse 1.4s ease-in-out infinite alternate}
+.pl-hand-lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.pl-scan-progress{position:absolute;bottom:16px;left:12px;right:12px;color:#d8f9f0;font-size:12px;font-weight:700}
+.pl-scan-privacy{font-size:12px!important;color:#aebbd0!important}
+.pl-scan-primary{width:100%;margin-top:14px;padding:13px 20px!important;background:#c6b5ff!important;color:#18152c!important;border:0!important;border-radius:12px!important;font-weight:800}
+.pl-scan-success{display:flex;flex-direction:column;align-items:center;gap:12px;color:#eafff5}
+.pl-scan-success span{display:grid;place-items:center;width:86px;height:86px;border:2px solid #80f5bf;border-radius:50%;background:#1d5c46;color:#d5ffed;font-size:48px;box-shadow:0 0 45px #52e6ac55}
+.pl-scan-success strong{font-size:30px}
+.pl-scan-success small{color:#c5f9df}
+@keyframes pl-scan-pulse{from{opacity:.6;transform:translate(-50%,-50%) scale(.8)}to{opacity:1;transform:translate(-50%,-50%) scale(1.4)}}
+@media(prefers-reduced-motion:reduce){.pl-scan-stage .pl-hand-point{animation:none}}
