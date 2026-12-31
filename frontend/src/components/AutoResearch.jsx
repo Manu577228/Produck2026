@@ -14,6 +14,40 @@ import { useLocation, useNavigate } from "react-router-dom";
 import VoiceInput from "./VoiceInput";
 import { History, Report, useHistoryStore } from "./ResearchTools";
 
+function ResearchClock() {
+  const [seconds, setSeconds] = useState(0);
+  React.useEffect(() => {
+    const start = performance.now();
+    const id = setInterval(() => setSeconds(Math.floor((performance.now() - start) / 1000)), 1000);
+    return () => clearInterval(id);
+  }, []);
+  return <small className="pl-elapsed" role="timer">{seconds}s elapsed</small>;
+}
+
+function ResearchTimeline({ report }) {
+  const t = report.timings;
+  if (!t) return null;
+  const ai = report.ai_answer || {};
+  const steps = [
+    ["Saved evidence", t.saved, "Local search"],
+    [report.search_provider || "Web search", t.search,
+      report.web_error ? "Unavailable" : report.web_results.length + " results"],
+    ["Extraction & screening", t.extract,
+      report.sources_saved + " saved · " + report.extraction_errors.length + " errors"],
+    ["Answer & citation checks", t.answer,
+      [ai.provider, ai.status?.replaceAll("_", " "), (ai.citations_checked || 0) + " checked"].filter(Boolean).join(" · ")]
+  ].filter(([, ms]) => Number.isFinite(ms));
+  const total = steps.reduce((sum, [, ms]) => sum + ms, 0);
+  return <details className="pl-trace" open>
+    <summary>Research timeline · {(total / 1000).toFixed(2)} s in measured stages</summary>
+    <ol>{steps.map(([label, ms, outcome]) => <li key={label}>
+      <div><strong>{label}</strong><small>{outcome}</small></div>
+      <span>{ms >= 1000 ? (ms / 1000).toFixed(2) + " s" : ms + " ms"}</span>
+      <i aria-hidden="true" style={{width: (100 * ms / (total || 1)) + "%"}} />
+    </li>)}</ol>
+  </details>;
+}
+
 function AutoResearch() {
   const store = useHistoryStore();
   const location = useLocation();
@@ -209,9 +243,9 @@ function AutoResearch() {
         </nav>}
 
         {loading && (
-          <QuackLoader title="Following the evidence…" detail={allowWeb && autoExtract
+          <><ResearchClock /><QuackLoader title="Following the evidence…" detail={allowWeb && autoExtract
             ? "Searching, collecting relevant passages, and preparing your answer."
-            : "Reviewing your saved evidence and preparing your answer."} />
+            : "Reviewing your saved evidence and preparing your answer."} /></>
         )}
 
         {error && (
@@ -227,6 +261,7 @@ function AutoResearch() {
 
             {snapshot && <p className="research-warning"><AppIcon name="info" /> Saved snapshot. Web search is off. Run a new search for fresh results.</p>}
             <AIAnswer key={research.reportTime} answer={research.ai_answer} />
+            <ResearchTimeline report={research} />
 
             <div className="research-statistics">
 

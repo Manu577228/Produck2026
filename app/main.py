@@ -443,6 +443,7 @@ def open_passage(body: OpenRequest):
     return {**row, "matches_saved_text": True, "freshness": freshness(row["published_at"])}
 
 
+from time import perf_counter
 from .auto_research import ResearchRequest, perform_research
 from .auto_extract import extract_research_evidence
 from .evidence_ai import attach_ai_answer
@@ -456,6 +457,7 @@ async def automatic_research(body: ResearchRequest):
         AnswerRequest
     )
 
+    started = perf_counter()
     research = await extract_research_evidence(
         body,
         research,
@@ -464,8 +466,14 @@ async def automatic_research(body: ResearchRequest):
         AnswerRequest
     )
 
-    return await attach_ai_answer(
+    if research.get("extraction_attempts"):
+        research["timings"]["extract"] = round((perf_counter() - started) * 1000, 1)
+
+    started = perf_counter()
+    result = await attach_ai_answer(
         research,
         open_passage,
         OpenRequest
     )
+    result["timings"]["answer"] = round((perf_counter() - started) * 1000, 1)
+    return result
