@@ -36,7 +36,7 @@ def date_message(reasons: list[str]) -> str:
 _TEXT_MATCH = """
     FROM passages p JOIN sources s ON s.id = p.source_id
     CROSS JOIN (SELECT websearch_to_tsquery('pg_catalog.simple', %(query)s) AS terms) q
-    WHERE p.search_vector @@ q.terms
+    WHERE s.owner_session = %(owner)s AND p.search_vector @@ q.terms
       AND (%(ids)s::text[] IS NULL OR p.source_id = ANY(%(ids)s::text[]))
 """
 _DATE_OK = """
