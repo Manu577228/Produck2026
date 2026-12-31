@@ -85,12 +85,13 @@ def _route(operation):
         return cached[1]
     # Official quickstart: search for a provider, select exact method/path,
     # and inspect its route schema before calling it.
-    path = "/search" if operation == "find" else "/extract"
-    data = _json("search", {"query": path, "provider": "tavily"})
+    provider = "firecrawl" if operation == "scrape" else "tavily"
+    path = {"find": "/search", "inspect": "/extract", "scrape": "/scrape"}[operation]
+    data = _json("search", {"query": path, "provider": provider})
     for row in data.get("candidates", []):
         if not isinstance(row, dict):
             continue
-        if row.get("method") != "POST" or row.get("path") not in (path, "/v1" + path):
+        if row.get("method") != "POST" or row.get("path") not in (path, "/v1" + path, "/v2" + path):
             continue
         route_id = row.get("routeId")
         if not isinstance(route_id, str) or not route_id or len(route_id) > 200:
@@ -100,7 +101,7 @@ def _route(operation):
             continue
         _routes[operation] = (time.monotonic() + 900, route_id)
         return route_id
-    raise HTTPException(503, "Hosted Produck could not discover the basic Tavily route.")
+    raise HTTPException(503, f"Hosted Produck could not discover the {provider} {path} route.")
 
 
 def _call(operation, arguments):
@@ -113,15 +114,17 @@ def _call(operation, arguments):
         if status in (402, 429, "402", "429"):
             raise HTTPException(429, "Hosted Produck or Tavily free quota was exhausted.")
         if reply.get("error") or status in (401, 403, "401", "403"):
-            raise HTTPException(503, "Hosted Produck could not call Tavily. The route may require a separate provider credential.")
-        if isinstance(reply.get("results"), list):
+            raise HTTPException(503, "Hosted Produck could not call the selected provider. The route may require a separate provider credential.")
+        if operation != "scrape" and isinstance(reply.get("results"), list):
             return reply["results"]
+        if operation == "scrape" and isinstance(reply.get("markdown"), str):
+            return reply
         nested = next((reply[k] for k in ("data", "response", "body", "result")
                        if isinstance(reply.get(k), dict)), None)
         if nested is None:
             break
         reply = nested
-    raise HTTPException(502, "Hosted Produck returned no usable Tavily results.")
+    raise HTTPException(502, "Hosted Produck returned no usable provider results.")
 
 
 async def _public_url(url):
@@ -181,8 +184,29 @@ async def request(operation, **data):
             raise HTTPException(409, "Run find again and choose a recent result.")
         if not await _public_url(url):
             raise HTTPException(422, "Choose a public web URL.")
-        rows = await run_in_threadpool(_call, operation, {"urls": [url], "query": query,
-                    "chunks_per_source": 3, "format": "text", "extract_depth": "basic", "timeout": 10})
+        try:
+            rows = await run_in_threadpool(_call, operation, {"urls": [url], "query": query,
+                        "chunks_per_source": 3, "format": "text", "extract_depth": "basic", "timeout": 10})
+        except HTTPException as error:
+            if error.status_code != 503 or not any(word in str(error.detail).lower()
+                                                   for word in ("authorization", "credential", "discover")):
+                raise
+            # Firecrawl is an included Produck website-reading service. A
+            # single basic scrape uses the existing Produck credit allowance;
+            # no new provider credentials, crawl, or paid upgrade.
+            doc = await run_in_threadpool(_call, "scrape", {"url": url, "formats": ["markdown"],
+                                                            "onlyMainContent": True})
+            metadata = doc.get("metadata")
+            if not isinstance(metadata, dict):
+                raise HTTPException(502, "The extractor returned no source metadata.")
+            reported = metadata.get("sourceURL") or metadata.get("url")
+            final = metadata.get("url") or reported
+            if (not isinstance(reported, str) or reported.rstrip("/") != url.rstrip("/")
+                    or not isinstance(final, str) or final.rstrip("/") != url.rstrip("/")):
+                raise HTTPException(409, "The extractor reported a different source URL. Search again.")
+            if metadata.get("statusCode", 200) not in (200, "200") or not doc["markdown"].strip():
+                raise HTTPException(424, "No readable text for the selected source.")
+            return {"text": doc["markdown"][:500_000], "published_date": published}
         for row in rows:
             if not isinstance(row, dict) or not isinstance(row.get("url"), str):
                 continue

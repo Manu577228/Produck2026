@@ -35,3 +35,22 @@ class HostedProduckTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(HTTPException) as failure:
             await hosted_produck.request("inspect", query="passkeys", url="https://example.com/")
         self.assertEqual(failure.exception.status_code, 409)
+
+    async def test_firecrawl_fallback_requires_matching_source(self):
+        from fastapi import HTTPException
+        from unittest.mock import AsyncMock
+        import time
+        token = current_guest.set("test-owner")
+        self.addCleanup(current_guest.reset, token)
+        self.addCleanup(hosted_produck._candidates.clear)
+        url = "https://example.com/"
+        hosted_produck._candidates[("test-owner", url)] = (time.monotonic() + 60, None)
+        with patch("app.hosted_produck._public_url", new=AsyncMock(return_value=True)), patch(
+            "app.hosted_produck._call", side_effect=[
+                HTTPException(503, "Provider authorization unavailable"),
+                {"markdown": "A real source passage.", "metadata": {"sourceURL": url, "statusCode": 200}},
+            ]
+        ) as call:
+            result = await hosted_produck.request("inspect", query="test", url=url)
+        self.assertEqual(result["text"], "A real source passage.")
+        self.assertEqual(call.call_args.args[0], "scrape")

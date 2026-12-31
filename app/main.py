@@ -389,7 +389,7 @@ def save_extract(body: InspectRequest, url: HttpUrl, text: str, started: float,
                  published_at: date | None = None):
     # Tavily returns selected chunks. Their character offsets refer to this snapshot.
     source = add_source(SourceInput(
-        url=url, title=f"{url.host} (Tavily extract)", content=text, published_at=published_at,
+        url=url, title=f"{url.host} (web extract)", content=text, published_at=published_at,
     ))
     report = answer(AnswerRequest(question=body.query, source_ids=[source["id"]],
                                   limit=body.limit, freshness=body.freshness))

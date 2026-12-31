@@ -33,6 +33,23 @@ def _request_json(url, payload, headers):
             404: "The configured model or provider endpoint was not found.",
             429: "The provider rate limit or free quota was reached. Retry later.",
         }.get(code, "The AI provider returned an error.")
+        if code == 403:
+            # Classify upstream diagnostics without echoing the raw body,
+            # error string, headers, request, or credential.
+            try:
+                body = error.read(8192).decode("utf-8", "replace").lower()
+            except OSError:
+                body = ""
+            if "cloudflare" in body or "<html" in body or "<!doctype html" in body:
+                safe = "The provider's upstream gateway rejected the request."
+            elif "model_permission" in body or ("model" in body and ("not allowed" in body or "permission" in body)):
+                safe = "The configured API key is not permitted to use this model."
+            elif "country" in body or "region" in body or "geograph" in body:
+                safe = "The provider rejected requests from this region."
+            elif "api key" in body or "api_key" in body:
+                safe = "The provider denied access for the configured API key."
+            elif "organization" in body or "project" in body:
+                safe = "The provider denied access for the configured organization or project."
         logging.getLogger(__name__).warning("AI provider %s HTTP %s", PROVIDER, code)
         raise ProviderError(f"{safe} ({PROVIDER} HTTP {code})") from None
     except (URLError, TimeoutError, OSError) as error:
@@ -67,7 +84,8 @@ def generate_completion(system: str, prompt: str, *, structured: bool = False,
         if structured:
             payload["response_format"] = {"type": "json_object"}
         data = _request_json(GROQ_URL, payload,
-                             {"Content-Type": "application/json",
+                             {"Content-Type": "application/json", "Accept": "application/json",
+                              "User-Agent": "Proofline/1.0",
                               "Authorization": f"Bearer {key}"})
         result = data["choices"][0]["message"]["content"]
     elif PROVIDER == "ollama":

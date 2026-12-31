@@ -76,7 +76,7 @@ export function describeNova(event, facts = {}) {
         : "Try a more specific or shorter question, or discover and inspect a relevant webpage first.",
         results ? jump("Find sources to inspect", ".research-web-heading") : route("Discover web sources", "/search"));
     case "research-ai-unavailable":
-      return need(11, "Evidence is available; AI interpretation is not", `You have ${plural(passages,"saved passage")}.${facts.aiStatus ? ` The AI answer is not ready (${facts.aiStatus}).` : " The AI answer is unavailable."} Review the exact quotations. If needed, check the AI service before retrying.`, jump("Review saved evidence", ".research-passage"));
+      return passages ? need(11, "Evidence is available; AI interpretation is not", `You have ${plural(passages,"saved passage")}.${facts.aiStatus ? ` The AI answer is not ready (${facts.aiStatus}).` : " The AI answer is unavailable."} Review the exact quotations. If needed, check the AI service before retrying.`, jump("Review saved evidence", ".research-passage")) : need(12, "AI provider unavailable", "The AI request failed. Read the provider diagnostic in the answer panel and check the configured free-tier provider.", statusAction);
     case "research-ready":
       return milestone(11, "Your evidence is ready", `${plural(passages,"saved passage")}, ${plural(results,"web result")}${facts.checked > 0 ? `, and ${plural(facts.checked,"checked citation")}` : ""}. Open a citation to verify the saved quotation; the interpretation is not proof by itself.${warningText}`, jump("Review the evidence", ".research-output"));
     case "web-idle":

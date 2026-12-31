@@ -45,6 +45,7 @@ function AutoResearch() {
   const passages = research?.local_report?.evidence?.length || 0;
   useNovaGuide(speaking ? "dictation" : loading ? "research-pending" : error ? "research-error" :
     snapshot ? "research-restored" : research?.ai_answer?.status === "general_answer" ? "research-unverified" :
+    research?.ai_answer?.status === "unavailable" ? "research-ai-unavailable" :
     research?.web_error ? "research-web-error" :
     !research ? "research-idle" : !passages ? "research-empty" :
     research.ai_answer?.status !== "ready" ? "research-ai-unavailable" : "research-ready",
