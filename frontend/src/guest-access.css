@@ -11,3 +11,9 @@
 .pl-particle-palm.is-active .pl-palm-dot{background:var(--pl-violet,#7451d4);animation:pl-palm-pulse .85s ease-in-out infinite alternate}
 @keyframes pl-palm-pulse{from{transform:translate(-50%,-50%) scale(.75);opacity:.45}to{transform:translate(-50%,-50%) scale(1.7);opacity:1}}
 @media(prefers-reduced-motion:reduce){.pl-particle-palm.is-active .pl-palm-dot{animation:none;opacity:1}}
+
+.pl-hidden-camera{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden}
+.pl-hand-field{position:relative;width:180px;height:145px;flex:0 0 180px;overflow:hidden;border:2px solid var(--pl-muted);border-radius:12px;background:radial-gradient(circle at center,#3c355a,#121520);transform:scaleX(-1)}
+.pl-hand-point{position:absolute;width:7px;height:7px;border-radius:50%;background:#b9fff2;box-shadow:0 0 10px #8debdc;transform:translate(-50%,-50%);transition:left .09s linear,top .09s linear}
+.pl-hand-hint{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:10px;color:#f4f6fc;font-size:12px}
+.pl-gesture-unlocked{font-weight:800;color:var(--pl-ink)}

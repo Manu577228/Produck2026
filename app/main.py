@@ -190,7 +190,7 @@ async def missing_schema(request, exc):
 
 @app.middleware("http")
 async def optional_api_key(request, call_next):
-    if API_KEY and request.method != "OPTIONS" and request.url.path.startswith("/v1/") and not request.url.path.startswith("/v1/session"):
+    if API_KEY and os.getenv("REQUIRE_API_KEY_FOR_GUEST", "false").lower() == "true" and request.method != "OPTIONS" and request.url.path.startswith("/v1/") and not request.url.path.startswith("/v1/session"):
         if request.headers.get("x-api-key") != API_KEY:
             return JSONResponse(
                 {"detail": "A valid X-API-Key header is required."}, status_code=401
