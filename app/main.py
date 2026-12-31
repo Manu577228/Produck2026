@@ -216,7 +216,7 @@ def health():
 @app.post("/v1/sources", response_model=SourceRecord, status_code=201)
 def add_source(source: SourceInput):
     url = str(source.url)
-    digest = hashlib.sha256((url + "\0" + source.title + "\0" + source.content).encode("utf-8")).hexdigest()[:20]
+    digest = hashlib.sha256((guest_owner() + "\0" + url + "\0" + source.title + "\0" + source.content).encode("utf-8")).hexdigest()[:20]
     with connect() as db:
         row = db.execute("""
             INSERT INTO sources (id, url, title, content, published_at, owner_session)
