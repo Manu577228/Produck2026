@@ -1,1 +1,13 @@
-.pl-guest-access{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.65rem;padding:.7rem 1rem;border-bottom:1px solid var(--border, #d7dce3);background:var(--surface,#f7f9fc);color:var(--text,#17212f);font-size:.8rem}.pl-guest-access button{border:1px solid currentColor;border-radius:999px;background:transparent;color:inherit;padding:.35rem .75rem;cursor:pointer}.pl-guest-access button:hover{opacity:.75}.pl-guest-access small{flex-basis:100%;text-align:center;opacity:.72}.pl-guest-status{font-weight:600}.pl-gesture-video{width:180px;max-width:100%;border-radius:12px;transform:scaleX(-1)}
+.pl-guest-access{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.65rem;padding:.6rem 1rem;border-bottom:1px solid var(--border,#8792a5);background:var(--pl-white,#f7f9fc);color:var(--pl-ink,#17212f);font-size:.8rem}
+.pl-guest-access button{border:1.5px solid currentColor;border-radius:999px;background:transparent;color:inherit;padding:.4rem .8rem;cursor:pointer;font-weight:700}
+.pl-guest-access button:hover{background:var(--pl-yellow,#f5cb52);color:#171614}
+.pl-guest-access button:disabled{opacity:.5}
+.pl-guest-access small{flex-basis:100%;text-align:center;color:var(--pl-muted,#566070)}
+.pl-guest-status{font-weight:700}
+.pl-particle-palm{position:relative;width:55px;height:58px;flex-shrink:0;overflow:hidden;isolation:isolate;border-radius:12px;background:var(--pl-paper,#f7f9fc);border:1px solid var(--border,#8792a5)}
+.pl-palm-glow{position:absolute;inset:7px;border-radius:50%;background:radial-gradient(circle,var(--pl-violet,#bba3f7),transparent 75%);opacity:.35;transition:opacity .35s}
+.pl-palm-dot{position:absolute;width:2.8px;height:2.8px;border-radius:50%;background:var(--pl-ink,#171614);transform:translate(-50%,-50%);opacity:.8;transition:background .3s}
+.pl-particle-palm.is-active .pl-palm-glow{opacity:.9}
+.pl-particle-palm.is-active .pl-palm-dot{background:var(--pl-violet,#7451d4);animation:pl-palm-pulse .85s ease-in-out infinite alternate}
+@keyframes pl-palm-pulse{from{transform:translate(-50%,-50%) scale(.75);opacity:.45}to{transform:translate(-50%,-50%) scale(1.7);opacity:1}}
+@media(prefers-reduced-motion:reduce){.pl-particle-palm.is-active .pl-palm-dot{animation:none;opacity:1}}
