@@ -16,3 +16,63 @@
 :root[data-theme="dark"] .pl-history-button {background:#eee9f8;color:#1b1920;}
 :root[data-theme="dark"] .pl-history-button:hover {background:#d3c7ef;color:#1b1920;}
 @media(max-width:760px){.pl-theme-toggle {padding:8px;gap:4px;font-size:12px;}}
+
+
+/* Contrast repair: legacy component styles still contain hard-coded light-mode colors.
+   Keep neutral surfaces dark, semantic text bright, and colored status chips legible. */
+:root[data-theme="dark"] {
+  --pl-paper:#11131b; --pl-white:#202531; --pl-ink:#f4f6fc; --pl-muted:#c5cede;
+  --pl-yellow:#f5cb52; --pl-violet:#bba3f7; --pl-mint:#8fd8b8;
+  --pl-pink:#f1a6c3; --pl-orange:#f5b17d; --pl-red:#f0a6a8;
+  --surface:#202531; --text:#f4f6fc; --border:#8792a5;
+  color-scheme:dark;
+}
+:root[data-theme="dark"] :is(.research-page,.search-page,.library-page,.shell,.main-navbar,.route-not-found) {
+  background:var(--pl-paper);color:var(--pl-ink);
+}
+:root[data-theme="dark"] :is(.research-form,.search-form,.filter-panel,.library-card,.library-stat,.library-empty,.source-card,.research-passage,.research-statistics > div,.auto-extract-panel,.ai-answer-panel,.ai-source-card,.verified-citation,.passage-card,.extracted-evidence,.evidence,.search-empty,.empty,.pl-tools,.pl-history,.pl-workflow-card,.tc-dialog,.tc-dialog-content) {
+  background:var(--pl-white);color:var(--pl-ink);border-color:#8591a5;
+}
+:root[data-theme="dark"] :is(.library-metadata,.extraction-stats > div,.source-rank,.result-count,.freshness-badge,.extraction-loader,.library-search input,.search-row input,.research-input-row input,.filter-panel input,.filter-panel select) {
+  background:#303849;color:var(--pl-ink);border-color:#8490a4;
+}
+:root[data-theme="dark"] :is(.research-summary,.research-web-heading p,.research-statistics span,.research-passage blockquote,.source-description,.source-link,.visit-source,.source-info a,.extraction-summary,.extraction-stats span,.extracted-source-item p,.library-date,.library-url,.library-stat span,.library-metadata span,.library-metadata strong,.library-empty p,.library-loading,.passage-card blockquote,.passage-position,.extraction-loader,.search-result-summary,.search-result-summary span,.search-empty p,.search-error,.search-filter-description,.route-not-found p,.pl-tools small,.pl-source-date,.pl-hero-copy p,.research-privacy) {
+  color:var(--pl-muted);
+}
+:root[data-theme="dark"] :is(.library-card h3,.source-info h3,.extraction-heading h4,.auto-extract-panel h3,.extracted-source-item strong,.research-passage h3,.library-stat strong,.research-statistics strong,.extraction-stats strong,.source-info a,.library-open,.visit-source,.source-link) {
+  color:var(--pl-ink);
+}
+:root[data-theme="dark"] :is(.pl-workflow-card,.pl-art,.pl-evidence-meta > span,.pl-eyebrow,.pl-form-symbol,.pl-source-domain .pl-icon,.pl-art-spark,.pl-art-stamp,.source-rank,.citation-badge,.saved-badge,.passage-count,.extracted-label,.freshness,.freshness-badge,.pl-freshness,.pl-citation-id,.pl-notes-icon) {
+  color:#161923;
+}
+:root[data-theme="dark"] .pl-workflow-card small {color:#23212a;}
+:root[data-theme="dark"] .pl-workflow-icon {background:#f8f4ea;color:#161923;}
+:root[data-theme="dark"] .pl-evidence-meta .pl-offset {background:#303849;color:#f4f6fc;}
+:root[data-theme="dark"] :is(.pl-evidence-notes,.research-warning,.extraction-warning,.notice) {
+  background:#3b3321;color:#fff0c3;border-color:#b99c55;
+}
+:root[data-theme="dark"] .pl-evidence-notes :is(strong,ul,li) {color:#fff0c3;}
+:root[data-theme="dark"] :is(.research-error,.inspection-error,.library-error,.notice.error) {
+  background:#44262f;color:#ffd5df;border-color:#e49eae;
+}
+:root[data-theme="dark"] .library-success {background:#204537;color:#d0ffe8;}
+:root[data-theme="dark"] .library-delete {background:#4b2933;color:#ffd7df;border-color:#bb7787;}
+:root[data-theme="dark"] .library-delete:hover {background:#8e3449;color:#fff;}
+:root[data-theme="dark"] :is(.saved-badge,.passage-count,.extracted-label) {background:#b9eac9;color:#183923;}
+:root[data-theme="dark"] .citation-badge {background:#c8bbff;color:#25204c;}
+:root[data-theme="dark"] :is(.source-info a,.library-open,.source-row a) {color:#c8b9ff;}
+:root[data-theme="dark"] :is(.nav-item,.navbar-logo,.main-navbar,.pl-theme-toggle) {color:var(--pl-ink);}
+:root[data-theme="dark"] :is(.nav-item:hover,.nav-item.nav-active,.pl-theme-toggle:hover) {color:#171614;}
+:root[data-theme="dark"] .pl-theme-toggle {background:#2c3444;border-color:#a3afc3;}
+:root[data-theme="dark"] .pl-theme-toggle:hover {background:var(--pl-yellow);}
+:root[data-theme="dark"] :is(.research-form,.search-form,.filter-panel,.library-card,.source-card,.research-passage,.ai-answer-panel,.pl-workflow-card) :is(input,select,textarea) {
+  background:#151b26;color:#f5f7ff;border-color:#a0acc0;
+}
+:root[data-theme="dark"] :is(input,textarea)::placeholder {color:#b8c3d4;}
+:root[data-theme="dark"] :is(.research-input-row > button,.search-form button,.search-row button,.inspect-button,.verify-button,.library-refresh,.library-start,.route-home-link,.pl-primary,.pl-empty-link) {
+  color:#171614;
+}
+:root[data-theme="dark"] :is(.research-input-row > button,.search-form button,.search-row button,.inspect-button,.verify-button,.library-refresh,.library-start,.route-home-link,.pl-primary,.pl-empty-link):hover {color:#171614;}
+:root[data-theme="dark"] .pl-art :is(.pl-icon,.pl-art-stamp,.pl-art-spark) {color:#171614;}
+:root[data-theme="dark"] :is(.pl-source-domain,.pl-evidence-meta,.pl-result-section-heading) {color:var(--pl-ink);}
+@media (forced-colors:active) { .pl-theme-toggle,.pl-guest-access button {forced-color-adjust:auto;} }
