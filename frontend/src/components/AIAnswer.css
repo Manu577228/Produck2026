@@ -93,6 +93,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
+  align-items: center;
   margin-bottom: 26px;
 }
 
@@ -103,6 +104,8 @@
   font-size: 13px;
   border-radius: 20px;
   font-weight: 600;
+  display: inline-flex;
+  align-items: center;
 }
 
 .ai-verified-badge {
@@ -112,6 +115,9 @@
   font-size: 13px;
   border-radius: 20px;
   font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .ai-supporting-sources {
