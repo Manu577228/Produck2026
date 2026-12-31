@@ -2,7 +2,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field, ConfigDict
 from threading import Lock
 
-from .ai_service import generate_answer, MODEL_NAME
+from .ai_service import generate_answer, MODEL_NAME, PROVIDER
 
 router = APIRouter(
     prefix="/v1/ai",
@@ -33,14 +33,14 @@ def ask_ai(request: AIRequest):
             "question": request.question,
             "answer": answer,
             "model": MODEL_NAME,
-            "provider": "Ollama",
+            "provider": PROVIDER,
             "evidence_verified": False
         }
 
-    except (OSError, ValueError) as error:
+    except (OSError, ValueError, KeyError, IndexError) as error:
         raise HTTPException(
             status_code=503,
-            detail="AI generation failed. Check Ollama."
+            detail="AI generation unavailable. Check the configured provider."
         ) from error
 
     finally:
