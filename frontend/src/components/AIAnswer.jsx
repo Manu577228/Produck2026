@@ -37,6 +37,7 @@ function MarkdownAnswer({ text }) {
     .replace(/^[ \t]+(?=(?:[-*+]|\d+[.)])\s)/gm, "");
   const lines = cleaned.split("\n");
   const blocks = [];
+  let nextOrderedNumber = 1;
   const listItem = /^(\s*)(\d+[.)]|[-+*])\s+(.+)$/;
   const separator = /^\s*\|?\s*:?-{3,}:?\s*(?:\|\s*:?-{3,}:?\s*)+\|?\s*$/;
   const splitCells = line => line.trim().replace(/^\||\|$/g, "").split("|").map(x => x.trim());
@@ -88,7 +89,9 @@ function MarkdownAnswer({ text }) {
         items.push({label:match[3],nested});
       }
       const Tag=ordered?"ol":"ul";
-      blocks.push(<Tag key={start} style={{paddingLeft:26,margin:"0 0 18px",listStyleType:ordered?"decimal":"disc"}}>{items.map((item,j)=><li key={j} style={{marginBottom:8}}>{inline(item.label)}{item.nested.length>0&&<MarkdownAnswer text={item.nested.join("\n")}/>}</li>)}</Tag>);
+      const listStart = ordered ? nextOrderedNumber : undefined;
+      if (ordered) nextOrderedNumber += items.length;
+      blocks.push(<Tag key={start} start={listStart} style={{paddingLeft:26,margin:"0 0 18px",listStyleType:ordered?"decimal":"disc"}}>{items.map((item,j)=><li key={j} style={{marginBottom:8}}>{inline(item.label)}{item.nested.length>0&&<MarkdownAnswer text={item.nested.join("\n")}/>}</li>)}</Tag>);
       continue;
     }
     if (/^\s*>/.test(line)) {
