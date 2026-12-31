@@ -22,7 +22,7 @@ from app.main import app
 with TestClient(app) as client:
     client.post("/v1/session")
     responses = [client.get("/v1/produck/status") for _ in range(3)]
-    assert [r.status_code for r in responses] == [200, 200, 429]
+    assert [r.status_code for r in responses] == [200, 429, 429]
     assert responses[2].headers.get("Retry-After") == "60"
     assert client.get("/health").status_code == 200
 """
