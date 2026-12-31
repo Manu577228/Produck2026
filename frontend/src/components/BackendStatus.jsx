@@ -1,5 +1,5 @@
 import AppIcon from "./AppIcon";
-import { API_URL } from "../api";
+import { API_URL, apiFetch } from "../api";
 import { useNovaGuide } from "./Nova";
 import React, { useEffect, useState } from "react";
 
@@ -12,7 +12,7 @@ function BackendStatus() {
     setStatus("Checking");
 
     try {
-      const response = await fetch(
+      const response = await apiFetch(
         API_URL + "/health"
       );
 
