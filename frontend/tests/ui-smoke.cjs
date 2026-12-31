@@ -52,6 +52,7 @@ async function start() {
  await page.route('http://127.0.0.1:8000/**',async route=>{
   const req=route.request(), path=new URL(req.url()).pathname, method=req.method();
   if(method==='OPTIONS')return route.fulfill({status:204,headers});
+  if(path==='/v1/session')return route.fulfill({status:200,headers,contentType:'application/json',body:JSON.stringify({session_id:'test-session'})});
   requests.push({path,method,body:method==='POST'?req.postDataJSON():null});
   const report={question:(method==='POST'?req.postDataJSON()?.question:null)||'What is a vector database?',summary:'One relevant saved evidence passage.',evidence:[evidence],warnings:[]};
   let data,status=200;
