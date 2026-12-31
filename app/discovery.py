@@ -157,6 +157,38 @@ async def find(body: FindRequest):
         except (HTTPException, TimeoutError):
             warnings.append("English documentation retry was unavailable.")
 
+    # Localized Python docs frequently outrank the default English edition.
+    # Derive a canonical English candidate only for the same official host and
+    # versioned documentation path. This is a discovery lead, not evidence:
+    # extraction and the normal citation checks still have to succeed.
+    if docs.get("docs.python.org"):
+        for original in list(ranked):
+            parsed = urlsplit(original.url)
+            if parsed.hostname != "docs.python.org":
+                continue
+            match = re.match(r"^/[a-z]{2}(?:-[a-z]{2})?(/\\d+\\.\\d+/.*)$", parsed.path)
+            if not match:
+                continue
+            english_url = "https://docs.python.org" + match.group(1)
+            if english_url in seen:
+                continue
+            try:
+                english = HttpUrl(english_url)
+            except ValidationError:
+                continue
+            seen.add(url_key(english))
+            rating = score_page(body.query, body.role, original.title,
+                                original.snippet, english, "docs.python.org",
+                                original.provider_position, original.date_hint, today)
+            ranked.append(Candidate(
+                title=original.title, url=english_url, snippet=original.snippet,
+                date_hint=original.date_hint, date_unverified=original.date_unverified,
+                inspect=InspectRequest(url=english_url, query=body.query,
+                                       freshness=original.inspect.freshness),
+                search_scope="documentation", provider_position=original.provider_position,
+                **rating,
+            ))
+
     present = {r.official_host for r in ranked if r.score_parts["authority"]}
     missing = [host for host in docs if host not in present][:4]
     if missing:
