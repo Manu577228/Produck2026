@@ -21,8 +21,10 @@ def request(method, path, payload=None):
         method=method,
     )
 
+    if path != "/v1/session":
+        _opener.open(urllib.request.Request(BASE + "/v1/session", method="POST"), timeout=15).close()
     try:
-        with urllib.request.urlopen(req, timeout=15) as response:
+        with _opener.open(req, timeout=15) as response:
             return response.status, json.load(response)
     except urllib.error.HTTPError as error:
         return error.code, json.load(error)
