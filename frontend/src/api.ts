@@ -1,5 +1,6 @@
 // All routes must use one configured origin. This also normalizes a trailing slash.
-export const API_URL = (import.meta.env.VITE_API_URL?.trim() || "http://127.0.0.1:8000").replace(/\/+$/, "");
+const defaultApiUrl = `${window.location.protocol}//${window.location.hostname}:8000`;
+export const API_URL = (import.meta.env.VITE_API_URL?.trim() || defaultApiUrl).replace(/\/+$/, "");
 
 let sessionBootstrap: Promise<void> | undefined;
 export function ensureGuestSession(): Promise<void> {
