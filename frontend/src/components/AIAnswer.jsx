@@ -125,9 +125,19 @@ export default function AIAnswer({ answer }) {
       <button className="ai-copy-button" onClick={copyAnswer}><AppIcon name={copied?"check":"copy"} size={16}/> {copied?"Copied":"Copy answer"}</button>
     </div>
     {copyError&&<p role="alert">Unable to copy the answer.</p>}
-    <div className="ai-answer-body">{general?<MarkdownAnswer text={answer.answer}/>: (answer.claims??[]).map((claim,i)=><p key={claim.citation_id??i}>{inline(claim.text)} <a className="ai-reference" href={"#ai-source-"+i}>[{i+1}]</a></p>)}</div>
-    <div className="ai-answer-metadata"><span className="ai-model-badge">{answer.model}</span>{general?<span className="ai-unverified-badge"><AppIcon name="info" size={16}/> Unverified · 0 citations checked</span>:<span className="ai-verified-badge"><AppIcon name="shield" size={16}/> {answer.citations_checked} citations checked</span>}</div>
-    {!general&&<div className="ai-supporting-sources"><h3><AppIcon name="book"/> Supporting sources</h3>{(answer.claims??[]).map((claim,i)=><ScrollReveal id={"ai-source-"+i} className="ai-source-card" key={claim.citation_id??i}><div className="ai-source-heading"><span className="ai-source-number">{i+1}</span>{/^https?:\/\//i.test(claim.url)&&<a href={claim.url} target="_blank" rel="noopener noreferrer">{claim.title||claim.url} <AppIcon name="external" size={16}/></a>}</div><SourceDomain url={claim.url}/><p className="pl-quote-label">Original quotation</p><blockquote>{claim.quote}</blockquote><CitationViewer url={claim.url} citationId={claim.citation_id}/></ScrollReveal>)}</div>}
+    <div className="ai-answer-body">{general?<MarkdownAnswer text={answer.answer}/>: (answer.claims??[]).map((claim,i)=><p key={i}>{inline(claim.text)} <a className="ai-reference" href={"#ai-source-"+i}>[{i+1}]</a></p>)}</div>
+    <div className="ai-answer-metadata"><span className="ai-model-badge">{answer.model}</span>{general?<span className="ai-unverified-badge"><AppIcon name="info" size={16}/> Unverified · 0 citations checked</span>:<span className="ai-verified-badge"><AppIcon name="shield" size={16}/> {answer.citations_checked} {answer.citations_checked === 1 ? "citation" : "citations"} checked</span>}</div>
+    {!general && <aside className="pl-compare">
+      <strong>Cross-source review</strong>
+      {answer.comparisons?.length ? <>
+        {answer.comparisons.map(({left,right,relation}) => <p key={left+"-"+right+relation}>
+          {relation === "conflict" ? "Possible disagreement" : "Possible agreement"} between{" "}
+          <a href={"#ai-source-"+(left-1)}>[{left}]</a> and <a href={"#ai-source-"+(right-1)}>[{right}]</a>
+        </p>)}
+        <small>AI comparison of matched quotes from different sites. Check the context and whether the sources are independent.</small>
+      </> : <p>No comparable pair of checked quotations was identified. Corroboration remains uncertain.</p>}
+    </aside>}
+    {!general&&<div className="ai-supporting-sources"><h3><AppIcon name="book"/> Supporting sources</h3>{(answer.claims??[]).map((claim,i)=><ScrollReveal id={"ai-source-"+i} className="ai-source-card" key={i}><div className="ai-source-heading"><span className="ai-source-number">{i+1}</span>{/^https?:\/\//i.test(claim.url)&&<a href={claim.url} target="_blank" rel="noopener noreferrer">{claim.title||claim.url} <AppIcon name="external" size={16}/></a>}</div><SourceDomain url={claim.url}/><p className="pl-quote-label">Original quotation</p><blockquote>{claim.quote}</blockquote><CitationViewer url={claim.url} citationId={claim.citation_id}/></ScrollReveal>)}</div>}
     <p className="ai-answer-disclaimer">{answer.message}</p>
   </section>;
 }

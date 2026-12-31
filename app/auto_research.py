@@ -1,3 +1,4 @@
+from time import perf_counter
 from typing import Literal
 
 from fastapi import HTTPException
@@ -48,12 +49,14 @@ async def perform_research(body, answer_function, answer_model):
         limit=body.limit
     )
 
+    started = perf_counter()
     local_report = await run_in_threadpool(
         answer_function,
         local_request
     )
 
     response = {
+        "timings": {"saved": round((perf_counter() - started) * 1000, 1)},
         "question": body.question,
         "mode": "saved",
         "local_report": local_report,
@@ -79,9 +82,11 @@ async def perform_research(body, answer_function, answer_model):
         limit=body.limit
     )
 
+    started = perf_counter()
     try:
         discovery = await find(search_request)
 
+        response["search_provider"] = getattr(discovery, "provider", None)
         response["web_searched"] = True
         response["web_results"] = discovery.results
         response["warnings"] = discovery.warnings
@@ -94,5 +99,7 @@ async def perform_research(body, answer_function, answer_model):
     except HTTPException as error:
         response["mode"] = "web_unavailable"
         response["web_error"] = str(error.detail)
+    finally:
+        response["timings"]["search"] = round((perf_counter() - started) * 1000, 1)
 
     return response

@@ -1,3 +1,14 @@
+.pl-elapsed { display:block; text-align:center; font-variant-numeric:tabular-nums; }
+.pl-trace, .pl-compare { margin:1.25rem 0; padding:1rem 1.25rem; border:1px solid currentColor; border-radius:12px; }
+.pl-trace summary { cursor:pointer; font-weight:700; }
+.pl-trace ol { margin:0; padding:0; }
+.pl-trace li { display:flex; justify-content:space-between; align-items:center; gap:1rem; position:relative; padding:1rem 0 .7rem; box-shadow:0 1px #8390a566; }
+.pl-trace small { display:block; margin-top:.25rem; overflow-wrap:anywhere; }
+.pl-trace span { white-space:nowrap; font-variant-numeric:tabular-nums; }
+.pl-trace i { position:absolute; bottom:0; left:0; height:3px; background:#119988; border-radius:2px; }
+.pl-compare { border-color:#8390a566; border-left:4px solid #119988; }
+.pl-compare p { margin:.45rem 0; line-height:1.55; }
+.pl-compare a { color:inherit; font-weight:700; }
 .ai-answer-panel {
   background: #ffffff;
   border: 2px solid #1e2440;

@@ -1,4 +1,6 @@
 import json
+from typing import Literal
+from urllib.parse import urlsplit
 
 from fastapi import HTTPException
 from fastapi.concurrency import run_in_threadpool
@@ -15,7 +17,14 @@ class Claim(BaseModel):
     quote: str = Field(min_length=10, max_length=450)
 
 
+class Comparison(BaseModel):
+    left: int
+    right: int
+    relation: Literal["agree", "conflict"]
+
+
 class GeneratedAnswer(BaseModel):
+    comparisons: list[Comparison] = Field(default_factory=list, max_length=3)
     claims: list[Claim] = Field(max_length=6)
 
 
@@ -42,6 +51,12 @@ Do not invent facts, references or quotations.
 
 Return JSON with a claims array. Aim for 3 to 6 distinct, useful claims when the passages support them.\nFor how-it-works questions, cover the stages explicitly supported by evidence, such as\nrepresentation, storage, indexing, querying, and retrieval. Do not repeat the same\nfact across claims or pad with unsupported details. If only one fact is supported,\nreturn only one claim. Keep each explanation concise but informative.
 
+Lead with a direct answer. Then explain the mechanism in order, and give a
+concrete example only if a passage supports it. Prefer distinct sources.
+For a pair of claims about the same fact under the same conditions, include
+an optional comparisons array, e.g. [{"left":1,"right":2,"relation":"agree"}].
+Numbers are one-based claim positions. Use "conflict" for mutually exclusive
+statements. Omit uncertain comparisons and do not infer agreement from topic alone.
 Each claim must contain:
 - text: a short English explanation.
 - source: the number of its supporting passage.
@@ -76,6 +91,26 @@ def general_answer(report, result):
                 "message": "AI generation is unavailable. Check the configured provider and retry."}
     finally:
         generation_lock.release()
+
+
+def compare_checked(claims, positions, pairs):
+    """Remap model positions after rejecting unverified citations."""
+    output = []
+    for pair in pairs:
+        if pair.left not in positions or pair.right not in positions:
+            continue
+        left, right = sorted((positions[pair.left], positions[pair.right]))
+        a, b = claims[left], claims[right]
+        hosts = {(urlsplit(str(c["url"])).hostname or "").removeprefix("www.")
+                 for c in (a, b)}
+        if len(hosts) != 2 or "" in hosts or a["source_id"] == b["source_id"]:
+            continue
+        if a["quote"].casefold() == b["quote"].casefold():
+            continue
+        row = {"left": left + 1, "right": right + 1, "relation": pair.relation}
+        if row not in output:
+            output.append(row)
+    return output
 
 
 def build_answer(report, open_function, open_model):
@@ -128,7 +163,8 @@ def build_answer(report, open_function, open_model):
 
     checked = set()
 
-    for claim in generated.claims:
+    positions = {}
+    for position, claim in enumerate(generated.claims, 1):
 
         index = claim.source - 1
 
@@ -163,6 +199,7 @@ def build_answer(report, open_function, open_model):
         if saved.get("passage") != item.passage:
             continue
 
+        positions[position] = len(result["claims"])
         checked.add(item.citation_id)
 
         result["claims"].append({
@@ -173,6 +210,10 @@ def build_answer(report, open_function, open_model):
             "title": item.title,
             "url": item.url
         })
+
+    comparisons = compare_checked(result["claims"], positions, getattr(generated, "comparisons", []))
+    if comparisons:
+        result["comparisons"] = comparisons
 
     if result["claims"]:
         result["status"] = "ready"
