@@ -10,7 +10,7 @@ import socket
 OLLAMA_URL = os.getenv("OLLAMA_URL", "http://ollama:11434")
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
 PROVIDER = os.getenv("AI_PROVIDER", "groq" if os.getenv("GROQ_API_KEY") else "ollama").lower()
-MODEL_NAME = (os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile") if PROVIDER == "groq"
+MODEL_NAME = (os.getenv("GROQ_MODEL", "openai/gpt-oss-20b") if PROVIDER == "groq"
               else os.getenv("OLLAMA_MODEL", "qwen2.5:1.5b"))
 
 
@@ -58,7 +58,12 @@ def generate_completion(system: str, prompt: str, *, structured: bool = False,
         payload = {"model": MODEL_NAME, "messages": [
             {"role": "system", "content": system},
             {"role": "user", "content": prompt}],
-            "temperature": temperature, "max_tokens": max_tokens}
+            "temperature": temperature, "max_completion_tokens": max_tokens}
+        if MODEL_NAME in ("openai/gpt-oss-20b", "openai/gpt-oss-120b"):
+            payload["reasoning_effort"] = "low"
+            # Reasoning tokens share the completion allowance. Keep a bounded
+            # additional budget so the user-visible response is not empty.
+            payload["max_completion_tokens"] = max_tokens + 600
         if structured:
             payload["response_format"] = {"type": "json_object"}
         data = _request_json(GROQ_URL, payload,
