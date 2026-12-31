@@ -3,6 +3,7 @@ import os
 import unittest
 import urllib.error
 import urllib.request
+import http.cookiejar
 
 
 BASE = os.environ.get(
@@ -10,6 +11,8 @@ BASE = os.environ.get(
     "http://127.0.0.1:8000",
 ).rstrip("/")
 
+
+_opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
 
 def request(method, path, payload=None):
     data = None if payload is None else json.dumps(payload).encode()
