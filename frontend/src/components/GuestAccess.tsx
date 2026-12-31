@@ -29,8 +29,10 @@ function extendedPalm(p: Point[]) {
   return [[8,6],[12,10],[16,14],[20,18]].every(([tip,pip]) => dist(tip,0) > dist(pip,0) * 1.12)
     && dist(4,17) > dist(3,17) * 1.08;
 }
+const HAND_CONNECTIONS: [number, number][] = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
 function ParticleHand({ points }: { points: Point[] }) {
   return <div className="pl-hand-field" role="img" aria-label="Live hand landmark particles">
+    {points.length === 21 && <svg className="pl-hand-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">{HAND_CONNECTIONS.map(([a,b])=><line key={a+"-"+b} x1={points[a].x*100} y1={points[a].y*100} x2={points[b].x*100} y2={points[b].y*100} stroke="#7ef3dc" strokeWidth=".45" opacity=".55" />)}</svg>}
     {points.map((p, i) => <i className="pl-hand-point" key={i}
       style={{left:`${p.x*100}%`,top:`${p.y*100}%`,opacity:0.65+Math.min(.35,Math.abs(p.z))}} />)}
     {!points.length && <span className="pl-hand-hint">Your hand appears here as particles</span>}
@@ -43,6 +45,8 @@ export default function GuestAccess() {
   const [unlocked,setUnlocked] = useState(false);
   const [points,setPoints] = useState<Point[]>([]);
   const [busy,setBusy] = useState(false);
+  const [modal,setModal] = useState(false);
+  const [verified,setVerified] = useState(false);
   const video = useRef<HTMLVideoElement>(null);
   const stream = useRef<MediaStream|null>(null);
   const tracker = useRef<HandsInstance|null>(null);
@@ -78,6 +82,7 @@ export default function GuestAccess() {
 
   async function startCamera() {
     if (!session || running.current) return;
+    setModal(true);setVerified(false);streak.current=0;
     setStatus("Requesting camera permission for hand landmarks…");
     try {
       await loadHands();
@@ -98,9 +103,9 @@ export default function GuestAccess() {
         streak.current=extendedPalm(detected)?streak.current+1:0;
         if(streak.current>=10 && !unlockedRef.current){
           unlockedRef.current=true;
-          setUnlocked(true);
+          setUnlocked(true);setVerified(true);
           sessionStorage.setItem("proofline-gesture-session",session);
-          setStatus("Palm recognized — session interface unlocked");
+          setStatus("Verified — private guest session ready");
           // Close on the next frame, after the tracker has completed its callback.
           requestAnimationFrame(()=>stopCamera());
         }
@@ -128,6 +133,7 @@ export default function GuestAccess() {
       sessionStorage.removeItem("proofline-gesture-session");
       unlockedRef.current=false;setUnlocked(false);setSession(data.session_id);
       setStatus("New guest session — scan your palm");
+      setModal(false);setVerified(false);
       window.dispatchEvent(new Event("proofline:session-reset"));
     }catch{setStatus("Could not restart guest session");}
     finally{setBusy(false);}
@@ -136,10 +142,22 @@ export default function GuestAccess() {
     <span className="pl-guest-status" role="status">{status}</span>
     {session&&<span>Guest · {session}</span>}
     {unlocked?<span className="pl-gesture-unlocked">Palm verified for this tab ✓</span>
-      :<button type="button" onClick={camera?stopCamera:startCamera} disabled={!session}>{camera?"Stop hand scan":"Scan palm to unlock"}</button>}
+      :<button type="button" onClick={startCamera} disabled={!session}>{camera?"Stop hand scan":"Scan palm to unlock"}</button>}
     {session&&<button type="button" disabled={busy} onClick={reset}>New guest session</button>}
     <video ref={video} muted playsInline autoPlay className="pl-hidden-camera" aria-hidden="true" />
-    {camera&&<ParticleHand points={points}/>}
-    <small>Only hand landmarks are shown as particles; no face recognition or camera preview. This is a gesture-based interface unlock, not secure identity authentication.</small>
+
+    <small>Your research stays linked to this browser's private guest cookie. Palm scanning is a gesture, not biometric identity verification.</small>
+    {modal && <div className="pl-scan-backdrop" role="presentation"><div className="pl-scan-dialog" role="dialog" aria-modal="true" aria-labelledby="pl-scan-title">
+      <button className="pl-scan-close" type="button" aria-label="Close palm scanner" onClick={()=>{stopCamera();setModal(false);}}>×</button>
+      <div className="pl-scan-eyebrow">PROOFLINE · PRIVATE ACCESS</div>
+      <h2 id="pl-scan-title">{verified ? "Verified" : "Palm gesture verification"}</h2>
+      <p>{verified ? "Your existing private guest session is ready." : "Hold one open palm steady in front of your camera."}</p>
+      <div className={"pl-scan-stage"+(verified?" is-verified":"")}>
+        {verified ? <div className="pl-scan-success"><span aria-hidden="true">✓</span><strong>Verified</strong><small>Session unlocked</small></div> : <ParticleHand points={points}/>}
+        {!verified && <span className="pl-scan-progress">{points.length===21 ? "Palm detected · hold steady" : camera ? "Looking for your hand…" : "Starting camera…"}</span>}
+      </div>
+      <p className="pl-scan-privacy">Camera frames are processed in your browser; hand landmarks are not saved. This gesture does not identify a returning person.</p>
+      {verified ? <button className="pl-scan-primary" type="button" onClick={()=>setModal(false)}>Continue to Proofline</button> : <button className="pl-scan-primary" type="button" onClick={()=>{stopCamera();setModal(false);}}>Cancel scan</button>}
+    </div></div>}
   </section>;
 }
