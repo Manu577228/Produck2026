@@ -76,3 +76,30 @@
 :root[data-theme="dark"] .pl-art :is(.pl-icon,.pl-art-stamp,.pl-art-spark) {color:#171614;}
 :root[data-theme="dark"] :is(.pl-source-domain,.pl-evidence-meta,.pl-result-section-heading) {color:var(--pl-ink);}
 @media (forced-colors:active) { .pl-theme-toggle,.pl-guest-access button {forced-color-adjust:auto;} }
+
+/* Final component-level contrast fixes for AI output and legacy result panels. */
+:root[data-theme="dark"] .ai-answer-title h2,
+:root[data-theme="dark"] .ai-supporting-sources h3,
+:root[data-theme="dark"] .ai-answer-body p,
+:root[data-theme="dark"] .ai-source-card blockquote,
+:root[data-theme="dark"] .ai-answer-title p,
+:root[data-theme="dark"] .ai-answer-disclaimer {color:var(--pl-ink);}
+:root[data-theme="dark"] .ai-source-card {background:#273043;color:#f4f6fc;}
+:root[data-theme="dark"] .ai-source-heading a {color:#d3c5ff;}
+:root[data-theme="dark"] .ai-copy-button {background:#f5cb52;color:#171614;border-color:#171614;}
+:root[data-theme="dark"] .ai-reference,
+:root[data-theme="dark"] .ai-model-badge {background:#c8bbff;color:#242044;}
+:root[data-theme="dark"] .ai-verified-badge {background:#b9eac9;color:#183923;}
+:root[data-theme="dark"] .ai-answer-unavailable {background:#3b3321;color:#fff0c3;border-color:#f5cb52;}
+:root[data-theme="dark"] .ai-answer-unavailable h3,
+:root[data-theme="dark"] .ai-answer-unavailable p {color:#fff0c3;}
+:root[data-theme="dark"] .ai-answer-icon,
+:root[data-theme="dark"] .ai-source-number {background:#c8bbff;color:#171614;}
+:root[data-theme="dark"] :is(.pl-workflow-search,.pl-workflow-evidence,.pl-workflow-library) {color:#171614;}
+:root[data-theme="dark"] :is(.pl-workflow-search,.pl-workflow-evidence,.pl-workflow-library) :is(strong,small,.pl-icon) {color:#171614;}
+:root[data-theme="dark"] :is(.pl-eyebrow,.pl-form-symbol,.pl-art-spark,.pl-art-stamp) {color:#171614;}
+:root[data-theme="dark"] .pl-highlight {color:var(--pl-ink);}
+:root[data-theme="dark"] .pl-guest-access {background:var(--pl-white);color:var(--pl-ink);}
+:root[data-theme="dark"] .pl-guest-access small {color:var(--pl-muted);}
+:root[data-theme="dark"] :is(.freshness.recent,.freshness.older,.freshness.stale,.freshness.future_date,.freshness.unknown) {color:#171614;}
+:root[data-theme="dark"] :is(.source-rank,.result-count,.freshness-badge) {background:#303849;color:#f4f6fc;}
