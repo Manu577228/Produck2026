@@ -1,6 +1,6 @@
 import AppIcon from "./AppIcon";
 import QuackLoader, { QuackMark } from "./QuackLoader";
-import { API_URL } from "../api";
+import { API_URL, apiFetch } from "../api";
 import EditorialHero from "./EditorialHero";
 import { Link } from "react-router-dom";
 import { useNovaGuide } from "./Nova";
@@ -61,7 +61,7 @@ function AutoResearch() {
     setResearch(null);
 
     try {
-      const response = await fetch(`${API_URL}/v1/research`, {
+      const response = await apiFetch(`${API_URL}/v1/research`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json"
