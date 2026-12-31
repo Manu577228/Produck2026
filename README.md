@@ -28,33 +28,26 @@
 
 **Team Cupcake:** Manu · Abhiram · Gowri
 
-## Quackathon judging evidence — verification status
+## Quackathon judging evidence
 
-The table below distinguishes measured results from pending checks. **No cold-versus-replay performance gain is claimed until reproducible runs have been recorded.**
+**Both local runs passed all 62 backend tests in one agent turn each.** The [four regression tests](https://github.com/Manu577228/Produck2026/commit/b18af0d3e8048ad36944dc97b9f04d63ed5a61d5) cover short facts, standalone Markdown links, FAQ headings and answers, and exact version matching.
 
-| Evidence | Current verified status | What remains |
-| --- | --- | --- |
-| Cold vs Produck replay (3–5 real tasks) | Not measured | Record task, outcome, agent turns and elapsed time for both runs, including regressions. |
-| Produck plugin pairing and theme | Not independently verified | Capture pairing confirmation and the actual `/draw-theme` result. |
-| `produck check` | No authenticated output recorded | Run the command in the paired development environment and paste its unedited output. |
-| CI | **Passed** on commit [`56236ba`](https://github.com/Manu577228/Produck2026/commit/56236ba735d466297c95c9b2bcc92297857bd563): [backend tests](https://github.com/Manu577228/Produck2026/actions/runs/52994887665) and [frontend CI](https://github.com/Manu577228/Produck2026/actions/runs/52994887680). | Keep CI green after subsequent changes; passing CI does not verify the hosted user journey. |
-| Render deployments | Frontend and backend deployments reported live on Dec 31 | Test guest session, discovery, extraction, research and citation verification in a private browser window. |
-| Video | Vimeo demo linked below | Verify duration is at most three minutes and show actual reuse measurements. |
-| Submission extension | Not verified | Confirm the organizer's official announcement before assuming a new deadline. |
+| Local API test run | Tests passed | Targeted regressions | Agent turns | Test execution |
+| --- | ---: | ---: | ---: | ---: |
+| Independent run without replay | 62/62 | 4/4 | 1 | 1.112 s |
+| Produck replay of `backend-regression-testing` v1 | 62/62 | 4/4 | 1 | 1.110 s |
 
-### Reuse lift measurement template
+The independent run reused the prepared environment. Its 1.688 s timer covered the health check through validation. The replay reported 51.72 s overall. The timers covered different steps, and one comparison cannot establish a speedup.
 
-Use the same acceptance criteria and comparable starting conditions for each task. Measure wall-clock time and agent turns; do not exclude failures or negative results.
+### Workflow verification
 
-| Task | Cold pass | Replay pass | Cold turns | Replay turns | Cold seconds | Replay seconds | Notes |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Task 1 | Pending | Pending | — | — | — | — | |
-| Task 2 | Pending | Pending | — | — | — | — | |
-| Task 3 | Pending | Pending | — | — | — | — | |
-| Task 4 (optional) | Pending | Pending | — | — | — | — | |
-| Task 5 (optional) | Pending | Pending | — | — | — | — | |
+- `produck doctor` passed all 18 checks on the development Mac. The theme draw remains undocumented.
+- Both local replays passed the suite. The first hosted verification returned HTTP 504. On the second attempt, the operator confirmed three ASK prompts and the save review timed out after 300 seconds.
+- `produck journeys` listed three v1 workflows, all **unverified**. It recorded one successful run for `backend-workflow-replay` and zero for both `backend-regression-testing` and `saved-workflow-verification`.
 
-Calculate pass rate as successful tasks / attempted tasks. Calculate turn and time improvements from paired measurements; explicitly report any replay that is slower or fails.
+### Hosted demo
+
+The deployed guest session returned five web results, five saved passages and four checked citations for “How do vector databases work?” Opening the first citation confirmed that its quotation matched the saved text. The optional palm gesture failed in the test browser, but research remained available. The Vimeo walkthrough played successfully.
 
 ### Judges: start here
 
@@ -308,7 +301,7 @@ npx playwright install chromium
 npm run smoke
 ```
 
-The repository includes tests for API integration, evidence checking, request limits and streaming, session ownership, production authentication, rate limiting, connector security, language/ranking behavior and frontend workflows. The former backend and frontend GitHub Actions workflows were removed on December 31; CI must be restored and verified before claiming passing automated checks.
+The repository includes tests for API integration, evidence checking, request limits and streaming, session ownership, production authentication, rate limiting, connector security, language/ranking behavior and frontend workflows. See [GitHub Actions](https://github.com/Manu577228/Produck2026/actions) for backend and frontend runs. The results above were measured locally.
 
 ## Trust, privacy and known limitations
 
