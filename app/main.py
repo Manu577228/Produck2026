@@ -190,6 +190,10 @@ async def missing_schema(request, exc):
 
 @app.middleware("http")
 async def optional_api_key(request, call_next):
+    if APP_ENV == "production" and request.method not in ("GET", "HEAD", "OPTIONS") and request.url.path.startswith("/v1/"):
+        allowed = {origin.strip() for origin in os.environ.get("CORS_ORIGINS", "").split(",") if origin.strip()}
+        if request.headers.get("origin") not in allowed:
+            return JSONResponse({"detail": "Untrusted request origin."}, status_code=403)
     if API_KEY and os.getenv("REQUIRE_API_KEY_FOR_GUEST", "false").lower() == "true" and request.method != "OPTIONS" and request.url.path.startswith("/v1/") and not request.url.path.startswith("/v1/session"):
         if request.headers.get("x-api-key") != API_KEY:
             return JSONResponse(
