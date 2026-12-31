@@ -47,7 +47,7 @@ def guest_session(request: Request, response: Response):
     payload = f"{sid}.{expiry}"
     response.set_cookie(COOKIE, f"{payload}.{_sign(payload)}", max_age=LIFETIME,
                         httponly=True, secure=os.getenv("APP_ENV") == "production",
-                        samesite="lax", path="/")
+                        samesite="none" if os.getenv("APP_ENV") == "production" else "lax", path="/")
     return {"session_id": hashlib.sha256(sid.encode()).hexdigest()[:12],
             "new": created, "expires_in": LIFETIME}
 
