@@ -217,7 +217,20 @@
   }
 }
 
-.ai-general-text { white-space: pre-wrap; }
+.ai-general-text { white-space: normal; font-size: 16px; line-height: 1.7; color: #1e293b; }
+.ai-general-text > :last-child { margin-bottom: 0 !important; }
+.ai-general-text p { white-space: normal !important; font-size: inherit; line-height: inherit; margin: 0 0 14px; }
+.ai-general-text h3 { font-size: 18px; line-height: 1.35; margin: 22px 0 10px; }
+.ai-general-text ol, .ai-general-text ul { white-space: normal; padding-left: 26px; margin: 10px 0 18px; }
+.ai-general-text li { white-space: normal; line-height: 1.65; padding-left: 4px; margin-bottom: 9px; }
+.ai-general-text li > p { margin: 6px 0; }
+.ai-general-text pre { max-width: 100%; overflow-x: auto; white-space: pre; }
+.ai-general-text code { font-size: .9em; background: #f1f5f9; padding: 2px 5px; border-radius: 4px; }
+.ai-general-text pre code { background: transparent; padding: 0; }
+.ai-general-text table { white-space: normal; font-size: 14px; }
+.ai-general-text a { color: #4338ca; text-decoration: underline; }
+:root[data-theme="dark"] .ai-general-text { color: inherit; }
+@media (max-width: 650px) { .ai-general-text { font-size: 15px; } .ai-general-text h3 { font-size: 17px; } }
 .ai-unverified-badge {
   background: #fff0c2;
   color: #713f12;
