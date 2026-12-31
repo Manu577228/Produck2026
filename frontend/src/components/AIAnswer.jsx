@@ -36,7 +36,7 @@ function AIAnswer({ answer }) {
         <div className="ai-answer-header">
           <div className="ai-answer-title">
             <span className="ai-answer-icon"><AppIcon name="sparkle" size={24} /></span>
-            <div><h2>AI answer</h2><p>General model knowledge · Unverified</p></div>
+            <div><h2>AI answer</h2><p>{answer.provider === "Produck / Tavily" ? "Web-search synthesis · Unverified" : "General model knowledge · Unverified"}</p></div>
           </div>
           <button className="ai-copy-button" onClick={copyAnswer}>
             <AppIcon name={copied ? "check" : "copy"} size={16} /> {copied ? "Copied" : "Copy answer"}
