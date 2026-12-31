@@ -5,7 +5,8 @@ import hmac
 import os
 import secrets
 import time
-from fastapi import APIRouter, Request, Response
+from contextvars import ContextVar
+from fastapi import APIRouter, Request, Response, HTTPException
 
 router = APIRouter(prefix="/v1/session", tags=["Guest session"])
 COOKIE = "proofline_guest"
@@ -54,3 +55,16 @@ def guest_session(request: Request, response: Response):
 def end_guest_session(response: Response):
     response.delete_cookie(COOKIE, path="/", samesite="lax")
     return {"ended": True}
+
+# Context is propagated into FastAPI's worker threads by run_in_threadpool.
+current_guest: ContextVar[str | None] = ContextVar("proofline_guest_owner", default=None)
+
+def guest_owner() -> str:
+    owner = current_guest.get()
+    if owner is None:
+        raise HTTPException(status_code=401, detail="Start a guest session before accessing saved research.")
+    return owner
+
+def owner_from_request(request: Request) -> str | None:
+    sid = _decode(request.cookies.get(COOKIE, ""))
+    return hashlib.sha256(sid.encode()).hexdigest() if sid else None
