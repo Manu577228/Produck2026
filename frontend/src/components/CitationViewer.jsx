@@ -1,6 +1,6 @@
 import AppIcon from "./AppIcon";
 import QuackLoader, { QuackMark } from "./QuackLoader";
-import { API_URL } from "../api";
+import { API_URL, apiFetch } from "../api";
 import { useNovaGuide } from "./Nova";
 import React, { useId, useState } from "react";
 import "./CitationViewer.css";
@@ -27,7 +27,7 @@ function CitationViewer({ url, citationId }) {
     setError("");
 
     try {
-      const response = await fetch(`${API_URL}/v1/open`, {
+      const response = await apiFetch(`${API_URL}/v1/open`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json"
