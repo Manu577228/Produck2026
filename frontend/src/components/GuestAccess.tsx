@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { API_URL } from "../api";
+import { API_URL, ensureGuestSession, resetGuestBootstrap } from "../api";
 
 type HandsInstance = {
   setOptions: (options: Record<string, unknown>) => void;
@@ -42,7 +42,7 @@ export default function GuestAccess() {
 
   useEffect(() => {
     const controller = new AbortController();
-    fetch(`${API_URL}/v1/session`, {method:"POST",credentials:"include",signal:controller.signal})
+    ensureGuestSession().then(() => fetch(`${API_URL}/v1/session`, {method:"POST",credentials:"include",signal:controller.signal}))
       .then(async r => { if (!r.ok) throw new Error("Session API unavailable"); return r.json(); })
       .then(data => { setSession(data.session_id); setStatus("Guest session ready"); })
       .catch(e => { if (e.name !== "AbortError") setStatus("Guest session unavailable — saved data is not private"); });
@@ -102,6 +102,8 @@ export default function GuestAccess() {
     stopCamera();
     try {
       await fetch(`${API_URL}/v1/session`,{method:"DELETE",credentials:"include"});
+      resetGuestBootstrap();
+      await ensureGuestSession();
       const response = await fetch(`${API_URL}/v1/session`,{method:"POST",credentials:"include"});
       if (!response.ok) throw new Error("Could not restart guest session");
       const data = await response.json();
