@@ -46,6 +46,11 @@ def select_evidence(question, ranked, limit):
 
     assessed = []
     for item in ranked:
+        # Skip navigation headings, bibliography entries and bare links: lexical
+        # overlap in these snippets does not make them useful answer evidence.
+        passage = item.passage.strip()
+        if len(passage) < 65 or re.match(r"^(?:[-*]\\s*)?\\[", passage) or re.match(r"^\\d+[.)]\\s*\\[", passage):
+            continue
         text = _fold(item.passage)
         tokens = set(WORD_RE.findall(text))
         matched = wanted & {normalize(t) for t in tokens}
@@ -56,6 +61,9 @@ def select_evidence(question, ranked, limit):
 
     # Prefer an eligible passage, then the widest coverage. Preserve ranking on ties.
     assessed.sort(key=lambda row: (row[0], len(row[2]), -len(row[3])), reverse=True)
+    if not assessed:
+        return [], EvidenceCheck(decision="insufficient_evidence", matched_terms=[],
+                                 missing_terms=sorted(wanted), missing_literals=sorted(numbers | phrases))
     ok, _, matched, missing = assessed[0]
     check = EvidenceCheck(
         decision="review" if ok else "insufficient_evidence",
