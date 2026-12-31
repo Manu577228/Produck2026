@@ -3,6 +3,7 @@ import os
 import unittest
 import urllib.error
 import urllib.request
+import http.cookiejar
 from uuid import uuid4
 
 
@@ -11,6 +12,8 @@ BASE = os.environ.get(
     "http://127.0.0.1:8000",
 ).rstrip("/")
 
+
+_opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
 
 def api(method, path, payload=None):
     data = None if payload is None else json.dumps(payload).encode()
@@ -22,8 +25,9 @@ def api(method, path, payload=None):
         method=method,
     )
 
+    _opener.open(urllib.request.Request(BASE + '/v1/session', method='POST'), timeout=20).close()
     try:
-        with urllib.request.urlopen(req, timeout=20) as response:
+        with _opener.open(req, timeout=20) as response:
             body = (
                 json.load(response)
                 if response.status != 204
