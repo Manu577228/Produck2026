@@ -269,3 +269,40 @@ dialog.pl-history .pl-row .pl-actions .history-trash-button:hover { color: var(-
   .research-input-row > button { width: 100%; }
   .library-header { margin-top: 12px; }
 }
+
+/* Inline SVGs must override the framework's block-level SVG reset. */
+.pl-icon { display: inline-block; }
+.filter-header h3,.filter-group label,.pl-history-heading h2,.library-stat > span,
+.library-error,.library-success,.search-error,.research-error,.research-warning {
+  display: flex; align-items: center; gap: 7px;
+}
+.library-stat > span { flex-wrap: wrap; }
+.empty { padding: 20px; }
+.mic-notice { display: flex; gap: 6px; border: 0; background: transparent; color: var(--pl-muted); }
+@media(max-width:640px) {
+  .main-navbar .navbar-container { flex-direction: row; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  .main-navbar .navbar-links {
+    order: 3; margin-left: 0; display: grid; grid-template-columns: repeat(4,minmax(0,1fr));
+    width: 100%; gap: 4px; overflow: visible;
+  }
+  .main-navbar .nav-item { flex-direction: column; justify-content: center; text-align: center; gap: 4px; padding: 7px 3px; font-size: 11px; white-space: normal; }
+  .main-navbar #history-slot { margin-left: auto; }
+  dialog.pl-history { inset: 118px 12px auto auto; max-height: calc(100dvh - 136px); }
+  .nv { bottom: 8px; right: 8px; }
+}
+.nv-panel { width: 184px; }
+.nv-caption {
+  margin-top: 10px; padding: 11px; width: 100%; border-radius: 12px; text-align: left;
+  background: var(--pl-surface); border: 1px solid var(--pl-border); color: var(--pl-text);
+  box-shadow: 0 6px 24px #0005;
+}
+.nv-caption strong { display: block; color: var(--pl-accent); font-size: 13px; }
+.nv-caption p { margin: 5px 0 0; font-size: 12px; line-height: 1.45; color: var(--pl-muted); }
+@media screen and (min-width:1000px) and (max-width:1440px) {
+  #root:has(.nv-panel) > .pl-route { padding-right: 195px; }
+}
+@media(max-width:640px) {
+  .nv-panel { width: 152px; }
+  .nv-caption { padding: 8px; }
+  #root:has(.nv-panel) { padding-bottom: 265px; }
+}

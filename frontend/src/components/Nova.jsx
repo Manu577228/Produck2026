@@ -113,7 +113,7 @@ function Guide({initial}) {
     <motion.button whileHover={reduced ? {} : {y:-3}} whileTap={reduced ? {} : {scale:.95}} type="button" className="nv-launch" ref={launch} hidden={opened}
       disabled={mic}
       aria-label={mic ? "Nova paused during dictation" : "Nova · "+guides[cue][1]}
-      onClick={()=>show(cue)}>
+      title={"NOVA — " + guides[cue][1]} onClick={()=>show(cue)}>
       <img src={root+"portrait.jpg"} alt="" />
       <span className="nv-orbit" aria-hidden="true">
         {Array.from({length: 12}, (_, i) => (
@@ -155,6 +155,10 @@ function Guide({initial}) {
           Nova <AppIcon name="chevronUp" size={14} />
         </button>
         <button type="button" aria-label={"Next · "+guides[next[clip]][1]} title={guides[next[clip]][1]} onClick={()=>show(next[clip])}><AppIcon name="next" size={18} /></button>
+      </div>
+      <div className="nv-caption" aria-live="polite">
+        <strong>{info[1]}</strong>
+        <p>{info[2]}</p>
       </div>
       {topics && <motion.div className="nv-list" initial={reduced ? false : {opacity:0,y:6}}
         animate={{opacity:1,y:0}} role="group" aria-label="Guide topics">
