@@ -116,7 +116,7 @@ export default function GuestAccess() {
     {session && <span title="Session identifier (not a login)">Guest · {session}</span>}
     {unlocked ? <span>Gesture unlocked ✓</span> : <button type="button" onClick={camera ? stopCamera : startCamera}>{camera ? "Stop camera" : "Open-palm unlock"}</button>}
     {session && <button type="button" onClick={reset}>New guest session</button>}
-    {camera && <video ref={video} autoPlay playsInline muted className="pl-gesture-video" aria-label="Camera preview" />}
+    <video ref={video} autoPlay playsInline muted className="pl-gesture-video" style={{display: camera ? "block" : "none"}} aria-label="Camera preview" />
     <small>Gesture unlock is a convenience demo, not identity verification. Camera frames are processed locally by the hand-tracking library.</small>
   </section>;
 }
