@@ -118,3 +118,23 @@
 :root[data-theme="dark"] :is(.research-error,.library-error,.inspection-error,.notice.error) {color:#ffd5df;background:#44262f;}
 :root[data-theme="dark"] :is(.research-warning,.ai-answer-unavailable,.notice:not(.error)) {color:#fff0c3;background:#3b3321;}
 :root[data-theme="dark"] :is(.saved-badge,.passage-count,.extracted-label) {color:#183923;background:#b9eac9;}
+
+/* Verified citations: keep quotation text legible in both themes.
+   The generic dark-theme blockquote inheritance must not override this panel. */
+:root[data-theme="dark"] .verified-citation blockquote.verified-quote {
+  background: #183a2c;
+  color: #f0fff5;
+  border-left-color: #75dba2;
+}
+:root[data-theme="dark"] .verified-citation .pl-quote-label {
+  color: #dbe5ef;
+}
+:root[data-theme="dark"] .verified-citation .citation-details span {
+  color: #f0f4fa;
+}
+:root[data-theme="dark"] .verified-citation .citation-details strong {
+  color: #c6d2e2;
+}
+:root[data-theme="dark"] .verified-citation .citation-source-link {
+  color: #c8b9ff;
+}
