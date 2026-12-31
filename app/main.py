@@ -15,7 +15,7 @@ from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field, HttpUrl, field_validator
 from psycopg.errors import UndefinedColumn, UndefinedTable
 
-from .guest_session import router as guest_session_router
+from .guest_session import router as guest_session_router, current_guest, owner_from_request, guest_owner
 from .db import connect
 from .date_filter import BLOCKED, CANDIDATES, DateFilter, Window, cutoff_for, date_message
 from .evidence_check import EvidenceCheck, WORD_RE, search_terms, select_evidence
@@ -195,7 +195,17 @@ async def optional_api_key(request, call_next):
             return JSONResponse(
                 {"detail": "A valid X-API-Key header is required."}, status_code=401
             )
-    return await call_next(request)
+    if request.method != "OPTIONS" and request.url.path.startswith("/v1/") and not request.url.path.startswith("/v1/session"):
+        owner = owner_from_request(request)
+        if owner is None:
+            return JSONResponse({"detail": "Start a guest session first."}, status_code=401)
+    else:
+        owner = None
+    token = current_guest.set(owner)
+    try:
+        return await call_next(request)
+    finally:
+        current_guest.reset(token)
 
 
 @app.get("/health")
@@ -209,12 +219,12 @@ def add_source(source: SourceInput):
     digest = hashlib.sha256((url + "\0" + source.title + "\0" + source.content).encode("utf-8")).hexdigest()[:20]
     with connect() as db:
         row = db.execute("""
-            INSERT INTO sources (id, url, title, content, published_at)
-            VALUES (%s, %s, %s, %s, %s)
+            INSERT INTO sources (id, url, title, content, published_at, owner_session)
+            VALUES (%s, %s, %s, %s, %s, %s)
             ON CONFLICT (id) DO UPDATE
             SET published_at = EXCLUDED.published_at, excluded_passages = 0
             RETURNING id, url, title, published_at, created_at, char_length(content) AS chars
-        """, (digest, url, source.title, source.content, source.published_at)).fetchone()
+        """, (digest, url, source.title, source.content, source.published_at, guest_owner())).fetchone()
         # The upsert locks this source until the entire index update commits.
         db.execute("DELETE FROM passages WHERE source_id = %s", (digest,))
         index_source(db, digest, source.content)
@@ -226,14 +236,14 @@ def list_sources(limit: int = Query(100, ge=1, le=500), offset: int = Query(0, g
     with connect() as db:
         return db.execute("""
             SELECT id, url, title, published_at, created_at, char_length(content) AS chars
-            FROM sources ORDER BY created_at DESC, id LIMIT %s OFFSET %s
-        """, (limit, offset)).fetchall()
+            FROM sources WHERE owner_session = %s ORDER BY created_at DESC, id LIMIT %s OFFSET %s
+        """, (guest_owner(), limit, offset)).fetchall()
 
 
 @app.delete("/v1/sources/{source_id}", status_code=204)
 def delete_source(source_id: str):
     with connect() as db:
-        cursor = db.execute("DELETE FROM sources WHERE id = %s", (source_id,))
+        cursor = db.execute("DELETE FROM sources WHERE id = %s AND owner_session = %s", (source_id, guest_owner()))
         if cursor.rowcount == 0:
             raise HTTPException(status_code=404, detail="Source not found")
 
@@ -299,13 +309,14 @@ def answer(request: AnswerRequest):
         "query": " OR ".join(sorted(terms | {normalize(t) for t in terms})),
         "ids": request.source_ids or None,
         "limit": max(50, request.limit * 5),
+        "owner": guest_owner(),
     }
     with connect() as db:
         rows = db.execute(CANDIDATES, params).fetchall()
         reasons = [] if rows else [r["reason"] for r in db.execute(BLOCKED, params).fetchall()]
         flagged = db.execute("""
             SELECT EXISTS (
-                SELECT 1 FROM sources WHERE excluded_passages > 0
+                SELECT 1 FROM sources WHERE owner_session = %(owner)s AND excluded_passages > 0
                 AND (%(ids)s::text[] IS NULL OR id = ANY(%(ids)s::text[]))
             ) AS flagged
         """, params).fetchone()["flagged"]
@@ -379,8 +390,8 @@ def save_extract(body: InspectRequest, url: HttpUrl, text: str, started: float,
     report = answer(AnswerRequest(question=body.query, source_ids=[source["id"]],
                                   limit=body.limit, freshness=body.freshness))
     with connect() as db:
-        row = db.execute("SELECT excluded_passages FROM sources WHERE id = %s",
-                         (source["id"],)).fetchone()
+        row = db.execute("SELECT excluded_passages FROM sources WHERE id = %s AND owner_session = %s",
+                         (source["id"], guest_owner())).fetchone()
     if row is None:
         raise HTTPException(404, "The source was removed during inspection.")
     report.warnings.append("Positions refer to the saved extract.")
@@ -419,8 +430,8 @@ def open_passage(body: OpenRequest):
                    s.title, s.url, s.published_at, s.created_at AS saved_at,
                    substring(s.content FROM p.start_char + 1 FOR p.end_char - p.start_char) AS original
             FROM passages p JOIN sources s ON s.id = p.source_id
-            WHERE p.citation_id = %s AND s.url = %s
-        """, (body.slice_id, str(body.url))).fetchone()
+            WHERE p.citation_id = %s AND s.url = %s AND s.owner_session = %s
+        """, (body.slice_id, str(body.url), guest_owner())).fetchone()
     if not row:
         raise HTTPException(404, "No saved citation matches this URL and slice ID.")
     if row.pop("original") != row["passage"] or INSTRUCTION.search(row["passage"]):
