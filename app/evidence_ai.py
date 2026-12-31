@@ -1,11 +1,10 @@
 import json
-from urllib.request import Request, urlopen
 
 from fastapi import HTTPException
 from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field
 
-from .ai_service import OLLAMA_URL, MODEL_NAME
+from .ai_service import MODEL_NAME, generate_completion
 from .ai_routes import generation_lock
 
 
@@ -53,42 +52,12 @@ If the evidence cannot answer the question, return an empty
 claims array.
 """
 
-    payload = {
-        "model": MODEL_NAME,
-        "system": system_prompt,
-        "prompt": json.dumps(
-            {
-                "question": question,
-                "sources": sources
-            },
-            ensure_ascii=False
-        ),
-        "format": GeneratedAnswer.model_json_schema(),
-        "stream": False,
-        "options": {
-            "temperature": 0,
-            "num_predict": 600,
-            "num_ctx": 4096
-        },
-        "keep_alive": "2m"
-    }
-
-    request = Request(
-        f"{OLLAMA_URL}/api/generate",
-        data=json.dumps(payload).encode("utf-8"),
-        headers={"Content-Type": "application/json"},
-        method="POST"
+    output = generate_completion(
+        system_prompt,
+        json.dumps({"question": question, "sources": sources}, ensure_ascii=False),
+        structured=True, max_tokens=600, temperature=0
     )
-
-    with urlopen(request, timeout=180) as response:
-        data = json.load(response)
-
-    if not isinstance(data, dict):
-        raise ValueError("Invalid Ollama output.")
-
-    return GeneratedAnswer.model_validate_json(
-        data.get("response", "")
-    )
+    return GeneratedAnswer.model_validate_json(output)
 
 
 def build_answer(report, open_function, open_model):
@@ -123,7 +92,7 @@ def build_answer(report, open_function, open_model):
             candidates
         )
 
-    except (OSError, ValueError, TypeError):
+    except (OSError, ValueError, TypeError, KeyError, IndexError):
         result["status"] = "unavailable"
         result["message"] = (
             "AI generation is unavailable. "
