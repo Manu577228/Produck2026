@@ -1,53 +1,56 @@
+"""Cloud Groq inference with local Ollama fallback; no credentials in source."""
 import json
 import os
 from urllib.request import Request, urlopen
 
+OLLAMA_URL = os.getenv("OLLAMA_URL", "http://ollama:11434")
+GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
+PROVIDER = os.getenv("AI_PROVIDER", "groq" if os.getenv("GROQ_API_KEY") else "ollama").lower()
+MODEL_NAME = (os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile") if PROVIDER == "groq"
+              else os.getenv("OLLAMA_MODEL", "qwen2.5:1.5b"))
 
-OLLAMA_URL = os.getenv(
-    "OLLAMA_URL",
-    "http://ollama:11434"
-)
 
-MODEL_NAME = os.getenv(
-    "OLLAMA_MODEL",
-    "qwen2.5:1.5b"
-)
+def _request_json(url, payload, headers):
+    req = Request(url, data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
+                  headers=headers, method="POST")
+    with urlopen(req, timeout=90) as response:
+        return json.load(response)
+
+
+def generate_completion(system: str, prompt: str, *, structured: bool = False,
+                        max_tokens: int = 600, temperature: float = 0) -> str:
+    if PROVIDER == "groq":
+        key = os.getenv("GROQ_API_KEY", "").strip()
+        if not key:
+            raise ValueError("GROQ_API_KEY is missing.")
+        payload = {"model": MODEL_NAME, "messages": [
+            {"role": "system", "content": system},
+            {"role": "user", "content": prompt}],
+            "temperature": temperature, "max_tokens": max_tokens}
+        if structured:
+            payload["response_format"] = {"type": "json_object"}
+        data = _request_json(GROQ_URL, payload,
+                             {"Content-Type": "application/json",
+                              "Authorization": f"Bearer {key}"})
+        result = data["choices"][0]["message"]["content"]
+    elif PROVIDER == "ollama":
+        payload = {"model": MODEL_NAME, "system": system, "prompt": prompt,
+                   "stream": False, "options": {"temperature": temperature,
+                   "num_predict": max_tokens, "num_ctx": 4096}, "keep_alive": "2m"}
+        if structured:
+            payload["format"] = "json"
+        data = _request_json(f"{OLLAMA_URL}/api/generate", payload,
+                             {"Content-Type": "application/json"})
+        result = data.get("response")
+    else:
+        raise ValueError("Unsupported AI_PROVIDER.")
+    if not isinstance(result, str) or not result.strip():
+        raise ValueError("AI returned an empty response.")
+    return result.strip()
 
 
 def generate_answer(question: str) -> str:
-
-    payload = {
-        "model": MODEL_NAME,
-        "system": (
-            "You are Proofline, a research assistant. "
-            "Always respond in clear and simple English, regardless of the language of the question or sources. Keep any direct source quotation verbatim in its original language. "
-            "Explain concepts using short examples. "
-            "Do not invent citations. "
-            "Clearly acknowledge uncertainty."
-        ),
-        "prompt": question,
-        "stream": False,
-        "options": {
-            "temperature": 0.2,
-            "num_predict": 350,
-            "num_ctx": 2048
-        },
-        "keep_alive": "2m"
-    }
-
-    request = Request(
-        f"{OLLAMA_URL}/api/generate",
-        data=json.dumps(payload).encode("utf-8"),
-        headers={"Content-Type": "application/json"},
-        method="POST"
-    )
-
-    with urlopen(request, timeout=180) as response:
-        data = json.load(response)
-
-    answer = data.get("response")
-
-    if not isinstance(answer, str) or not answer.strip():
-        raise ValueError("AI returned an empty response.")
-
-    return answer.strip()
+    return generate_completion(
+        "You are Proofline, a research assistant. Respond in clear, simple English. "
+        "Explain with short examples, acknowledge uncertainty, and do not invent citations.",
+        question, max_tokens=350, temperature=0.2)
