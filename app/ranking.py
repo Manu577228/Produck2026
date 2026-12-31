@@ -118,12 +118,15 @@ def score_page(query, role, title, snippet, url, doc_host, position, hint, today
         doc_path,
     )
 
-    if (
-        doc_host
-        and len(query_words & english_cues) >= 2
-        and not localized_path
-    ):
-        points["language_preference"] = 4
+    # The URL locale is a reliable signal for docs.python.org. Prefer English
+    # pages for English queries even when a localized result ranks first at
+    # the provider. Keep the adjustment explainable in score_parts.
+    english_query = len(query_words & english_cues) >= 1
+    if doc_host and english_query:
+        if localized_path:
+            points["language_preference"] = -18
+        else:
+            points["language_preference"] = 12
 
     total = max(0, sum(points.values()))
     reasons = [f"{len(matched)}/{len(terms)} query terms" if terms else "no content terms"]
