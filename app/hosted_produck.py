@@ -24,6 +24,8 @@ from .guest_session import guest_owner
 BASE = "https://agentic.tryproduck.com/api/v1"
 _routes = {}
 _candidates = OrderedDict()
+_search_answers = OrderedDict()
+_search_extracts = OrderedDict()
 _lock = asyncio.Lock()
 MAX_BYTES = 2_000_000
 
@@ -116,7 +118,7 @@ def _call(operation, arguments):
         if reply.get("error") or status in (401, 403, "401", "403"):
             raise HTTPException(503, "Hosted Produck could not call the selected provider. The route may require a separate provider credential.")
         if operation != "scrape" and isinstance(reply.get("results"), list):
-            return reply["results"]
+            return reply if operation == "find" else reply["results"]
         if operation == "scrape" and isinstance(reply.get("markdown"), str):
             return reply
         nested = next((reply[k] for k in ("data", "response", "body", "result")
@@ -142,6 +144,11 @@ async def _public_url(url):
         return False
 
 
+def cached_search_answer(query):
+    entry = _search_answers.get((guest_owner(), query))
+    return entry[1] if entry and entry[0] > time.monotonic() else None
+
+
 async def request(operation, **data):
     # Keep selection bound to the current signed guest session. Search
     # results are leads, never citations; the existing save/open path
@@ -151,13 +158,28 @@ async def request(operation, **data):
     async with _lock:
         if operation == "find":
             args = {"query": query, "max_results": min(10, max(1, int(data["count"]))),
-                    "search_depth": "basic", "include_answer": False,
-                    "include_raw_content": False, "include_images": False}
+                    "search_depth": "basic", "include_answer": "basic",
+                    "include_raw_content": "text", "include_images": False}
             if data.get("domains"):
                 args["include_domains"] = data["domains"]
             if data.get("time_filter"):
                 args["time_range"] = data["time_filter"]
-            rows = await run_in_threadpool(_call, operation, args)
+            if not data.get("domains"):
+                _search_answers.pop((owner, query), None)
+            try:
+                reply = await run_in_threadpool(_call, operation, args)
+            except HTTPException as error:
+                # Keep ordinary search available if enhanced response options are unsupported.
+                if error.status_code not in (502, 503):
+                    raise
+                reply = await run_in_threadpool(_call, operation, {
+                    **args, "include_answer": False, "include_raw_content": False})
+            rows = reply.get("results", []) if isinstance(reply, dict) else reply
+            generated = reply.get("answer") if isinstance(reply, dict) else None
+            if isinstance(generated, str) and generated.strip() and not data.get("domains"):
+                _search_answers[(owner, query)] = (time.monotonic() + 900, generated.strip()[:5000])
+                while len(_search_answers) > 128:
+                    _search_answers.popitem(last=False)
             results = []
             for row in rows[:10]:
                 if not isinstance(row, dict):
@@ -171,6 +193,12 @@ async def request(operation, **data):
                 key = (owner, url)
                 _candidates[key] = (time.monotonic() + 900, published)
                 _candidates.move_to_end(key)
+                raw = row.get("raw_content")
+                if isinstance(raw, str) and raw.strip():
+                    _search_extracts[key] = (time.monotonic() + 900, raw[:100_000])
+                    _search_extracts.move_to_end(key)
+                    while len(_search_extracts) > 64:
+                        _search_extracts.popitem(last=False)
                 while len(_candidates) > 512:
                     _candidates.popitem(last=False)
                 results.append({"url": url, "title": str(row.get("title") or "")[:300],
@@ -184,6 +212,11 @@ async def request(operation, **data):
             raise HTTPException(409, "Run find again and choose a recent result.")
         if not await _public_url(url):
             raise HTTPException(422, "Choose a public web URL.")
+        # Full parsed page text returned by Tavily Search is a genuine source
+        # snapshot, unlike a short search snippet. Use only guest-bound results.
+        cached = _search_extracts.get((owner, url))
+        if cached and cached[0] > time.monotonic():
+            return {"text": cached[1], "published_date": published}
         try:
             rows = await run_in_threadpool(_call, operation, {"urls": [url], "query": query,
                         "chunks_per_source": 3, "format": "text", "extract_depth": "basic", "timeout": 10})
