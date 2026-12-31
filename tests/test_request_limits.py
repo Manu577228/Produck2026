@@ -1,6 +1,8 @@
 """Integration tests for HTTP request-body limits."""
 
 import http.client
+import urllib.request
+import http.cookiejar
 import json
 import unittest
 from urllib.parse import urlsplit
@@ -17,9 +19,14 @@ class RequestLimitTests(unittest.TestCase):
             timeout=15,
         )
 
+        jar = http.cookiejar.CookieJar()
+        opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar))
+        opener.open(urllib.request.Request(BASE + "/v1/session", method="POST"), timeout=15).close()
+        cookie = "; ".join(c.name + "=" + c.value for c in jar)
         try:
             connection.putrequest("POST", "/v1/answer")
             connection.putheader("Content-Type", "application/json")
+            connection.putheader("Cookie", cookie)
             connection.putheader("Content-Length", 2 * 1024 * 1024 + 1)
             connection.endheaders()
 
