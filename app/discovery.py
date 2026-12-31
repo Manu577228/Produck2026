@@ -6,6 +6,7 @@ from email.utils import parsedate_to_datetime
 from html import unescape
 import re
 from typing import Literal
+from urllib.parse import urlsplit
 
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, ConfigDict, Field, HttpUrl, ValidationError
@@ -143,6 +144,19 @@ async def find(body: FindRequest):
                 ranked.append(candidate)
 
     collect(await request("find", query=query, count=min(10, max(5, body.limit * 2)), **filters), "web")
+    # Search providers sometimes return only translated documentation for an
+    # English question. Retry once with a language hint before extracting pages.
+    if (docs and ranked and all(
+        re.match(r"^/[a-z]{2}(?:-[a-z]{2})?/", urlsplit(r.url).path.lower())
+        for r in ranked[:body.limit]
+    )):
+        try:
+            async with asyncio.timeout(9):
+                english_rows = await request("find", query=query + " English documentation", count=8)
+            collect(english_rows, "web")
+        except (HTTPException, TimeoutError):
+            warnings.append("English documentation retry was unavailable.")
+
     present = {r.official_host for r in ranked if r.score_parts["authority"]}
     missing = [host for host in docs if host not in present][:4]
     if missing:
