@@ -451,20 +451,22 @@ from .evidence_ai import attach_ai_answer
 
 @app.post("/v1/research", tags=["Automatic Research"])
 async def automatic_research(body: ResearchRequest):
-    research = await perform_research(
-        body,
-        answer,
-        AnswerRequest
-    )
+    from .hosted_produck import provider_trace, configured as hosted_configured
+    trace = []
+    token = provider_trace.set(trace)
+    try:
+        research = await perform_research(body, answer, AnswerRequest)
+    finally:
+        provider_trace.reset(token)
+    # Keep trace enabled during the extraction stage as well.
+    token = provider_trace.set(trace)
 
     started = perf_counter()
-    research = await extract_research_evidence(
-        body,
-        research,
-        inspect_page,
-        answer,
-        AnswerRequest
-    )
+    try:
+        research = await extract_research_evidence(body, research, inspect_page, answer, AnswerRequest)
+    finally:
+        provider_trace.reset(token)
+    research["provider_trace"] = trace if hosted_configured() else []
 
     if research.get("extraction_attempts"):
         research["timings"]["extract"] = round((perf_counter() - started) * 1000, 1)
