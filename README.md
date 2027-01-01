@@ -2,7 +2,7 @@
 
 <p align="center">
 <a href="https://proofline-web-2026.onrender.com/"><img alt="Open the live app" src="https://img.shields.io/badge/Open_the_live_app-FFD84A?style=for-the-badge&labelColor=171614"></a>
-<a href="https://vimeo.com/1259105185?share=copy&fl=sv&fe=ci"><img alt="Watch the demo" src="https://img.shields.io/badge/Watch_the_demo-FFB1C9?style=for-the-badge&labelColor=171614"></a>
+<a href="https://drive.google.com/file/d/1YJ8_EecBea0GjPmQal4BxbfK4yt40hEF/view?usp=drive_link"><img alt="Watch the demo" src="https://img.shields.io/badge/Watch_the_demo-FFB1C9?style=for-the-badge&labelColor=171614"></a>
 <a href="https://proofline-api-2026.onrender.com/docs"><img alt="API reference" src="https://img.shields.io/badge/API_reference-BEA9FF?style=for-the-badge&labelColor=171614"></a>
 <a href="docs/README.md"><img alt="Operations guide" src="https://img.shields.io/badge/Operations_guide-A8EBC9?style=for-the-badge&labelColor=171614"></a>
 </p>
