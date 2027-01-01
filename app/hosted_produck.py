@@ -31,6 +31,10 @@ _lock = asyncio.Lock()
 MAX_BYTES = 2_000_000
 # Per-request trace only; never log credentials, queries, URLs or response bodies.
 provider_trace = ContextVar('produck_provider_trace', default=None)
+# Optional cap (seconds) applied to every outbound Produck HTTP timeout. The
+# orchestration layer sets this so a slow Produck discovery cannot starve the
+# keyless direct-API fallback that runs afterwards.
+call_timeout = ContextVar('produck_call_timeout', default=None)
 
 
 class NoRedirect(HTTPRedirectHandler):
@@ -67,6 +71,13 @@ def _json(endpoint, payload=None):
 
 
 def _transport(endpoint, payload=None, *, timeout):
+
+    override = call_timeout.get()
+    if override:
+        try:
+            timeout = min(float(timeout), float(override))
+        except (TypeError, ValueError):
+            pass
 
     base = os.getenv("PRODUCK_API_BASE_URL", BASE).strip().rstrip("/")
     if base != BASE:

@@ -55,9 +55,12 @@ SERVICE_CATALOG: dict[str, dict[str, str]] = {
 PLAN_ORDER = ["tavily", "exa", "wikipedia", "github", "coingecko",
               "crossref", "openalex", "hackernews", "firecrawl"]
 
-SERVICE_TIMEOUT = 28.0
+SERVICE_TIMEOUT = 45.0
 EXTRACT_TIMEOUT = 16.0
 AI_TIMEOUT = 45.0
+# Cap each Produck socket wait during orchestration so the keyless direct
+# fallbacks always have time to run within a service's overall budget.
+PRODUCK_BUDGET = 8.0
 MAX_EXCERPT = 1700
 DOSSIER_BUDGET = 26000
 
@@ -240,12 +243,15 @@ def extract_topics(question: str) -> list[str]:
 
 def classify_intent(question: str, repos: list[str], coins: list[str]) -> tuple[str, str]:
     q = question.lower()
+    academic = any(h in q for h in ACADEMIC_HINTS) or any(h in q for h in SCIENCE_TERMS)
     if coins or any(h in q for h in CRYPTO_HINTS):
         return "markets", "Markets & live data"
+    # Scholarship/science intent wins over generic code keywords such as
+    # "retrieval" or "vector", so RAG/ML questions also pull papers.
+    if academic:
+        return "research", "Science & scholarship"
     if repos or any(h in q for h in CODE_HINTS):
         return "engineering", "Engineering & code"
-    if any(h in q for h in ACADEMIC_HINTS) or any(h in q for h in SCIENCE_TERMS):
-        return "research", "Science & scholarship"
     if any(h in q for h in DISCUSSION_HINTS):
         return "comparison", "Comparison & opinion"
     return "general", "General research"
@@ -402,21 +408,24 @@ def run_wikipedia(question: str) -> list[dict]:
         context = " ".join(w for w in context_words if w.lower() not in topic_keys)[:60]
         candidates = _wiki_candidates(topic, context) or _wiki_candidates(topic) or [topic]
         added = False
+        produck_dead = False
         for title in candidates:
-            try:
-                result = wikipedia_summary(title)
-                summary = result.get("summary") or ""
-                if _is_disambiguation(summary) and len(candidates) > 1:
-                    continue
-                sources.append(_source(
-                    "wikipedia", result["title"], result.get("url") or
-                    "https://en.wikipedia.org/wiki/" + quote(result["title"].replace(" ", "_")),
-                    summary, via=result.get("provider", "Produck / Wikipedia"),
-                    meta={"topic": topic}))
-                added = True
-                break
-            except Exception:  # noqa: BLE001 - try keyless REST for this candidate
-                pass
+            if not produck_dead:
+                try:
+                    result = wikipedia_summary(title)
+                    summary = result.get("summary") or ""
+                    if _is_disambiguation(summary) and len(candidates) > 1:
+                        continue
+                    sources.append(_source(
+                        "wikipedia", result["title"], result.get("url") or
+                        "https://en.wikipedia.org/wiki/" + quote(result["title"].replace(" ", "_")),
+                        summary, via=result.get("provider", "Produck / Wikipedia"),
+                        meta={"topic": topic}))
+                    added = True
+                    break
+                except Exception as exc:  # noqa: BLE001 - fall back to keyless REST
+                    logger.warning("Wikipedia Produck attempt failed: %s", _safe_error(exc))
+                    produck_dead = True
             direct = _wiki_direct_summary(title)
             if direct and not _is_disambiguation(direct.get("extract", "")):
                 sources.append(_source(
@@ -639,32 +648,76 @@ def community_query(question: str) -> str:
     return " ".join(keywords[:7]) or question[:80]
 
 
+def _hn_story_source(item: dict, via: str) -> dict | None:
+    object_id = item.get("id") or item.get("objectID")
+    title = str(item.get("title") or "")
+    if not object_id or not title or re.search(
+            r"\bhiring\b|who wants to be hired|freelancer\?|ask hn: who is", title, re.I):
+        return None
+    url = item.get("url") or f"https://news.ycombinator.com/item?id={object_id}"
+    points = item.get("points", item.get("score", 0))
+    comments = item.get("num_comments", item.get("descendants", 0))
+    author = item.get("author", item.get("by", "unknown"))
+    return _source(
+        "hackernews", title, url,
+        f"{points} points · {comments} comments · by {author}",
+        via=via, meta={"points": points, "comments": comments})
+
+
+def _hn_top_fallback(question: str) -> list[dict]:
+    """Official HN Firebase top stories when Algolia search is rate-limited."""
+    from concurrent.futures import ThreadPoolExecutor
+    ids = _http_json("https://hacker-news.firebaseio.com/v0/topstories.json", timeout=8)[:12]
+
+    def fetch(item_id):
+        try:
+            return _http_json(f"https://hacker-news.firebaseio.com/v0/item/{item_id}.json", timeout=6)
+        except Exception:  # noqa: BLE001
+            return None
+
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        items = [x for x in pool.map(fetch, ids) if isinstance(x, dict)]
+    keywords = {w.lower() for w in re.findall(r"[A-Za-z][A-Za-z0-9+#.-]{3,}", question)}
+    keywords -= {"with", "what", "when", "does", "about", "recent", "research", "say", "and", "the", "for"}
+    scored = []
+    for item in items:
+        title = str(item.get("title") or "").lower()
+        overlap = sum(1 for k in keywords if k in title)
+        scored.append((overlap, item))
+    relevant = [it for score, it in sorted(scored, key=lambda x: -x[0]) if score > 0]
+    chosen = (relevant or items)[:5]
+    sources = []
+    for item in chosen:
+        source = _hn_story_source(item, "Hacker News · top discussions (Firebase)")
+        if source:
+            sources.append(source)
+    return sources
+
+
 def run_hackernews(question: str) -> list[dict]:
-    # Hacker News keyword search is served by the official Algolia API; the
-    # Produck HN route covers item lookup by id, not keyword search.
+    # Keyword search uses the Algolia API (the Produck HN route is item-by-id).
+    # Datacenter IPs can be rate-limited, so fall back to official top stories.
     query = community_query(question)
     try:
         data = _http_json(
             "https://hn.algolia.com/api/v1/search?" + urlencode(
                 {"query": query, "tags": "story", "hitsPerPage": 5}),
-            timeout=9)
+            timeout=8)
         sources = []
         for hit in (data.get("hits") or [])[:8]:
-            object_id = hit.get("objectID")
-            title = str(hit.get("title") or "")
-            if not object_id or re.search(r"\bhiring\b|who wants to be hired|freelancer\?|ask hn: who is", title, re.I):
-                continue
-            url = hit.get("url") or f"https://news.ycombinator.com/item?id={object_id}"
-            meta_line = (f"{hit.get('points', 0)} points · "
-                         f"{hit.get('num_comments', 0)} comments · by {hit.get('author', 'unknown')}")
-            sources.append(_source(
-                "hackernews", title or "Hacker News discussion", url,
-                meta_line, via="Hacker News · Algolia community search",
-                meta={"points": hit.get("points"), "comments": hit.get("num_comments")}))
+            source = _hn_story_source(hit, "Hacker News · Algolia community search")
+            if source:
+                sources.append(source)
             if len(sources) >= 5:
                 break
-        return sources
-    except Exception:  # noqa: BLE001
+        if sources:
+            return sources
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("Hacker News Algolia search failed: %s", _safe_error(exc))
+    try:
+        return _hn_top_fallback(question)
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("Hacker News top-story fallback failed: %s", _safe_error(exc))
         return []
 
 
@@ -979,7 +1032,8 @@ def synthesize(question: str, sources: list[dict]) -> dict:
                          "open the classic Research flow for saved-evidence analysis."),
             "claims": [], "contradictions": [], "consensus": [],
             "followups": ["Try broader keywords", "Retry the multi-service run"],
-            "confidence": "low",
+            "confidence": "low", "status": "unavailable",
+            "model": MODEL_NAME, "provider": PROVIDER,
         }
     dossier = build_dossier(question, sources)
     prompt = json.dumps({"question": question, "dossier": dossier}, ensure_ascii=False)
@@ -1007,6 +1061,7 @@ async def run_orchestration(question: str, *, deep_read: bool = True,
     started = time.perf_counter()
     trace: list[dict] = []
     question = question.strip()
+    hosted_produck.call_timeout.set(PRODUCK_BUDGET)
 
     repos = extract_repos(question)
     coins = extract_coins(question)
