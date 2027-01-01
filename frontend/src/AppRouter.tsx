@@ -11,6 +11,7 @@ import {
 } from "react-router-dom";
 
 import App from "./App";
+import ProviderWorkspace from "./components/ProviderWorkspace";
 import AutoResearch from "./components/AutoResearch";
 import Navbar from "./components/Navbar";
 import GuestAccess from "./components/GuestAccess";
@@ -48,6 +49,7 @@ function AnimatedRoutes() {
         <Route path="/" element={<AutoResearch />} />
 
         <Route path="/evidence" element={<App />} />
+        <Route path="/providers" element={<ProviderWorkspace />} />
 
         <Route
           path="/search"
