@@ -159,6 +159,28 @@ function AutoResearch() {
           description="Skip the guesswork. Discover sources, collect exact evidence, and get an AI answer you can actually verify."
         />
 
+        <section aria-label="Integrated research capabilities" style={{margin:"1rem 0 1.5rem"}}>
+          <h2 style={{fontSize:"1.1rem",marginBottom:".75rem"}}>One research workflow · eight connected capabilities</h2>
+          <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(190px,1fr))",gap:".65rem"}}>
+            {[
+              ["Web discovery","Search fresh public sources","/search"],
+              ["Source extraction","Inspect and save readable pages","/search"],
+              ["Structured evidence","Index passages with source metadata","/evidence"],
+              ["Citation verification","Check answer claims against passages","/evidence"],
+              ["Freshness filtering","Filter search results by date","/search"],
+              ["Research history","Revisit completed research","/"],
+              ["Saved-source library","Manage indexed research material","/saved-sources"],
+              ["Execution transparency","See provider calls and timing in each report","/"]
+            ].map(([name,detail,path]) => (
+              <Link key={name} to={path} style={{display:"block",padding:".85rem",border:"1px solid var(--border, #7775)",borderRadius:"12px",textDecoration:"none",color:"inherit"}}>
+                <strong style={{display:"block",marginBottom:".25rem"}}>{name}</strong>
+                <small>{detail}</small>
+              </Link>
+            ))}
+          </div>
+          <p className="research-privacy" style={{marginTop:".75rem"}}>Capabilities are part of Proofline's research flow. External provider execution depends on credentials and availability; reports show actual calls.</p>
+        </section>
+
         <form
           className="research-form"
           onSubmit={handleResearch}
