@@ -137,3 +137,16 @@ class HostedProduckTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(ctx.exception.status_code, 502)
         self.assertIn("503", ctx.exception.detail)
         self.assertNotIn("SECRET", ctx.exception.detail)
+
+    async def test_hosted_transport_uses_official_thirty_second_timeout(self):
+        from unittest.mock import MagicMock
+        response = MagicMock()
+        response.read.return_value = b'{"candidates":[]}'
+        response.__enter__.return_value = response
+        with patch.dict("os.environ", {"PRODUCK_API_KEY": "test-key"}), patch(
+            "app.hosted_produck.build_opener"
+        ) as opener:
+            opener.return_value.open.return_value = response
+            result = hosted_produck._json("search", {"provider": "serper", "query": "/search"})
+        self.assertEqual(result, {"candidates": []})
+        self.assertEqual(opener.return_value.open.call_args.kwargs["timeout"], 30)
