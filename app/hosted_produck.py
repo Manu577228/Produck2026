@@ -267,14 +267,3 @@ async def request(operation, **data):
         doc = await run_in_threadpool(_call, "scrape", {"url": url, "formats": ["markdown"],
                                                         "onlyMainContent": True})
         return validate_scrape(doc)
-        return {"text": doc["markdown"][:500_000], "published_date": published}
-            return {"text": doc["markdown"][:500_000], "published_date": published}
-        for row in rows:
-            if not isinstance(row, dict) or not isinstance(row.get("url"), str):
-                continue
-            if row["url"].rstrip("/") != url.rstrip("/"):
-                continue
-            content = row.get("raw_content")
-            if isinstance(content, str) and content.strip():
-                return {"text": content[:500_000], "published_date": published}
-        raise HTTPException(424, "No readable text for the selected source.")
