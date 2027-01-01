@@ -29,13 +29,19 @@ def _coin_details(coin_id: str):
                   and 0 < len(item["routeId"]) <= 200), None)
     if route is None:
         raise HTTPException(503, "CoinGecko coin details route unavailable through Produck.")
-    payload = hosted_produck._json("call", {
-        "route_id": route["routeId"],
-        "path_params": {"id": coin_id},
-        "query_params": {"localization": "false", "tickers": "false",
-                         "market_data": "true", "community_data": "false",
-                         "developer_data": "false", "sparkline": "false"}
-    })
+    call = {"route_id": route["routeId"], "path_params": {"id": coin_id}}
+    try:
+        payload = hosted_produck._json("call", {
+            **call,
+            "query_params": {"localization": "false", "tickers": "false",
+                             "market_data": "true", "community_data": "false",
+                             "developer_data": "false", "sparkline": "false"}
+        })
+    except HTTPException as error:
+        # Retry only a rejected request shape, never auth, quota or timeout failures.
+        if error.status_code != 502 or "upstream HTTP 400" not in str(error.detail):
+            raise
+        payload = hosted_produck._json("call", call)
     for _ in range(3):
         if isinstance(payload, dict) and isinstance(payload.get("data"), dict):
             payload = payload["data"]
