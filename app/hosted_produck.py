@@ -67,7 +67,20 @@ def _json(endpoint, payload=None):
             raise HTTPException(503, "Hosted Produck authorization or provider access is unavailable. Check the Produck key and Tavily connection.") from None
         if error.code in (402, 429):
             raise HTTPException(429, "Hosted Produck free quota or usage limit reached.") from None
-        raise HTTPException(502, "Hosted Produck could not complete the request.") from None
+        # Status code only: never log upstream response bodies, URLs, keys or queries.
+        logging.getLogger(__name__).warning(
+            "Hosted Produck upstream HTTP failure endpoint=%s status=%d",
+            endpoint.split("/")[0], error.code,
+        )
+        if error.code in (400, 404, 405, 422):
+            raise HTTPException(
+                502, f"Hosted Produck rejected the route request (upstream HTTP {error.code})."
+            ) from None
+        if 500 <= error.code <= 599:
+            raise HTTPException(
+                502, f"Hosted Produck upstream service failed (HTTP {error.code})."
+            ) from None
+        raise HTTPException(502, f"Hosted Produck request failed (HTTP {error.code}).") from None
     except (URLError, OSError) as error:
         reason = getattr(error, "reason", error)
         logging.getLogger(__name__).warning("Hosted Produck %s network error type %s", endpoint.split("/")[0], type(reason).__name__)
