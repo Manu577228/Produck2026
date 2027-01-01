@@ -38,3 +38,10 @@ class MediaTests(unittest.TestCase):
             media.speech(media.Speech(text="Hello", consent=True))
         send.return_value = b"ID3" + bytes(200)
         self.assertEqual(media.speech(media.Speech(text="Hello", consent=True)).media_type, "audio/mpeg")
+
+    @patch.object(media.hosted, "_json")
+    def test_jina_discovery_by_operation(self, send):
+        send.side_effect = [{"candidates": [{"method":"POST", "path":"/", "routeId":"jina:post:/"}]},
+                            {"url":"https://example.org", "content":"Text"}]
+        self.assertEqual(media.read_page("https://example.org"), "Text")
+        self.assertEqual(send.call_args_list[0].args[1]["query"], "read URL")

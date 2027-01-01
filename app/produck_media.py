@@ -32,7 +32,8 @@ def _reserve(kind, consent):
 
 def _execute(provider, method, path, **params):
     route = f"{provider}:{method.lower()}:{path}"
-    found = hosted._json("search", {"provider": provider, "query": path})
+    query = {"jina": "read URL", "elevenlabs": "text-to-speech", "supadata": "transcript"}.get(provider, path)
+    found = hosted._json("search", {"provider": provider, "query": query})
     if not any(isinstance(r, dict) and r.get("path") == path and r.get("method") == method
                and r.get("routeId") == route for r in (found.get("candidates") or [])):
         raise HTTPException(503, "Produck route unavailable.")
