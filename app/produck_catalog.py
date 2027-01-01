@@ -92,7 +92,7 @@ async def route_details(route_id: str):
     if not hosted_produck.configured():
         raise HTTPException(503, "Hosted Produck API key is not configured.")
     if not 0 < len(route_id) <= 200 or not all(
-        c.isalnum() or c in "-_." for c in route_id
+        ("a" <= c <= "z") or ("A" <= c <= "Z") or ("0" <= c <= "9") or c in "-_." for c in route_id
     ):
         raise HTTPException(422, "Invalid route identifier.")
     payload = await run_in_threadpool(
