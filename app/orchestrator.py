@@ -360,9 +360,10 @@ def run_exa(question: str) -> list[dict]:
             for r in payload.get("results", [])[:5]]
 
 
-def _wiki_candidates(topic: str) -> list[str]:
+def _wiki_candidates(topic: str, context: str = "") -> list[str]:
     try:
-        query = urlencode({"action": "query", "list": "search", "srsearch": topic,
+        search = (topic + " " + context).strip() if context else topic
+        query = urlencode({"action": "query", "list": "search", "srsearch": search,
                            "srlimit": 5, "format": "json"})
         data = _http_json("https://en.wikipedia.org/w/api.php?" + query, timeout=8)
         hits = (data.get("query") or {}).get("search") or []
@@ -393,9 +394,13 @@ def _wiki_direct_summary(title: str) -> dict | None:
 
 def run_wikipedia(question: str) -> list[dict]:
     topics = extract_topics(question)
+    context_words = [w for w in re.findall(r"[A-Za-z][A-Za-z0-9+#.-]+", question)
+                     if w.lower() not in STOPWORDS and len(w) > 2]
     sources: list[dict] = []
     for topic in topics[:2]:
-        candidates = _wiki_candidates(topic) or [topic]
+        topic_keys = {k.lower() for k in re.findall(r"[A-Za-z0-9]+", topic)}
+        context = " ".join(w for w in context_words if w.lower() not in topic_keys)[:60]
+        candidates = _wiki_candidates(topic, context) or _wiki_candidates(topic) or [topic]
         added = False
         for title in candidates:
             try:

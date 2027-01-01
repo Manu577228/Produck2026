@@ -122,7 +122,7 @@ async function start() {
  await tools.locator('summary').click();
  assert(await tools.getByRole('button',{name:'Submit recording'}).isDisabled());
  console.log('PASS inline sources, safe links, search handoff and audio consent');
- await goto('/','home');
+ await goto('/research','home');
  assert.equal(await page.locator('.nv-nudge,.nv-media video').count(),0,'NOVA is quiet on initial load');
  assert.equal(await page.locator('.pl-art-image').evaluate(el=>el.complete&&el.naturalWidth>0),true,'hero loaded');
  assert.match(await page.locator('h1').evaluate(el=>getComputedStyle(el).fontFamily),/Space Grotesk/);
@@ -247,7 +247,7 @@ async function start() {
  await page.getByRole('dialog',{name:'Nova guide'}).waitFor({state:'hidden'});
  assert.equal(await page.locator('.nv-media video').count(),0);
  console.log('PASS NOVA context-only launcher, mute and route cancellation');
- await goto('/','slow-research');
+ await goto('/research','slow-research');
  longResearch=true;
  await page.locator('#research-question').fill('How do vector databases work?');
  await page.getByRole('button',{name:'Ask Proofline'}).click();
@@ -274,7 +274,7 @@ async function start() {
  await page.getByRole('button',{name:'Close Nova'}).click();
  failResearch=false;
  console.log('PASS delay threshold, obsolete hint dismissal and explicit automatic explanation opt-in');
- await page.setViewportSize({width:390,height:844});await page.emulateMedia({reducedMotion:'reduce'});await page.goto(origin+'/',{waitUntil:'domcontentloaded'});await page.evaluate(()=>document.fonts.ready);await screenshot(page,'mobile.png',true);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),390);console.log('PASS mobile layout, reduced motion');
+ await page.setViewportSize({width:390,height:844});await page.emulateMedia({reducedMotion:'reduce'});await page.goto(origin+'/research',{waitUntil:'domcontentloaded'});await page.evaluate(()=>document.fonts.ready);await screenshot(page,'mobile.png',true);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),390);console.log('PASS mobile layout, reduced motion');
  await page.getByRole('button',{name:'Ask NOVA for context-specific help'}).click();await page.getByRole('dialog',{name:'Nova guide'}).waitFor();await screenshot(page,'mobile-nova.png');await page.getByRole('button',{name:'Close Nova'}).click();
  await page.getByRole('button',{name:/Made by Team Cupcake/}).click();
  await teamDialog.waitFor();
@@ -294,7 +294,7 @@ async function start() {
    Object.defineProperty(navigator.mediaDevices,'getUserMedia',{configurable:true,
      value:()=>new Promise((resolve,reject)=>{state.requested++;state.resolve=resolve;state.reject=reject;})});
  });
- await goto('/','guest-scan');
+ await goto('/research','guest-scan');
  await page.getByText('Guest session ready — scan your palm',{exact:true}).waitFor();
  await page.getByRole('button',{name:'Scan palm to unlock'}).click();
  await page.waitForFunction(()=>window.__guestScan.requested===1);
