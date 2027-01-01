@@ -1,5 +1,8 @@
 """Read-only GitHub repository metadata via the documented Produck route."""
 import re
+import logging
+
+logger = logging.getLogger(__name__)
 from fastapi import APIRouter, HTTPException
 from fastapi.concurrency import run_in_threadpool
 from . import hosted_produck
@@ -32,15 +35,23 @@ async def github_repository(owner: str, repo: str):
         "route_id": route["routeId"],
         "path_params": {"owner": owner, "repo": repo}
     })
-    for _ in range(3):
-        if isinstance(result, dict) and isinstance(result.get("data"), dict):
-            result = result["data"]
-        elif isinstance(result, dict) and isinstance(result.get("result"), dict):
-            result = result["result"]
-        else:
+    for _ in range(5):
+        if not isinstance(result, dict):
             break
+        status = result.get("status_code", result.get("status"))
+        if status in (402, 429, "402", "429"):
+            raise HTTPException(429, "Produck GitHub provider quota or usage limit reached.")
+        if status in (401, 403, "401", "403") or result.get("error"):
+            logger.warning("Produck GitHub provider returned an error envelope")
+            raise HTTPException(503, "Produck GitHub provider rejected the request.")
+        nested = next((result[k] for k in ("data", "response", "body", "result")
+                       if isinstance(result.get(k), dict)), None)
+        if nested is None:
+            break
+        result = nested
     if not isinstance(result, dict) or not isinstance(result.get("full_name"), str):
-        raise HTTPException(502, "Produck did not return repository metadata.")
+        logger.warning("Produck GitHub provider returned unsupported metadata shape")
+        raise HTTPException(502, "Produck GitHub response lacks repository metadata.")
     if result["full_name"].casefold() != (owner + "/" + repo).casefold():
         raise HTTPException(502, "Produck returned a different repository.")
     return {
