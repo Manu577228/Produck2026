@@ -37,17 +37,38 @@
 | Independent run without replay | 62/62 | 4/4 | 1 | 1.112 s |
 | Produck replay of `backend-regression-testing` v1 | 62/62 | 4/4 | 1 | 1.110 s |
 
-The independent run reused the prepared environment. Its 1.688 s timer covered the health check through validation. The replay reported 51.72 s overall. The timers covered different steps, and one comparison cannot establish a speedup.
+The independent run reused the prepared environment, so it is not a strictly cold agent run. Its 1.688 s timer covered health check through validation. The replay reported 51.72 s overall. The timers cover different scopes.
+
+The recorded paired test executions had **0 percentage points of pass-rate lift**, **0 turns saved**, and a **0.002 s** difference in test-only execution. This is not evidence of a reliable replay speedup. A fair evaluation needs matched cold/replay runs with the same commit, inputs, dependencies, timing boundary, and recorded Produck result; retain timeouts and failures.
+
+### Latest engineering validation
+
+On commit [`9fe6dcf`](https://github.com/Manu577228/Produck2026/commit/9fe6dcf7d13d9e480b6674ee4fa36a67df82ccb6), the [backend CI run](https://github.com/Manu577228/Produck2026/actions/runs/53021410604) passed **63/63 tests in 1.855 s** (unittest execution time, not agent wall time). The [frontend CI run](https://github.com/Manu577228/Produck2026/actions/runs/53021410506) passed dependency installation, type checking and production build. Both hosted services were deployed from that commit. These independent CI results are product-quality evidence, not additional Produck replay measurements.
 
 ### Workflow verification
 
-- `produck doctor` passed all 18 checks on the development Mac. The theme draw remains undocumented.
+- `produck doctor` passed all 18 checks on the development Mac. The organizer's current [event page](https://hack.produck.dev/quack/) says the theme was announced on Discord at kickoff; the actual theme announcement and paired-harness build trace have not been independently recovered here.
 - Both local replays passed the suite. The first hosted verification returned HTTP 504. On the second attempt, the operator confirmed three ASK prompts and the save review timed out after 300 seconds.
 - `produck journeys` listed three v1 workflows, all **unverified**. It recorded one successful run for `backend-workflow-replay` and zero for both `backend-regression-testing` and `saved-workflow-verification`.
 
 ### Hosted demo
 
 The deployed guest session returned five web results, five saved passages and four checked citations for “How do vector databases work?” Opening the first citation confirmed that its quotation matched the saved text. The optional palm gesture failed in the test browser, but research remained available. The Vimeo walkthrough played successfully.
+
+**January 1 follow-up smoke test:** the deployed research page returned 5 saved passages and 4 checked citations for the vector-database question (1.82 s across measured saved retrieval and answer/citation stages, no fresh web search). Opening a citation reported an exact match to the stored quotation. A separate fresh search for FastAPI request-body validation returned 5 web results; one inspected result yielded 0 matching passages and another yielded 3 matching passages. This confirms the search, extraction, AI answer, citation and explicit no-match paths on the tested deployment, not a guarantee for every query or provider. Nova surfaced context-specific guidance for the success and no-match states.
+
+### Project submission summary
+
+**Proofline** is Team Cupcake's evidence-first AI research workspace. Researchers discover sources through Produck, extract and save original passages, ask an AI question, inspect checked citations and compare supporting evidence across domains. When there is insufficient evidence or no checked quotation, the app explicitly labels the limitation instead of presenting unsupported synthesis as verified. Nova guides the research flow, and users can export a research report.
+
+Produck is used in two distinct ways: hosted search and extraction in the application, and local Codex/MCP workflow replay for development validation. The team recorded a passing local regression replay; see the separate workflow verification status and the matched-run limitations above.
+
+- Repository: https://github.com/Manu577228/Produck2026
+- Live application: https://proofline-web-2026.onrender.com
+- Demo video: https://vimeo.com/1258974971
+- Team: Cupcake (Manu, Abhiram, Gowri)
+
+This is the prepared project write-up, not confirmation that the organizer received a final form submission.
 
 ### Judges: start here
 
@@ -56,7 +77,7 @@ The deployed guest session returned five web results, five saved passages and fo
 | **Problem & impact** | AI answers can sound authoritative without evidence. Proofline makes their provenance inspectable. |
 | **Innovation** | Separates source discovery, original evidence, generated explanation, and citation checking rather than treating an AI answer as proof. |
 | **Produck integration** | Live web discovery and extraction are central to the workflow; local MCP and hosted API paths are implemented. |
-| **Demo video** | [Watch the submitted Vimeo walkthrough](https://vimeo.com/1258974971) and follow the on-screen workflow. |
+| **Demo video** | [Watch the published Vimeo walkthrough](https://vimeo.com/1258974971) and follow the on-screen workflow. |
 | **Working product** | [Open the deployed workspace](https://proofline-web-2026.onrender.com), perform a search, inspect evidence, verify a citation, and export a report. |
 | **Engineering** | FastAPI, PostgreSQL snapshots and full-text search, guest ownership, structured AI claims, rate limits and CI. |
 | **Honesty** | Checked quotations prove textual provenance; unsupported model or search synthesis is clearly labeled unverified. |
