@@ -54,7 +54,7 @@ def _json(endpoint, payload=None):
                       headers={"Authorization": "Bearer " + key,
                                "Content-Type": "application/json", "Accept": "application/json"})
     try:
-        with build_opener(NoRedirect()).open(request, timeout=12) as response:
+        with build_opener(NoRedirect()).open(request, timeout=30) as response:
             raw = response.read(MAX_BYTES + 1)
         if len(raw) > MAX_BYTES:
             raise ValueError("response too large")
@@ -94,7 +94,7 @@ def _json(endpoint, payload=None):
             detail = "network connection failed"
         raise HTTPException(503, f"Hosted Produck {endpoint.split('/')[0]}: {detail}.") from None
     except ValueError:
-        raise HTTPException(502, "Hosted Produck returned an invalid JSON response.") from None
+        raise HTTPException(502, f"Hosted Produck {endpoint.split('/')[0]} returned invalid JSON.") from None
 
 
 def _route(operation):
