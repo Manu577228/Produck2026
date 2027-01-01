@@ -221,6 +221,33 @@ async function start() {
  console.log('PASS mobile team popup, no overflow and reduced motion');
  failResearch=true;await page.locator('#research-question').fill('Can you explain vectors?');await page.getByRole('button',{name:'Ask Proofline'}).click();
  await page.locator('.pl-quack-loader').waitFor();assert.equal(await page.locator('.pl-quack-art .pl-quack-hop').evaluate(el=>getComputedStyle(el).animationName),'none');await page.getByText('Backend is temporarily unavailable.').waitFor();assert.equal(await page.locator('.pl-quack-loader').count(),0);await page.getByRole('heading',{name:'Research could not finish',exact:true}).waitFor();assert.equal(await page.locator('.nv-media video').count(),0);await screenshot(page,'mobile-nova-hint.png');console.log('PASS research error state and contextual mobile hint');
+ // A mock deliberately delays camera permission: cancelling before it resolves must release
+ // the late stream and must not reactivate the camera or change the ready guest status.
+ await page.addInitScript(()=>{
+   const state={requested:0,stopped:0,resolve:null,reject:null};
+   window.__guestScan=state;
+   window.Hands=class {setOptions(){} onResults(){} send(){return Promise.resolve();} close(){}};
+   Object.defineProperty(navigator.mediaDevices,'getUserMedia',{configurable:true,
+     value:()=>new Promise((resolve,reject)=>{state.requested++;state.resolve=resolve;state.reject=reject;})});
+ });
+ await goto('/','guest-scan');
+ await page.getByText('Guest session ready — scan your palm',{exact:true}).waitFor();
+ await page.getByRole('button',{name:'Scan palm to unlock'}).click();
+ await page.waitForFunction(()=>window.__guestScan.requested===1);
+ await page.getByRole('button',{name:'Cancel scan'}).click();
+ await page.evaluate(()=>window.__guestScan.resolve({getTracks:()=>[{stop:()=>window.__guestScan.stopped++}]}));
+ await page.waitForFunction(()=>window.__guestScan.stopped===1);
+ await page.getByText('Guest session ready — scan your palm',{exact:true}).waitFor({timeout:3000});
+ assert.equal(await page.getByRole('dialog',{name:'Palm gesture verification'}).count(),0);
+ // A second scan can be attempted, and rejecting permission does not block research.
+ await page.getByRole('button',{name:'Scan palm to unlock'}).click();
+ await page.waitForFunction(()=>window.__guestScan.requested===2);
+ await page.evaluate(()=>window.__guestScan.reject(new DOMException('Camera permission denied','NotAllowedError')));
+ await page.getByRole('alert').getByText('Camera permission denied',{exact:true}).waitFor();
+ await page.getByRole('button',{name:'Scan palm to unlock'}).waitFor();
+ await page.locator('#research-question').fill('Explain vectors');
+ assert(await page.getByRole('button',{name:'Ask Proofline'}).isEnabled());
+ console.log('PASS cancelled delayed camera stream is stopped, scanner can retry, denied permission leaves research available');
  console.log('JS errors:',errors,'HTTP errors (expected simulated 503s):',failed.filter(x=>!x.startsWith('503:')));
  assert.equal(errors.length,0);
 })().catch(e=>{console.error(e);process.exitCode=1;}).finally(async()=>{await browser?.close();server?.kill();});
