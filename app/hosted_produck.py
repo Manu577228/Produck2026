@@ -231,37 +231,32 @@ async def request(operation, **data):
         cached = _search_extracts.get((owner, url))
         if cached and cached[0] > time.monotonic():
             return {"text": cached[1], "published_date": published}
-        try:
-            rows = await run_in_threadpool(_call, operation, {"urls": [url], "query": query,
-                        "chunks_per_source": 3, "format": "text", "extract_depth": "basic", "timeout": 10})
-        except HTTPException as error:
-            # A provider failure or missing extraction route can trigger the
-            # independent Firecrawl reader. Never bypass quota/rate limits.
-            if error.status_code not in (502, 503, 424):
-                raise
-            # Firecrawl is an included Produck website-reading service. A
-            # single basic scrape uses the existing Produck credit allowance;
-            # no new provider credentials, crawl, or paid upgrade.
-            doc = await run_in_threadpool(_call, "scrape", {"url": url, "formats": ["markdown"],
-                                                            "onlyMainContent": True})
+        def validate_scrape(doc):
+            if not isinstance(doc, dict):
+                raise HTTPException(424, "No readable text for the selected source.")
             metadata = doc.get("metadata")
             if not isinstance(metadata, dict):
-                raise HTTPException(502, "The extractor returned no source metadata.")
+                raise HTTPException(424, "The extractor returned no source metadata.")
             reported = metadata.get("sourceURL") or metadata.get("url")
             final = metadata.get("url") or reported
             if (not isinstance(reported, str) or reported.rstrip("/") != url.rstrip("/")
                     or not isinstance(final, str) or final.rstrip("/") != url.rstrip("/")):
                 raise HTTPException(409, "The extractor reported a different source URL. Search again.")
-            if metadata.get("statusCode", 200) not in (200, "200") or not doc["markdown"].strip():
-                # Tavily may respond successfully but return no usable page text.
-        # Try Firecrawl once; preserve exact URL checks before saving evidence.
-        doc = await run_in_threadpool(_call, "scrape", {"url": url, "formats": ["markdown"], "onlyMainContent": True})
-        metadata = doc.get("metadata")
-        if not isinstance(metadata, dict) or (metadata.get("sourceURL") or metadata.get("url") or "").rstrip("/") != url.rstrip("/") or (metadata.get("url") or metadata.get("sourceURL") or "").rstrip("/") != url.rstrip("/") or metadata.get("statusCode", 200) not in (200, "200") or not doc.get("markdown", "").strip():
-            raise HTTPException(424, "No readable text for the selected source.")
-        return {"text": doc["markdown"][:500_000], "published_date": published}
-            return {"text": doc["markdown"][:500_000], "published_date": published}
-        for row in rows:
+            markdown = doc.get("markdown")
+            if metadata.get("statusCode", 200) not in (200, "200") or not isinstance(markdown, str) or not markdown.strip():
+                raise HTTPException(424, "No readable text for the selected source.")
+            return {"text": markdown[:500_000], "published_date": published}
+
+        try:
+            rows = await run_in_threadpool(_call, operation, {"urls": [url], "query": query,
+                        "chunks_per_source": 3, "format": "text", "extract_depth": "basic", "timeout": 10})
+        except HTTPException as error:
+            if error.status_code not in (502, 503, 424):
+                raise
+            doc = await run_in_threadpool(_call, "scrape", {"url": url, "formats": ["markdown"],
+                                                            "onlyMainContent": True})
+            return validate_scrape(doc)
+        for row in rows if isinstance(rows, list) else []:
             if not isinstance(row, dict) or not isinstance(row.get("url"), str):
                 continue
             if row["url"].rstrip("/") != url.rstrip("/"):
@@ -269,4 +264,6 @@ async def request(operation, **data):
             content = row.get("raw_content")
             if isinstance(content, str) and content.strip():
                 return {"text": content[:500_000], "published_date": published}
-        raise HTTPException(424, "No readable text for the selected source.")
+        doc = await run_in_threadpool(_call, "scrape", {"url": url, "formats": ["markdown"],
+                                                        "onlyMainContent": True})
+        return validate_scrape(doc)
