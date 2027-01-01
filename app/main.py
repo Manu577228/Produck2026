@@ -30,6 +30,7 @@ from .produck_serper import router as produck_serper_router
 from .produck_coingecko import router as produck_coingecko_router
 from .produck_exa import router as produck_exa_router
 from .produck_wikipedia import router as produck_wikipedia_router
+from .produck_crossref import router as produck_crossref_router
 from .rate_limit import RateLimitMiddleware
 
 MAX_REQUEST_BYTES = 2 * 1024 * 1024
@@ -116,6 +117,7 @@ app.include_router(produck_serper_router)
 app.include_router(produck_coingecko_router)
 app.include_router(produck_exa_router)
 app.include_router(produck_wikipedia_router)
+app.include_router(produck_crossref_router)
 app.include_router(guest_session_router)
 app.add_middleware(RequestSizeLimit)
 
