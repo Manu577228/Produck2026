@@ -104,3 +104,36 @@ class HostedProduckTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(trace[0]["provider"], "Tavily")
         self.assertEqual(trace[0]["operation"], "find")
         self.assertNotIn("private research", str(trace))
+
+    async def test_upstream_route_errors_are_classified_without_leaking_body(self):
+        import io
+        from urllib.error import HTTPError
+        from fastapi import HTTPException
+        from unittest.mock import MagicMock
+        with patch.dict("os.environ", {"PRODUCK_API_KEY": "SECRET"}), patch(
+            "app.hosted_produck.build_opener"
+        ) as opener:
+            opener.return_value.open.side_effect = HTTPError(
+                "https://example.invalid/private", 422, "SECRET", {}, io.BytesIO(b"SECRET")
+            )
+            with self.assertRaises(HTTPException) as ctx:
+                hosted_produck._json("call", {"route_id": "r"})
+        self.assertEqual(ctx.exception.status_code, 502)
+        self.assertIn("422", ctx.exception.detail)
+        self.assertNotIn("SECRET", ctx.exception.detail)
+
+    async def test_upstream_server_errors_are_distinguished(self):
+        import io
+        from urllib.error import HTTPError
+        from fastapi import HTTPException
+        with patch.dict("os.environ", {"PRODUCK_API_KEY": "SECRET"}), patch(
+            "app.hosted_produck.build_opener"
+        ) as opener:
+            opener.return_value.open.side_effect = HTTPError(
+                "https://example.invalid/", 503, "SECRET", {}, io.BytesIO(b"SECRET")
+            )
+            with self.assertRaises(HTTPException) as ctx:
+                hosted_produck._json("call", {"route_id": "r"})
+        self.assertEqual(ctx.exception.status_code, 502)
+        self.assertIn("503", ctx.exception.detail)
+        self.assertNotIn("SECRET", ctx.exception.detail)
