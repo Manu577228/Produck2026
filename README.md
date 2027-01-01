@@ -2,15 +2,61 @@
 
 # Proofline
 
-### Research with receipts.
+### Research with receipts — built for inspectable, evidence-first AI.
 
 **An evidence-first AI research workspace that connects answers to inspectable source passages.**
 
-[Live app](https://proofline-web-2026.onrender.com) · [API reference](https://proofline-api-2026.onrender.com/docs) · [Demo video](https://vimeo.com/1259105185) · [Documentation](docs/README.md)
+[Live app](https://proofline-web-2026.onrender.com) · [API reference](https://proofline-api-2026.onrender.com/docs) · [Demo video](https://vimeo.com/1259105185?share=copy&fl=sv&fe=ci) · [Documentation](docs/README.md)
 
 ![Proofline research workflow](docs/visuals/hero.svg)
 
 </div>
+
+## Produck services and integration evidence — for judges
+
+Proofline uses **Produck hosted REST** and **local Produck MCP** as integration paths. The repository includes the following service-specific adapters or route handling. **Implemented does not mean every provider is configured, exercised in the demo, or guaranteed available.**
+
+| Service | Implementation / use | Source |
+| --- | --- | --- |
+| **Tavily** | Hosted/MCP web search and source extraction | [Hosted transport](app/hosted_produck.py), [discovery](app/discovery.py) |
+| **Serper** | Alternate search and freshness-aware discovery | [Adapter](app/produck_serper.py) |
+| **Firecrawl** | Hosted page scraping | [Hosted transport](app/hosted_produck.py) |
+| **Jina** | Alternative page extraction | [Hosted transport](app/hosted_produck.py) |
+| **Exa** | Search provider adapter | [Adapter](app/produck_exa.py) |
+| **Crossref** | Scholarly metadata | [Adapter](app/produck_crossref.py) |
+| **OpenAlex** | Scholarly works lookup | [Hosted transport](app/hosted_produck.py) |
+| **Wikipedia** | Encyclopedic information | [Adapter](app/produck_wikipedia.py) |
+| **GitHub** | Repository information | [Adapter](app/produck_github.py) |
+| **CoinGecko** | Market data | [Adapter](app/produck_coingecko.py) |
+| **AssemblyAI** | Audio/speech integration | [Adapter](app/produck_assemblyai.py) |
+| **ElevenLabs** | Text-to-speech route handling | [Hosted transport](app/hosted_produck.py) |
+| **Media services** | Media-specific provider integration | [Adapter](app/produck_media.py) |
+
+**Produck capabilities exposed:** read-only service catalog (`GET /v1/produck/catalog`), route search (`GET /v1/produck/routes`), route details (`GET /v1/produck/routes/{route_id}`), plus provider discovery and invocation. Catalog entries are not proof of working authorization.
+
+**Saved Produck workflow variants:** `backend-regression-testing`, `backend-workflow-replay`, and `saved-workflow-verification`. The [historical audit](docs/produck-audit.md) reports **62/62 backend tests** and **4/4 targeted regression tests**, but all three journey records remained **unverified**. CLI checks requested manual judgment rather than reporting automated passes; the small replay comparison did **not** show a speedup.
+
+## Judge's evaluation guide
+
+*Organized by common hackathon dimensions; the event's official rubric has not been provided.*
+
+| Judging dimension | What to assess | Direct evidence |
+| --- | --- | --- |
+| **Problem & impact** | AI answers need inspectable source passages, not merely fluent prose and links | [Problem statement](#why-proofline), [live workspace](https://proofline-web-2026.onrender.com) |
+| **Innovation** | Passage-level provenance, quotation checks, explicit unverified states | [Evidence checker](app/evidence_check.py), [ranking](app/ranking.py) |
+| **Produck utilization** | Hosted and MCP connectors, multiple provider adapters, auditable workflow reuse | [Produck services](#produck-services-and-integration-evidence--for-judges), [audit](docs/produck-audit.md) |
+| **Technical complexity** | React + FastAPI + PostgreSQL + provider routing + AI synthesis | [Architecture](docs/README.md), [API](https://proofline-api-2026.onrender.com/docs) |
+| **Working product / UX** | Guest onboarding, discovery, inspection, saved sources, research, verification | [New demo](https://vimeo.com/1259105185?share=copy&fl=sv&fe=ci), [app](https://proofline-web-2026.onrender.com) |
+| **Engineering quality** | Tests, migrations, CI, browser smoke coverage, deployment | [Tests](tests/), [Actions](https://github.com/Manu577228/Proofline/actions) |
+| **Responsible AI** | Clear distinction between quote matching and factual truth | [Trust boundaries](#trust-boundaries-and-limitations) |
+
+### Five-minute judging walkthrough
+
+1. Watch the [new demo](https://vimeo.com/1259105185?share=copy&fl=sv&fe=ci) or open the [live app](https://proofline-web-2026.onrender.com).
+2. Start a guest session; search for `How does FastAPI validate request bodies?`.
+3. Inspect a result, save its passage, and run an evidence-aware research query.
+4. Reopen a citation with **Verify citation**; compare supported and unverified content.
+5. Inspect [Produck integrations](app/) and the [historical audit](docs/produck-audit.md); check current CI independently.
 
 ## Why Proofline?
 
@@ -193,6 +239,6 @@ Proofline/
 
 **Proofline — ask questions, inspect the evidence, and know what remains unverified.**
 
-[Launch Proofline](https://proofline-web-2026.onrender.com) · [Watch the demo](https://vimeo.com/1259105185)
+[Launch Proofline](https://proofline-web-2026.onrender.com) · [Watch the demo](https://vimeo.com/1259105185?share=copy&fl=sv&fe=ci)
 
 </div>
