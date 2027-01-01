@@ -145,3 +145,16 @@
 :root[data-theme="dark"] .verified-citation .citation-source-link {color:#cdbbff;}
 :root[data-theme="dark"] .tc-footer-brand .tc-brand-description,
 :root[data-theme="dark"] .tc-footer .tc-team-label small {color:#cdbbff;}
+
+/* Web search date notes and provider errors must override inherited page colors. */
+:root[data-theme="dark"] .search-page .filter-note {
+  color: #fff0c3;
+  background: #3b3321;
+  border-color: #b99c55;
+  box-shadow: 3px 3px 0 #09090e;
+}
+:root[data-theme="dark"] .search-page .search-error {
+  color: #ffd5df;
+  background: #44262f;
+  border-color: #e49eae;
+}
