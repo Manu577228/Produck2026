@@ -229,14 +229,20 @@ async def find(body: FindRequest):
                      documentation_lookup=bool(missing), warnings=warnings)
 
 
-async def extract(body: InspectRequest):
+async def extract(body: InspectRequest, *, firecrawl=False):
     try:
         parsed = HttpUrl(body.url)
     except ValidationError:
         raise HTTPException(422, "Choose an HTTP or HTTPS link from find.") from None
     if parsed.username or parsed.password:
         raise HTTPException(422, "Choose a public URL without credentials.")
-    data = await request("inspect", query=body.query, url=body.url)
+    if firecrawl:
+        from . import hosted_produck
+        if not hosted_produck.configured():
+            raise HTTPException(503, "Firecrawl requires hosted Produck.")
+        data = await hosted_produck.request("inspect", query=body.query, url=body.url, firecrawl=True)
+    else:
+        data = await request("inspect", query=body.query, url=body.url)
     text = data["text"].replace("\x00", "")
     if not text.strip() or (len(text) < 1200 and re.search(
         r"\b(?:sign in to continue|log in to (?:view|continue)|subscribe to (?:read|continue)|"

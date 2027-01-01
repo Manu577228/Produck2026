@@ -69,3 +69,25 @@ def _coin_details(coin_id: str):
 @router.get("/coins/{coin_id}")
 async def coin_details(coin_id: str):
     return await run_in_threadpool(_coin_details, coin_id)
+
+
+@router.get("/price/{coin_id}")
+async def simple_price(coin_id: str):
+    """Request only USD spot price, without the full coin metadata payload."""
+    if not COIN_ID.fullmatch(coin_id):
+        raise HTTPException(422, "Invalid CoinGecko coin identifier.")
+    discovery = await run_in_threadpool(hosted_produck._json, "search", {
+        "provider": "coingecko", "query": "/simple/price"})
+    if not any(isinstance(r, dict) and r.get("routeId") == "coingecko:get:/simple/price"
+               and r.get("path") == "/simple/price" and r.get("method") == "GET"
+               for r in (discovery.get("candidates") or [])):
+        raise HTTPException(503, "CoinGecko simple price unavailable.")
+    raw = await run_in_threadpool(hosted_produck._json, "call", {
+        "route_id": "coingecko:get:/simple/price",
+        "query_params": {"ids": coin_id, "vs_currencies": "usd"}})
+    row = hosted_produck.provider_payload(raw).get(coin_id)
+    price = row.get("usd") if isinstance(row, dict) else None
+    if type(price) not in (float, int) or not 0 <= price < 1e20:
+        raise HTTPException(502, "Missing USD price for this coin.")
+    return {"provider": "Produck / CoinGecko", "id": coin_id,
+            "name": coin_id.replace("-", " ").title(), "usd_price": price}

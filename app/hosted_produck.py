@@ -242,7 +242,7 @@ async def request(operation, **data):
         # Full parsed page text returned by Tavily Search is a genuine source
         # snapshot, unlike a short search snippet. Use only guest-bound results.
         cached = _search_extracts.get((owner, url))
-        if cached and cached[0] > time.monotonic():
+        if not data.get("firecrawl") and cached and cached[0] > time.monotonic():
             return {"text": cached[1], "published_date": published}
         def validate_scrape(doc):
             if not isinstance(doc, dict):
@@ -259,6 +259,11 @@ async def request(operation, **data):
             if metadata.get("statusCode", 200) not in (200, "200") or not isinstance(markdown, str) or not markdown.strip():
                 raise HTTPException(424, "No readable text for the selected source.")
             return {"text": markdown[:500_000], "published_date": published}
+
+        if data.get("firecrawl"):
+            doc = await run_in_threadpool(_call, "scrape", {
+                "url": url, "formats": ["markdown"], "onlyMainContent": True})
+            return validate_scrape(doc)
 
         try:
             rows = await run_in_threadpool(_call, operation, {"urls": [url], "query": query,

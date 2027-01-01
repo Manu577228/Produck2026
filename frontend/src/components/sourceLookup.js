@@ -13,6 +13,8 @@ const encode = encodeURIComponent;
 function source(kind, term) {
   const search = {query: term, limit: 5};
   switch (kind) {
+    case "Web leads":
+      return ["Serper", "/produck/serper/search", search, null];
     case "Papers":
       return ["Crossref", "/produck/crossref/search", search,
         "https://api.crossref.org/works?rows=5&query=" + encode(term)];
@@ -70,10 +72,24 @@ export async function lookup(kind, term, direct) {
     const rows = format(name,await request("/v1"+path,body,8500));
     if (rows.length) return {via:"Produck / "+name,rows};
   } catch { /* Only retry read-only discovery. */ }
+  if (name==="CoinGecko") {
+    try {
+      const quote = await request("/v1"+path.replace("/coins/","/price/"),null,9000);
+      const rows = format(name,quote);
+      if (rows.length) return {via:"Produck / CoinGecko · spot price",rows};
+    } catch { /* Fall through to the selected public lookup. */ }
+  }
+  if (name==="Crossref") {
+    try {
+      const papers = await request("/v1/produck/openalex/search",body,10000);
+      const rows = format("Crossref",papers);
+      if (rows.length) return {via:"Produck / OpenAlex · alternative to Crossref",rows};
+    } catch { /* Direct Crossref remains optional. */ }
+  }
   if (!url) {
     try {
       const data = await request("/v1/find", body);
-      return {via:"Exa unavailable · " + (data.provider || "Web search"),rows:format("Web",data)};
+      return {via:name+" unavailable · " + (data.provider || "Web search"),rows:format("Web",data)};
     } catch { throw new Error("Web discovery is unavailable. Try Papers or Background."); }
   }
   if (direct) {

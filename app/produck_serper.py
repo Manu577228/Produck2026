@@ -29,13 +29,7 @@ def _search(query: str, limit: int):
     payload = hosted_produck._json("call", {
         "route_id": matching[0]["routeId"], "body": {"q": query, "num": limit}
     })
-    for _ in range(3):
-        if isinstance(payload, dict) and isinstance(payload.get("data"), dict):
-            payload = payload["data"]
-        elif isinstance(payload, dict) and isinstance(payload.get("result"), dict):
-            payload = payload["result"]
-        else:
-            break
+    payload = hosted_produck.provider_payload(payload)
     if not isinstance(payload, dict) or not isinstance(payload.get("organic"), list):
         raise HTTPException(502, "Unexpected Serper response.")
     results = []

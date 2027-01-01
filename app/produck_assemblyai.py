@@ -94,6 +94,15 @@ def _ensure_configured():
         raise HTTPException(503, "Hosted Produck API key is not configured.")
 
 
+@router.get("/availability")
+async def audio_routes():
+    """Discover submission and status routes without sending audio or creating a job."""
+    _ensure_configured()
+    await run_in_threadpool(_route, "POST", "/v2/transcript")
+    await run_in_threadpool(_route, "GET", "/v2/transcript/{transcript_id}")
+    return {"routes_found": True, "transcription_started": False}
+
+
 @router.post("/transcripts", status_code=202)
 async def submit_transcript(body: TranscriptionRequest):
     """Submit a public audio URL; transcription may incur provider charges."""
