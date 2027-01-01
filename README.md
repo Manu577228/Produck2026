@@ -6,7 +6,7 @@
 
 **An evidence-first AI research workspace that connects answers to inspectable source passages.**
 
-[Live app](https://proofline-web-2026.onrender.com) · [API reference](https://proofline-api-2026.onrender.com/docs) · [Demo video](https://vimeo.com/1259073832) · [Documentation](docs/README.md)
+[Live app](https://proofline-web-2026.onrender.com) · [API reference](https://proofline-api-2026.onrender.com/docs) · [Demo video](https://vimeo.com/1259105185) · [Documentation](docs/README.md)
 
 ![Proofline research workflow](docs/visuals/hero.svg)
 
@@ -193,6 +193,6 @@ Proofline/
 
 **Proofline — ask questions, inspect the evidence, and know what remains unverified.**
 
-[Launch Proofline](https://proofline-web-2026.onrender.com) · [Watch the demo](https://vimeo.com/1259073832)
+[Launch Proofline](https://proofline-web-2026.onrender.com) · [Watch the demo](https://vimeo.com/1259105185)
 
 </div>
