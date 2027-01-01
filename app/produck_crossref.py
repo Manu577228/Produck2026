@@ -33,13 +33,7 @@ def _search(query: str, limit: int):
         "route_id": route["routeId"],
         "query_params": {"query": query, "rows": limit}
     })
-    for _ in range(3):
-        if isinstance(result, dict) and isinstance(result.get("data"), dict):
-            result = result["data"]
-        elif isinstance(result, dict) and isinstance(result.get("result"), dict):
-            result = result["result"]
-        else:
-            break
+    result = hosted_produck.provider_payload(result)
     if not isinstance(result, dict):
         raise HTTPException(502, "Unexpected Crossref response.")
     message = result.get("message", result)

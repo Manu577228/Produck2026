@@ -34,13 +34,7 @@ def _search(query: str, limit: int):
         "route_id": match["routeId"],
         "body": {"query": query, "numResults": limit, "type": "auto"}
     })
-    for _ in range(3):
-        if isinstance(payload, dict) and isinstance(payload.get("data"), dict):
-            payload = payload["data"]
-        elif isinstance(payload, dict) and isinstance(payload.get("result"), dict):
-            payload = payload["result"]
-        else:
-            break
+    payload = hosted_produck.provider_payload(payload)
     if not isinstance(payload, dict) or not isinstance(payload.get("results"), list):
         raise HTTPException(502, "Unexpected Exa search response.")
     results, seen = [], set()

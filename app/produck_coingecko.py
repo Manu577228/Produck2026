@@ -42,13 +42,7 @@ def _coin_details(coin_id: str):
         if error.status_code != 502 or "upstream HTTP 400" not in str(error.detail):
             raise
         payload = hosted_produck._json("call", call)
-    for _ in range(3):
-        if isinstance(payload, dict) and isinstance(payload.get("data"), dict):
-            payload = payload["data"]
-        elif isinstance(payload, dict) and isinstance(payload.get("result"), dict):
-            payload = payload["result"]
-        else:
-            break
+    payload = hosted_produck.provider_payload(payload)
     if not isinstance(payload, dict) or payload.get("id") != coin_id:
         raise HTTPException(502, "CoinGecko returned unexpected coin metadata.")
     market = payload.get("market_data") or {}

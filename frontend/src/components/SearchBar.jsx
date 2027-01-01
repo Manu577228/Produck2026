@@ -1,3 +1,5 @@
+import { SourceTools } from "./SourceTools";
+import { useLocation } from "react-router-dom";
 import AppIcon from "./AppIcon";
 import QuackLoader, { QuackMark } from "./QuackLoader";
 import { API_URL, apiFetch } from "../api";
@@ -9,7 +11,14 @@ import SearchFilters from "./SearchFilters";
 import "./SearchBar.css";
 
 function SearchBar() {
-  const [query, setQuery] = useState("");
+  const location = useLocation();
+  const [query, setQuery] = useState(location.state?.lead || "");
+  React.useEffect(()=>{
+    if (location.state?.lead) {
+      setQuery(location.state.lead);
+      document.querySelector(".search-form input")?.focus();
+    }
+  },[location.key]);
   const [role, setRole] = useState("general");
   const [freshness, setFreshness] = useState("any");
   const [limit, setLimit] = useState(5);
@@ -121,6 +130,8 @@ function SearchBar() {
           setLimit={setLimit}
           loading={loading}
         />
+
+        <SourceTools query={query} expanded />
 
         {loading && (
           <QuackLoader title="On the trail of great sources…" detail="Searching the web using your selected filters." />

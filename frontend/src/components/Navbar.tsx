@@ -14,7 +14,6 @@ function Navbar() {
     { path: "/search", label: "Web search", icon: "globe" as const },
     { path: "/evidence", label: "Evidence", icon: "shield" as const },
     { path: "/saved-sources", label: "Saved sources", icon: "book" as const },
-    { path: "/providers", label: "Providers", icon: "database" as const }
   ];
 
   return (
