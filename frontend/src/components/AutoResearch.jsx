@@ -1,3 +1,4 @@
+import { SourceTools } from "./SourceTools";
 import AppIcon from "./AppIcon";
 import QuackLoader, { QuackMark } from "./QuackLoader";
 import { API_URL, apiFetch } from "../api";
@@ -81,13 +82,14 @@ function AutoResearch() {
     setResearch(row);
     setSnapshot(true);
     requestAnimationFrame(() => document.querySelector(".research-output")?.scrollIntoView({ block: "start" }));
-    setAllowWeb(false);
+    setAllowWeb(false); setForceWeb(false);
     setAutoExtract(false);
   }
   const [question, setQuestion] = useState("");
   const [research, setResearch] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [forceWeb,setForceWeb] = useState(false);
   const [allowWeb, setAllowWeb] = useState(true);
   const [autoExtract, setAutoExtract] = useState(true);
   const passages = research?.local_report?.evidence?.length || 0;
@@ -122,6 +124,7 @@ function AutoResearch() {
           freshness: "any",
           limit: 5,
           allow_web: allowWeb,
+          ...(allowWeb && forceWeb && {force_web:true}),
           auto_extract: allowWeb && autoExtract
         })
       });
@@ -158,28 +161,6 @@ function AutoResearch() {
           title={<>Ask anything.<br /><span className="pl-highlight">Prove everything.</span></>}
           description="Skip the guesswork. Discover sources, collect exact evidence, and get an AI answer you can actually verify."
         />
-
-        <section aria-label="Integrated research capabilities" style={{margin:"1rem 0 1.5rem"}}>
-          <h2 style={{fontSize:"1.1rem",marginBottom:".75rem"}}>One research workflow · eight connected capabilities</h2>
-          <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(190px,1fr))",gap:".65rem"}}>
-            {[
-              ["Web discovery","Search fresh public sources","/search"],
-              ["Source extraction","Inspect and save readable pages","/search"],
-              ["Structured evidence","Index passages with source metadata","/evidence"],
-              ["Citation verification","Check answer claims against passages","/evidence"],
-              ["Freshness filtering","Filter search results by date","/search"],
-              ["Research history","Revisit completed research","/"],
-              ["Saved-source library","Manage indexed research material","/saved-sources"],
-              ["Execution transparency","See provider calls and timing in each report","/"]
-            ].map(([name,detail,path]) => (
-              <Link key={name} to={path} style={{display:"block",padding:".85rem",border:"1px solid var(--border, #7775)",borderRadius:"12px",textDecoration:"none",color:"inherit"}}>
-                <strong style={{display:"block",marginBottom:".25rem"}}>{name}</strong>
-                <small>{detail}</small>
-              </Link>
-            ))}
-          </div>
-          <p className="research-privacy" style={{marginTop:".75rem"}}>Capabilities are part of Proofline's research flow. External provider execution depends on credentials and availability; reports show actual calls.</p>
-        </section>
 
         <form
           className="research-form"
@@ -235,9 +216,13 @@ function AutoResearch() {
               onChange={(e) => setAllowWeb(e.target.checked)}
             />
 
-            <AppIcon name="globe" size={18} /> Search the web when saved evidence is insufficient
+            <AppIcon name="globe" size={18} /> Search the web
           </label>
 
+          {allowWeb && <label className="research-toggle">
+            <input type="checkbox" checked={forceWeb} disabled={loading} onChange={e=>setForceWeb(e.target.checked)} />
+            Search again even when saved evidence is sufficient
+          </label>}
           {allowWeb && (
             <label className="research-toggle">
               <input
@@ -254,11 +239,34 @@ function AutoResearch() {
           <p className="research-privacy"><AppIcon name="info" size={15} /> Answers are generated in English; your question may be sent to the AI provider. Answers without checked citations are labeled unverified.</p>
           {allowWeb && (
             <p className="research-privacy">
-              <AppIcon name="info" size={15} /> Your question may be sent to Tavily through Produck; selected public pages may be sent to Firecrawl if extraction needs a fallback.
+              <AppIcon name="info" size={15} /> Your question may be sent to Tavily or Serper through Produck. Selected public pages may be sent to Firecrawl if extraction needs a fallback.
             </p>
           )}
 
         </form>
+        <SourceTools query={question} />
+        <details className="pl-sources">
+          <summary>How research works <span>From web discovery to citation checks</span></summary>
+          <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(190px,1fr))",gap:".65rem"}}>
+            {[
+              ["Web discovery","Search fresh public sources","/search"],
+              ["Source extraction","Inspect and save readable pages","/search"],
+              ["Structured evidence","Index passages with source metadata","/evidence"],
+              ["Citation verification","Check answer claims against passages","/evidence"],
+              ["Freshness filtering","Filter search results by date","/search"],
+              ["Research history","Open Research history above to revisit past reports",null],
+              ["Saved-source library","Manage indexed research material","/saved-sources"],
+              ["Execution transparency","See calls and timing in a live report",null]
+            ].map(([name,detail,path]) => !path ? <div key={name} style={{padding:".85rem"}}><strong>{name}</strong><br/><small>{detail}</small></div> : (
+              <Link key={name} to={path} style={{display:"block",padding:".85rem",border:"1px solid var(--border, #7775)",borderRadius:"12px",textDecoration:"none",color:"inherit"}}>
+                <strong style={{display:"block",marginBottom:".25rem"}}>{name}</strong>
+                <small>{detail}</small>
+              </Link>
+            ))}
+          </div>
+          <p className="research-privacy" style={{marginTop:".75rem"}}>A direct fallback is labeled separately. Only checked passages support citations.</p>
+        </details>
+
         <History store={store} restore={restore} disabled={loading || speaking} />
         {!research && !loading && !error && <nav className="pl-workflow-links" aria-label="Research tools">
           <Link to="/search" className="pl-workflow-card pl-workflow-search">

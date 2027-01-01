@@ -40,13 +40,7 @@ def _summary(title: str):
     result = hosted_produck._json("call", {
         "route_id": route["routeId"], "path_params": {"title": title}
     })
-    for _ in range(3):
-        if isinstance(result, dict) and isinstance(result.get("data"), dict):
-            result = result["data"]
-        elif isinstance(result, dict) and isinstance(result.get("result"), dict):
-            result = result["result"]
-        else:
-            break
+    result = hosted_produck.provider_payload(result)
     if not isinstance(result, dict) or not isinstance(result.get("title"), str):
         raise HTTPException(502, "Unexpected Wikipedia response.")
     page_title = result["title"]

@@ -48,7 +48,7 @@ function AnimatedRoutes() {
         <Route path="/" element={<AutoResearch />} />
 
         <Route path="/evidence" element={<App />} />
-        <Route path="/providers" element={<Navigate to="/" replace />} />
+        <Route path="/providers" element={<Navigate to="/search" replace />} />
 
         <Route
           path="/search"

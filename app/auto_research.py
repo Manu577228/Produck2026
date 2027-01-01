@@ -42,6 +42,7 @@ class ResearchRequest(BaseModel):
     )
 
     allow_web: bool = False
+    force_web: bool = False
 
     auto_extract: bool = False
 
@@ -99,7 +100,8 @@ async def perform_research(body, answer_function, answer_model):
     }
 
     if (
-        local_report.check.decision == "review"
+        not getattr(body, "force_web", False)
+        and local_report.check.decision == "review"
         and local_report.evidence
     ):
         return response

@@ -54,13 +54,7 @@ def _route(method: str, path: str) -> str:
 
 
 def _payload(result):
-    for _ in range(3):
-        if isinstance(result, dict) and isinstance(result.get("data"), dict):
-            result = result["data"]
-        elif isinstance(result, dict) and isinstance(result.get("result"), dict):
-            result = result["result"]
-        else:
-            break
+    result = hosted_produck.provider_payload(result)
     if not isinstance(result, dict):
         raise HTTPException(502, "Unexpected AssemblyAI response.")
     return result
