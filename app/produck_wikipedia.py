@@ -18,7 +18,7 @@ class WikipediaRequest(BaseModel):
 
 
 def _summary(title: str):
-    if not TITLE.fullmatch(title) or title in (".", ".."):
+    if (not title or len(title) > 180 or title in (".", "..") or any(ord(ch) < 32 or ord(ch) == 127 or ch in "#?\\\\" for ch in title)):
         raise HTTPException(422, "Invalid Wikipedia article title.")
     if not hosted_produck.configured():
         raise HTTPException(503, "Hosted Produck API key is not configured.")
