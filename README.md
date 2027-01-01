@@ -45,15 +45,19 @@ The recorded paired test executions had **0 percentage points of pass-rate lift*
 
 On commit [`9fe6dcf`](https://github.com/Manu577228/Produck2026/commit/9fe6dcf7d13d9e480b6674ee4fa36a67df82ccb6), the [backend CI run](https://github.com/Manu577228/Produck2026/actions/runs/53021410604) passed **63/63 tests in 1.855 s** (unittest execution time, not agent wall time). The [frontend CI run](https://github.com/Manu577228/Produck2026/actions/runs/53021410506) passed dependency installation, type checking and production build. Both hosted services were deployed from that commit. These independent CI results are product-quality evidence, not additional Produck replay measurements.
 
+**January 1 release validation:** [PR #15](https://github.com/Manu577228/Produck2026/pull/15) enables the Playwright browser smoke suite in CI; [PR #16](https://github.com/Manu577228/Produck2026/pull/16) fixes cancellation of delayed camera permission and stops abandoned media streams. The [final main-branch browser run](https://github.com/Manu577228/Produck2026/actions/runs/53101675942) passed all 18 scenario groups with no unexpected JavaScript or HTTP errors. The [matching backend run](https://github.com/Manu577228/Produck2026/actions/runs/53101675946) passed 63/63 tests in 1.919 s. Camera permissions and cancellation are covered with a simulated stream; real hand detection requires camera hardware.
+
+[PR #17](https://github.com/Manu577228/Produck2026/pull/17) pins React Router to 7.18.8 and updates its lockfile. Its [frontend CI](https://github.com/Manu577228/Produck2026/actions/runs/53101996316) passed the production build and all 18 browser scenario groups; npm reported zero known frontend dependency vulnerabilities at the time of the run. The [backend CI](https://github.com/Manu577228/Produck2026/actions/runs/53101996351) passed 63/63 tests in 1.632 s. These are CI and dependency-audit results, not a comprehensive security audit or a Produck replay measurement.
+
 ### Workflow verification
 
-- `produck doctor` passed all 18 checks on the development Mac. The organizer's current [event page](https://hack.produck.dev/quack/) says the theme was announced on Discord at kickoff; the actual theme announcement and paired-harness build trace have not been independently recovered here.
+- `produck doctor` passed all 18 checks on the development Mac. The organizer's current [event page](https://hack.produck.dev/quack/) says the theme was announced on Discord at kickoff; the actual theme announcement and paired-harness build trace have not been independently recovered here. Proofline addresses live web intelligence through source discovery, extraction and verifiable provenance; this describes the product’s scope rather than independently confirming the announced theme.
 - Both local replays passed the suite. The first hosted verification returned HTTP 504. On the second attempt, the operator confirmed three ASK prompts and the save review timed out after 300 seconds.
 - `produck journeys` listed three v1 workflows, all **unverified**. It recorded one successful run for `backend-workflow-replay` and zero for both `backend-regression-testing` and `saved-workflow-verification`.
 
 ### Hosted demo
 
-The deployed guest session returned five web results, five saved passages and four checked citations for “How do vector databases work?” Opening the first citation confirmed that its quotation matched the saved text. The optional palm gesture failed in the test browser, but research remained available. The Vimeo walkthrough played successfully.
+The deployed guest session returned five web results, five saved passages and four checked citations for “How do vector databases work?” Opening the first citation confirmed that its quotation matched the saved text. The optional palm gesture failed in the test browser, but research remained available. The Vimeo walkthrough previously played successfully. A subsequent access check encountered a human-verification screen; the local saved copy was independently measured at 3:00.041 (video track 3:00.000). A separate under-three-minute backup has been prepared; the existing Vimeo upload has not been replaced.
 
 **January 1 follow-up smoke test:** the deployed research page returned 5 saved passages and 4 checked citations for the vector-database question (1.82 s across measured saved retrieval and answer/citation stages, no fresh web search). Opening a citation reported an exact match to the stored quotation. A separate fresh search for FastAPI request-body validation returned 5 web results; one inspected result yielded 0 matching passages and another yielded 3 matching passages. This confirms the search, extraction, AI answer, citation and explicit no-match paths on the tested deployment, not a guarantee for every query or provider. Nova surfaced context-specific guidance for the success and no-match states.
 
@@ -322,7 +326,7 @@ npx playwright install chromium
 npm run smoke
 ```
 
-The repository includes tests for API integration, evidence checking, request limits and streaming, session ownership, production authentication, rate limiting, connector security, language/ranking behavior and frontend workflows. See [GitHub Actions](https://github.com/Manu577228/Produck2026/actions) for backend and frontend runs. The results above were measured locally.
+The repository includes tests for API integration, evidence checking, request limits and streaming, session ownership, production authentication, rate limiting, connector security, language/ranking behavior and frontend workflows. See [GitHub Actions](https://github.com/Manu577228/Produck2026/actions) for backend and frontend runs. The local replay measurements, CI runs with mocked browser providers, and hosted smoke checks are reported separately above.
 
 ## Trust, privacy and known limitations
 
