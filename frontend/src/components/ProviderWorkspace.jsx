@@ -50,10 +50,11 @@ function ProviderCard({ service, availability }) {
   const [transcript, setTranscript] = useState(null);
   const [confirmPaid, setConfirmPaid] = useState(false);
   const fields = service.fields || [];
+  const unavailable = availability === false && service.id === "serper";
   const ready = fields.every(([key]) => typeof values[key] === "string" && values[key].trim().length > 0);
   async function run(event) {
     event.preventDefault();
-    if (!ready || busy || (service.billable && !confirmPaid)) return;
+    if (!ready || busy || unavailable || (service.billable && !confirmPaid)) return;
     setBusy(true); setError(""); setResult(null); setTranscript(null);
     try {
       const { path, body } = providerRequest(service.id, values);
@@ -88,8 +89,9 @@ function ProviderCard({ service, availability }) {
             onChange={e => { setValues(old => ({ ...old, [key]: e.target.value })); setResult(null); setTranscript(null); setError(""); }} />
         </label>)}
         {service.billable && <label className="provider-consent"><input type="checkbox" checked={confirmPaid} onChange={e => setConfirmPaid(e.target.checked)} /> I understand transcription can incur provider charges.</label>}
-        <button type="submit" disabled={!ready || busy || (service.billable && !confirmPaid)}>{busy ? "Working…" : service.billable ? "Submit transcription" : "Try provider"}</button>
+        <button type="submit" disabled={!ready || busy || unavailable || (service.billable && !confirmPaid)}>{busy ? "Working…" : service.billable ? "Submit transcription" : "Try provider"}</button>
       </form>}
+    {unavailable && <p className="provider-hint">Serper is not in the current Produck catalog. Use the main Tavily web search instead.</p>}
     {error && <p className="provider-error" role="alert">{error}</p>}
     {result && <section className="provider-result" aria-live="polite">
       <strong>Provider response</strong>

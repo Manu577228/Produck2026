@@ -64,7 +64,7 @@ def _json(endpoint, payload=None):
         return reply
     except HTTPError as error:
         if error.code in (401, 403):
-            raise HTTPException(503, "Hosted Produck authorization or provider access is unavailable. Check the Produck key and Tavily connection.") from None
+            raise HTTPException(503, f"Hosted Produck returned HTTP {error.code}: provider authorization or access is unavailable. Verify the Produck key and the selected provider connection.") from None
         if error.code in (402, 429):
             raise HTTPException(429, "Hosted Produck free quota or usage limit reached.") from None
         # Status code only: never log upstream response bodies, URLs, keys or queries.
