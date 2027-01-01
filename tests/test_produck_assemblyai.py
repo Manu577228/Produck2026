@@ -44,13 +44,13 @@ class AssemblyAITests(unittest.IsolatedAsyncioTestCase):
     def test_receipt_is_owner_bound_and_expires(self):
         import os
         from app.produck_assemblyai import _receipt, _verify_receipt
-        with patch.dict(os.environ, {"PRODUCK_API_KEY": "test-secret"}), \\
+        with patch.dict(os.environ, {"PRODUCK_API_KEY": "test-secret"}), \
              patch("app.produck_assemblyai.guest_owner", return_value="guest-1"):
             receipt = _receipt("abc", "https://example.com/audio.mp3")
             self.assertEqual(_verify_receipt(receipt, "abc"), "https://example.com/audio.mp3")
             with self.assertRaises(HTTPException):
                 _verify_receipt(receipt, "different")
-        with patch.dict(os.environ, {"PRODUCK_API_KEY": "test-secret"}), \\
+        with patch.dict(os.environ, {"PRODUCK_API_KEY": "test-secret"}), \
              patch("app.produck_assemblyai.guest_owner", return_value="guest-2"):
             with self.assertRaises(HTTPException):
                 _verify_receipt(receipt, "abc")
