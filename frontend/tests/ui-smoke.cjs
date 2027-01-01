@@ -47,7 +47,8 @@ async function start() {
  const searchResult={title:evidence.title,url:evidence.url,snippet:'# Vector databases: an overview ## How indexing works An introductory explanation of vector storage and similarity search.',date_hint:'2026-01-01',inspect:{url:evidence.url,query:'vector database',limit:5}};
  const allSearchResults = [searchResult, ...[2,3,4,5].map(n=>({...searchResult,title:'Vector search guide '+n,url:'https://example.com/vector-search-'+n,inspect:{...searchResult.inspect,url:'https://example.com/vector-search-'+n}}))];
  let library=[{id:'source-001',title:evidence.title,url:evidence.url,created_at:'2026-01-02',published_at:'2026-01-01',chars:2840}];
- let online=true, failResearch=false, emptySearch=false, longResearch=false;
+ const dateWarnings=['Requested publication window: 2025-12-01 through 2026-01-01 inclusive.','No results had a confirmed publication date in this window. Showing relevant undated results from the provider-filtered search; their publication dates and freshness are unverified.'];
+ let online=true, failResearch=false, emptySearch=false, longResearch=false, failSearch=false;
  const headers={'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Credentials':'true','Access-Control-Allow-Methods':'GET, POST, DELETE, OPTIONS','Access-Control-Allow-Headers':'Content-Type','Vary':'Origin'};
  await page.route('http://127.0.0.1:8000/**',async route=>{
   const req=route.request(), path=new URL(req.url()).pathname, method=req.method();
@@ -61,7 +62,10 @@ async function start() {
     if(failResearch){status=503;data={detail:'Backend is temporarily unavailable.'};}
     else data={question:report.question,local_report:report,web_results:allSearchResults,ai_answer:{status:'ready',model:'qwen2.5:1.5b',citations_checked:1,claims:[{text:'Vector databases store and search vector representations.',quote,citation_id:evidence.citation_id,title:evidence.title,url:evidence.url}],message:'Review the interpretation against the exact source.'},mode:'local',extraction_attempts:1,sources_saved:1,extracted_sources:[{source_id:evidence.source_id,title:evidence.title,extract_chars:2840,passage_count:1}],extraction_errors:[],warnings:[]};
   }
-  else if(path==='/v1/find')data={results:emptySearch?[]:allSearchResults,warnings:[]};
+  else if(path==='/v1/find'){
+    if(failSearch){status=503;data={detail:'Search is temporarily unavailable.'};}
+    else data={results:emptySearch?[]:allSearchResults,warnings:!emptySearch&&req.postDataJSON().freshness!=='any'?dateWarnings:[]};
+  }
   else if(path==='/v1/inspect')data={url:evidence.url,evidence:[evidence],summary:'One matching passage was extracted.',warnings:['Publication date unknown for at least one quote.','Positions refer to the saved extract.']};
   else if(path==='/v1/open')data={...evidence,matches_saved_text:true,saved_at:'2026-01-02'};
   else if(path==='/v1/answer')data=report;
@@ -73,6 +77,28 @@ async function start() {
  });
 
  async function goto(path,label){await page.goto(origin+path,{waitUntil:'domcontentloaded',timeout:30000});await page.locator('main').waitFor();await page.evaluate(()=>document.fonts.ready);await page.waitForTimeout(100);console.log(label, 'icons:',await page.locator('svg.pl-icon').count());await screenshot(page,label+'.png');}
+ async function assertSearchContrast(selector, count, theme){
+  assert.equal(await page.locator(selector).count(),count);
+  for(const note of await page.locator(selector).all()) {
+   assert(await note.isVisible(),theme+' notice is visible');
+   const {ratio,label}=await note.evaluate(el=>{
+    const style=getComputedStyle(el);
+    const rgb=value=>value.match(/[\d.]+/g).map(Number);
+    const luminance=channels=>channels.slice(0,3).map(c=>c/255).map(c=>c<=0.04045?c/12.92:((c+0.055)/1.055)**2.4).reduce((sum,c,i)=>sum+c*[0.2126,0.7152,0.0722][i],0);
+    const foreground=rgb(style.color),background=rgb(style.backgroundColor);
+    if(foreground.length!==3&&(foreground.length!==4||foreground[3]!==1))throw new Error('Expected opaque foreground: '+style.color);
+    if(background.length!==3&&(background.length!==4||background[3]!==1))throw new Error('Expected opaque background: '+style.backgroundColor);
+    const a=luminance(foreground),b=luminance(background);
+    return {ratio:(Math.max(a,b)+0.05)/(Math.min(a,b)+0.05),label:el.textContent.trim()};
+   });
+   assert(ratio>=4.5,theme+' contrast '+ratio.toFixed(2)+':1 below 4.5:1 for '+label);
+  }
+ }
+ async function switchTheme(theme){
+  if(await page.locator('html').getAttribute('data-theme')===theme) return;
+  await page.getByRole('button',{name:'Switch to '+theme+' mode'}).click();
+  await page.waitForFunction(theme=>document.documentElement.dataset.theme===theme,theme);
+ }
  await goto('/','home');
  assert.equal(await page.locator('.nv-nudge,.nv-media video').count(),0,'NOVA is quiet on initial load');
  assert.equal(await page.locator('.pl-art-image').evaluate(el=>el.complete&&el.naturalWidth>0),true,'hero loaded');
@@ -115,6 +141,14 @@ async function start() {
  await page.getByRole('button',{name:'Dismiss NOVA hint'}).click();
  assert.equal(await page.locator('.source-card').count(),5);
  assert.equal(await page.locator('.source-card .source-description').first().textContent(),'How indexing works An introductory explanation of vector storage and similarity search.');
+ // Regression: filter explanation and both provider date warnings must be readable.
+ assert.equal(await page.locator('.filter-panel .filter-note').count(),1);
+ for(const warning of dateWarnings)assert(await page.getByText(warning,{exact:true}).isVisible());
+ await switchTheme('light');await assertSearchContrast('.search-page .filter-note',3,'light');
+ await switchTheme('dark');await assertSearchContrast('.search-page .filter-note',3,'dark');
+ await screenshot(page,'search-dark-notices.png',true);
+ await switchTheme('light');
+ console.log('PASS all three web search date notices meet 4.5:1 contrast in both themes');
  const lastCard=page.locator('.source-card').last();
  await lastCard.scrollIntoViewIfNeeded();await page.waitForFunction(()=>Number(getComputedStyle(document.querySelectorAll('.source-card')[4]).opacity)>.98);
  assert.equal(await page.locator('.pl-art-image').evaluate(el=>el.complete&&el.naturalWidth>0&&el.src.includes('search-3d.webp')),true);
@@ -136,6 +170,13 @@ async function start() {
  await page.waitForFunction(()=>document.activeElement?.id==='freshness');
  emptySearch=false;
  console.log('PASS empty search receives an actionable date-filter hint');
+ failSearch=true;
+ await page.getByRole('button',{name:'Search',exact:true}).click();
+ await page.getByText('Search is temporarily unavailable.',{exact:true}).waitFor();
+ await assertSearchContrast('.search-page .search-error',1,'light');
+ await switchTheme('dark');await assertSearchContrast('.search-page .search-error',1,'dark');
+ await switchTheme('light');failSearch=false;
+ console.log('PASS web search provider errors meet 4.5:1 contrast in both themes');
  await goto('/evidence','evidence');await page.locator('#question').fill('Vector databases');await page.getByRole('button',{name:'Find evidence'}).click();await page.locator('.pl-quack-loader').waitFor();await page.getByText(quote,{exact:true}).waitFor();console.log('PASS evidence search');
  await goto('/saved-sources','library');await page.getByText(evidence.title,{exact:true}).waitFor();await page.getByLabel('Search saved sources').fill('not-present');await page.getByText('No matching sources',{exact:true}).waitFor();await page.getByLabel('Search saved sources').fill('');await page.getByRole('button',{name:'Delete',exact:true}).click();await page.getByRole('dialog').waitFor();await page.getByRole('button',{name:'Cancel',exact:true}).click();assert(await page.getByText(evidence.title,{exact:true}).isVisible());await page.getByRole('button',{name:'Delete',exact:true}).click();await page.getByRole('dialog').getByRole('button',{name:'Delete',exact:true}).click();await page.getByText('Source deleted successfully.').waitFor();await page.getByText('No saved sources yet').waitFor();console.log('PASS library filter, cancel delete, confirmed delete');
  await goto('/backend-status','status');await page.getByText('Online',{exact:true}).waitFor();online=false;await page.getByRole('button',{name:'Refresh status'}).click();await page.getByText('Offline',{exact:true}).waitFor();console.log('PASS backend health online/offline');
