@@ -1,120 +1,40 @@
-<p align="center">
-  <img src="docs/visuals/hero.svg" alt="Proofline — Ask anything. Prove everything. Team Cupcake, Quackathon 2026" width="100%">
-</p>
+<p align="center"><img src="docs/visuals/hero.svg" alt="Proofline: Ask anything. Prove everything." width="100%"></p>
 
 <p align="center">
-  <a href="https://proofline-web-2026.onrender.com"><b>Launch live demo</b></a> ·
-  <a href="https://proofline-api-2026.onrender.com/docs">API documentation</a> ·
-  <a href="https://proofline-api-2026.onrender.com/health">System health</a>
+  <a href="https://proofline-web-2026.onrender.com"><img src="https://img.shields.io/badge/Live_demo-Open_Proofline-ffd65a?style=for-the-badge&labelColor=22233e" alt="Live demo"></a>
+  <a href="https://vimeo.com/1258974971"><img src="https://img.shields.io/badge/Video-Watch_the_demo-c4b0ff?style=for-the-badge&labelColor=22233e" alt="Demo video"></a>
+  <a href="https://proofline-api-2026.onrender.com/docs"><img src="https://img.shields.io/badge/API-Swagger_docs-a9ecd0?style=for-the-badge&labelColor=22233e" alt="API docs"></a>
+  <a href="https://proofline-api-2026.onrender.com/health"><img src="https://img.shields.io/badge/System-Health-ffb1c4?style=for-the-badge&labelColor=22233e" alt="System health"></a>
 </p>
 
-# Proofline — Quackathon 2026
+# Proofline
 
-<p align="center">
-  <a href="https://vimeo.com/1258974971?share=copy&amp;fl=sv&amp;fe=ci" title="Watch the Proofline Quackathon demo">
-    <img src="docs/visuals/demo-video.svg" alt="Play the Proofline Quackathon 2026 demo video" width="720">
-  </a>
-</p>
-<p align="center">
-  <a href="https://vimeo.com/1258974971?share=copy&amp;fl=sv&amp;fe=ci"><strong>▶ Watch the demo video</strong></a> &nbsp;·&nbsp;
-  <a href="https://proofline-web-2026.onrender.com"><strong>🚀 Try Proofline live</strong></a> &nbsp;·&nbsp;
-  <a href="#try-it-as-a-judge"><strong>🧪 Follow the judge walkthrough</strong></a>
-</p>
-
-> **The challenge:** AI can give a convincing answer without showing whether its evidence actually supports it. **The breakthrough:** Proofline separates discovery, saved source passages, generated explanations, and exact-quotation verification—so users can distinguish traceable evidence from unverified synthesis.
+**AI answers sound confident whether or not the evidence backs them. Proofline lets you check.** It discovers sources through Produck, saves their original passages, asks a language model for claims with quotations, and verifies each quotation against the saved text. Anything it cannot check is labelled unverified.
 
 
-> **One-line pitch:** Proofline turns AI research into inspectable evidence. Discover real sources with Produck, extract their original passages, generate explanations, and verify quotations against saved snapshots.
 
-**Team Cupcake:** Manu · Abhiram · Gowri
+## Judging scorecard
 
-## Quackathon judging evidence
 
-**January 1 matched Produck replay audit:** all three saved workflow plans passed 62/62 backend tests and 4/4 targeted regressions, but all three Produck journey records remain unverified. The full [sanitized audit report](docs/produck-audit.md) includes the matched-run methodology, check transcripts, timing boundaries, exclusions, and final journey listing.
+| Criterion | What we can show | Proof |
+| --- | --- | --- |
+| **Product quality** | Deployed product, 63/63 backend tests, 18 browser scenario groups | [Backend CI](https://github.com/Manu577228/Produck2026/actions/runs/53101996351) · [Frontend CI](https://github.com/Manu577228/Produck2026/actions/runs/53101996316) |
+| **Verified build trace** | Harness paired and local suites pass. Platform verification is **not yet recorded** | [Audit report](docs/produck-audit.md) |
+| **Reuse lift** | Measured with matched pairs. **No lift observed** | [Method and transcripts](docs/produck-audit.md) |
 
-| Matched independent task pair | Cold agent | Produck replay | Tests per run | Targeted regressions | Turns per run |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| 1 | 22.030 s | 31.394 s | 62/62 | 4/4 | 1 |
-| 2 | 24.810 s | 34.297 s | 62/62 | 4/4 | 1 |
-| 3 | 18.813 s | 35.707 s | 62/62 | 4/4 | 1 |
-| **Mean** | **21.884 s** | **33.799 s** | **62/62** | **4/4** | **1** |
+## Try it in 90 seconds
 
-**No reuse lift was observed.** Replay averaged 11.915 s longer (about 54% slower) with identical test pass rates and agent turns. The six independent Codex sessions used the same archived backend commit [`9569e94`](https://github.com/Manu577228/Produck2026/commit/9569e94c5be7f71fb45dbb333f7d1eada6e943ff), harness settings, and independently provisioned loopback API and PostgreSQL test databases. Timing runs from Codex launch to process exit, including plan reading and checks in replay; setup, plan generation and teardown were excluded. Shared host and model caches were not flushed. Three pairs on one task cannot establish a general performance effect.
+1. Open [Proofline](https://proofline-web-2026.onrender.com) and start a guest session. The backend may need a short warm-up.
+2. In **Web search**, ask `How does FastAPI validate request bodies?`
+3. Inspect a result, then select **Verify citation**. This is the core idea.
+4. In **Research**, ask a question with web search and extraction enabled.
+5. Read the verification labels, then print or save the report as PDF.
 
-An earlier comparison on the prepared environment had 62/62 tests and one agent turn in each arm, with test-process-only times of 1.112 s (independent) and 1.110 s (replay). That was not a strictly cold run, and its separately recorded 1.688 s and 51.72 s wall timers used different scopes. It is retained as historical context rather than pooled with the matched audit. The newer 63-test CI results below are on different commits and are not additional replay measurements.
+The palm gesture is optional and research works without it. Live results depend on provider availability and quotas.
 
-### Latest engineering validation
+<p align="center"><a href="https://vimeo.com/1258974971"><img src="docs/visuals/demo-video.svg" alt="Watch the Proofline demo" width="100%"></a></p>
 
-On commit [`9fe6dcf`](https://github.com/Manu577228/Produck2026/commit/9fe6dcf7d13d9e480b6674ee4fa36a67df82ccb6), the [backend CI run](https://github.com/Manu577228/Produck2026/actions/runs/53021410604) passed **63/63 tests in 1.855 s** (unittest execution time, not agent wall time). The [frontend CI run](https://github.com/Manu577228/Produck2026/actions/runs/53021410506) passed dependency installation, type checking and production build. Both hosted services were deployed from that commit. These independent CI results are product-quality evidence, not additional Produck replay measurements.
-
-**January 1 release validation:** [PR #15](https://github.com/Manu577228/Produck2026/pull/15) enables the Playwright browser smoke suite in CI; [PR #16](https://github.com/Manu577228/Produck2026/pull/16) fixes cancellation of delayed camera permission and stops abandoned media streams. The [final main-branch browser run](https://github.com/Manu577228/Produck2026/actions/runs/53101675942) passed all 18 scenario groups with no unexpected JavaScript or HTTP errors. The [matching backend run](https://github.com/Manu577228/Produck2026/actions/runs/53101675946) passed 63/63 tests in 1.919 s. Camera permissions and cancellation are covered with a simulated stream; real hand detection requires camera hardware.
-
-[PR #17](https://github.com/Manu577228/Produck2026/pull/17) pins React Router to 7.18.8 and updates its lockfile. Its [frontend CI](https://github.com/Manu577228/Produck2026/actions/runs/53101996316) passed the production build and all 18 browser scenario groups; npm reported zero known frontend dependency vulnerabilities at the time of the run. The [backend CI](https://github.com/Manu577228/Produck2026/actions/runs/53101996351) passed 63/63 tests in 1.632 s. These are CI and dependency-audit results, not a comprehensive security audit or a Produck replay measurement.
-
-### Workflow verification
-
-The January 1 Mac audit ran the actual three saved personal v1 plans. `produck doctor` reported 17 passes and one historical Codex task warning. The local suites all passed; every Produck CLI check returned `ASK` (exit 2), with zero automated passes and zero failures. The team's manual assessment is separate from platform-recorded verification. No timeout occurred in this audit. Prior attempts had a hosted HTTP 504 and a 300-second save-review timeout.
-
-| Produck journey v1 | Platform status | Successful runs |
-| --- | --- | ---: |
-| `backend-regression-testing` | Unverified | 0 |
-| `backend-workflow-replay` | Unverified | 1 |
-| `saved-workflow-verification` | Unverified | 0 |
-
-The status and run counts were unchanged after the audit. See [the audit report](docs/produck-audit.md) for the observed check outputs. Additional platform verification through the supported workflow review process or executable checks remains outstanding.
-
-**Theme:** the organizer's [event page](https://hack.produck.dev/quack/) says the actual theme was announced on Discord at kickoff. The exact announcement has not been independently recovered. Proofline addresses live web intelligence through source discovery, extraction and verifiable provenance; this describes the product’s scope rather than independently confirming the announced theme.
-
-### Hosted demo
-
-The deployed guest session returned five web results, five saved passages and four checked citations for “How do vector databases work?” Opening the first citation confirmed that its quotation matched the saved text. The optional palm gesture failed in the test browser, but research remained available. The Vimeo walkthrough previously played successfully. A subsequent access check encountered a human-verification screen; the local saved copy was independently measured at 3:00.041 (video track 3:00.000). A separate under-three-minute backup has been prepared; the existing Vimeo upload has not been replaced.
-
-**January 1 follow-up smoke test:** the deployed research page returned 5 saved passages and 4 checked citations for the vector-database question (1.82 s across measured saved retrieval and answer/citation stages, no fresh web search). Opening a citation reported an exact match to the stored quotation. A separate fresh search for FastAPI request-body validation returned 5 web results; one inspected result yielded 0 matching passages and another yielded 3 matching passages. This confirms the search, extraction, AI answer, citation and explicit no-match paths on the tested deployment, not a guarantee for every query or provider. Nova surfaced context-specific guidance for the success and no-match states.
-
-**Final frontend deployment:** Render reports commit [`7630509`](https://github.com/Manu577228/Produck2026/commit/7630509bddd885cf7ad62a3f544d8f7b4f628cc1) live. The backend health endpoint responded `{"status":"ok","service":"proofline-evidence-api"}`; backend application code was unchanged. A new live research request returned five saved passages, four checked Groq citations, and 1.07 s across measured stages. Opening the first citation confirmed an exact match to the saved source text. This was a saved-evidence run, not a fresh web search or a Produck replay measurement.
-
-### Project submission summary
-
-**Proofline** is Team Cupcake's evidence-first AI research workspace. Researchers discover sources through Produck, extract and save original passages, ask an AI question, inspect checked citations and compare supporting evidence across domains. When there is insufficient evidence or no checked quotation, the app explicitly labels the limitation instead of presenting unsupported synthesis as verified. Nova guides the research flow, and users can export a research report.
-
-Produck is used in two distinct ways: hosted search and extraction in the application, and local Codex/MCP workflow replay for development validation. The team recorded passing local regression replay runs, but no measured reuse lift and no platform-recorded verification for the three saved workflows; see the matched audit above.
-
-- Repository: https://github.com/Manu577228/Produck2026
-- Live application: https://proofline-web-2026.onrender.com
-- Demo video: https://vimeo.com/1258974971
-- Team: Cupcake (Manu, Abhiram, Gowri)
-
-This is the prepared project write-up, not confirmation that the organizer received a final form submission.
-
-### Judges: start here
-
-| What to evaluate | Where to see it |
-| --- | --- |
-| **Problem & impact** | AI answers can sound authoritative without evidence. Proofline makes their provenance inspectable. |
-| **Innovation** | Separates source discovery, original evidence, generated explanation, and citation checking rather than treating an AI answer as proof. |
-| **Produck integration** | Live web discovery and extraction are central to the workflow; local MCP and hosted API paths are implemented. |
-| **Demo video** | [Watch the published Vimeo walkthrough](https://vimeo.com/1258974971) and follow the on-screen workflow. |
-| **Working product** | [Open the deployed workspace](https://proofline-web-2026.onrender.com), perform a search, inspect evidence, verify a citation, and export a report. |
-| **Engineering** | FastAPI, PostgreSQL snapshots and full-text search, guest ownership, structured AI claims, rate limits and CI. |
-| **Honesty** | Checked quotations prove textual provenance; unsupported model or search synthesis is clearly labeled unverified. |
-
-**Watch the [Proofline demo video](https://vimeo.com/1258974971)**, then follow the workflow below. For the live site, allow a short backend warm-up if needed.
-
-<p align="center">
-  <img src="docs/visuals/judge-walkthrough.svg" alt="Eight-step judge walkthrough: enter, discover, inspect, verify, save, ask, report, Nova" width="100%">
-</p>
-
-**Navigation:** [Problem](#the-problem) · [Features](#what-we-built) · [Architecture](#how-proofline-works) · [Produck](#produck-integration) · [Run locally](#run-locally) · [Testing](#testing-and-reliability) · [Team](#team-cupcake)
-
-## The problem
-
-AI makes information easy to generate, but difficult to audit. A plausible answer may contain unsupported claims, invented citations, or outdated information. Traditional search, meanwhile, leaves users to manually collect, compare and organize evidence across dozens of tabs.
-
-**Proofline bridges the gap between AI answers and reproducible evidence.** It gives researchers a workspace to discover web sources, extract original passages, build a searchable evidence library, verify quotations against stored text, and generate research reports without pretending that unsupported answers are verified.
-
-## What we built
-
-<p align="center"><img src="docs/visuals/why-proofline.svg" alt="Why Proofline stands out: real discovery, provenance, uncertainty, research experience" width="100%"></p>
+## What makes it different
 
 | Feature | What it does |
 | --- | --- |
@@ -129,45 +49,36 @@ AI makes information easy to generate, but difficult to audit. A plausible answe
 | 📄 **Research reports** | Review findings, supporting passages and source links, and print or save the report as PDF. |
 | 🎨 **Product experience** | Responsive React workspace, theme switching, motion, illustrated empty states, Hugeicons and clear error handling. |
 
-## Try it as a judge
+## How it works
 
-1. Open [Proofline](https://proofline-web-2026.onrender.com). The hosted backend may need a short warm-up.
-2. Start a guest session and, if desired, try the palm gesture (camera permission is required; landmarks are processed in the browser).
-3. Open **Web search**. Search for `How does FastAPI validate request bodies?` with the Engineering role and Any time freshness.
-4. Choose a result and inspect its evidence. Read the extracted text and select **Verify citation**.
-5. Open **Saved sources** to revisit the evidence library.
-6. Go to **Research**, ask a question, and optionally enable web search and automatic extraction.
-7. Review the AI answer, supporting passages, verification status and Nova's guidance. Save a report using the print/PDF action.
+<p align="center"><img src="docs/visuals/evidence-flow.svg" alt="Discover, inspect, store, generate, verify" width="100%"></p>
 
-**Demo video:** [Watch the Proofline walkthrough on Vimeo](https://vimeo.com/1258974971). Explore the guest experience, web discovery, citation checks, saved library, AI research, report export, and Nova; the live application above is the interactive demonstration.
+> A matching quotation proves **where the text came from**, not that the claim is true.
 
-> The hosted demo depends on configured providers and available quotas. A search or model failure is surfaced as a status or warning rather than disguised as verified evidence.
+<p align="center"><img src="docs/visuals/architecture.svg" alt="System architecture" width="100%"></p>
 
-## How Proofline works
-
-<p align="center">
-  <img src="docs/visuals/architecture.svg" alt="Architecture showing React, FastAPI, Produck providers, PostgreSQL, language models, citation verification and response states" width="100%">
-</p>
-
-**Request path:** React → FastAPI → saved-evidence retrieval or consented Produck discovery → stored source text → AI interpretation → citation checks → clearly labeled result.
-
-- **Frontend:** presents research, library, Nova, evidence and report workflows.
-- **API:** validates requests, manages sessions and orchestrates search and extraction.
-- **Produck:** searches and retrieves candidate source material through authorized provider routes.
-- **Database:** preserves source snapshots and exact offsets for reproducible citation checks.
-- **AI layer:** generates explanations and checks the supporting quotation; it never makes a short search snippet a verified citation.
-- **Result states:** checked quotations, unverified synthesis, or an explicit unavailable/insufficient-evidence message.
-
-### Evidence lifecycle
-
-<p align="center"><img src="docs/visuals/evidence-flow.svg" alt="Discover, inspect, store, generate, verify: the evidence lifecycle" width="100%"></p>
-
-- **Discover:** Produck obtains candidate URLs; snippets are treated as discovery data, not verified citations.
-- **Inspect:** Retrieve source text, reject unusable extracts and store a snapshot with original passage offsets.
-- **Retrieve:** PostgreSQL full-text search and bounded ranking surface passages relevant to a question.
-- **Generate:** The language model receives selected passages as untrusted data and returns structured claims with quotations.
-- **Verify:** Proofline compares quotations with the original saved passage and reopens the citation before attaching it to an answer.
-- **Review:** A quotation match proves textual provenance, not that a statement is true. Users can inspect the underlying evidence and decide whether the interpretation is supported.
+```mermaid
+sequenceDiagram
+    actor U as Researcher
+    participant A as FastAPI
+    participant P as Produck
+    participant D as PostgreSQL
+    participant M as Language model
+    U->>A: Ask a question
+    A->>D: Search saved passages
+    opt Web search enabled and evidence is insufficient
+        A->>P: Discover and extract
+        A->>D: Save snapshot and offsets
+    end
+    A->>M: Question and selected passages
+    M-->>A: Claims with quotations
+    A->>D: Compare each quotation
+    alt Quotation matches
+        A-->>U: Answer with checked citation
+    else Cannot be checked
+        A-->>U: Labelled unverified or insufficient
+    end
+```
 
 ## Produck integration
 
@@ -179,6 +90,47 @@ Produck is a core part of the source-discovery workflow, not simply a branding i
 - **Graceful degradation:** Provider authorization, quota, and extraction failures are handled explicitly. A genuine provider-generated search answer may be shown as unverified; short snippets are never presented as verified page extracts.
 
 See [hosted_produck.py](app/hosted_produck.py), [transport.py](app/transport.py), [discovery.py](app/discovery.py) and [auto_research.py](app/auto_research.py).
+
+## Reuse lift, measured honestly
+
+
+**Replay averaged 11.915 s longer (about 54% slower), with identical pass rates and turns.** Replay timings include reading the plan and running its checks. Six independent Codex sessions used the same backend commit [`9569e94`](https://github.com/Manu577228/Produck2026/commit/9569e94c5be7f71fb45dbb333f7d1eada6e943ff) with fresh API and database instances. Shared host and model caches were not flushed, and three pairs on one task cannot establish a general effect.
+
+| Produck journey v1 | Platform status | Successful runs |
+| --- | --- | ---: |
+| `backend-regression-testing` | Unverified | 0 |
+| `backend-workflow-replay` | Unverified | 1 |
+| `saved-workflow-verification` | Unverified | 0 |
+
+`produck doctor` reported 17 passes and one historical task warning. Every CLI check returned `ASK` (exit 2), with no automated passes or failures. [Read the full audit](docs/produck-audit.md).
+
+## Engineering proof
+
+- **Tests:** 63/63 backend tests and all 18 browser scenario groups passed in CI.
+- **Security basics:** signed guest sessions, rate limits, production API key, untrusted-source handling.
+- **Failure handling:** provider, quota and extraction errors are shown, never dressed up as evidence.
+
+<details>
+<summary><b>Release validation log and hosted smoke tests</b></summary>
+<br>
+
+#### Latest engineering validation
+
+On commit [`9fe6dcf`](https://github.com/Manu577228/Produck2026/commit/9fe6dcf7d13d9e480b6674ee4fa36a67df82ccb6), the [backend CI run](https://github.com/Manu577228/Produck2026/actions/runs/53021410604) passed **63/63 tests in 1.855 s** (unittest execution time, not agent wall time). The [frontend CI run](https://github.com/Manu577228/Produck2026/actions/runs/53021410506) passed dependency installation, type checking and production build. Both hosted services were deployed from that commit. These independent CI results are product-quality evidence, not additional Produck replay measurements.
+
+**January 1 release validation:** [PR #15](https://github.com/Manu577228/Produck2026/pull/15) enables the Playwright browser smoke suite in CI; [PR #16](https://github.com/Manu577228/Produck2026/pull/16) fixes cancellation of delayed camera permission and stops abandoned media streams. The [final main-branch browser run](https://github.com/Manu577228/Produck2026/actions/runs/53101675942) passed all 18 scenario groups with no unexpected JavaScript or HTTP errors. The [matching backend run](https://github.com/Manu577228/Produck2026/actions/runs/53101675946) passed 63/63 tests in 1.919 s. Camera permissions and cancellation are covered with a simulated stream; real hand detection requires camera hardware.
+
+[PR #17](https://github.com/Manu577228/Produck2026/pull/17) pins React Router to 7.18.8 and updates its lockfile. Its [frontend CI](https://github.com/Manu577228/Produck2026/actions/runs/53101996316) passed the production build and all 18 browser scenario groups; npm reported zero known frontend dependency vulnerabilities at the time of the run. The [backend CI](https://github.com/Manu577228/Produck2026/actions/runs/53101996351) passed 63/63 tests in 1.632 s. These are CI and dependency-audit results, not a comprehensive security audit or a Produck replay measurement.
+
+#### Hosted demo
+
+The deployed guest session returned five web results, five saved passages and four checked citations for “How do vector databases work?” Opening the first citation confirmed that its quotation matched the saved text. The optional palm gesture failed in the test browser, but research remained available.
+
+**January 1 follow-up smoke test:** the deployed research page returned 5 saved passages and 4 checked citations for the vector-database question (1.82 s across measured saved retrieval and answer/citation stages, no fresh web search). Opening a citation reported an exact match to the stored quotation. A separate fresh search for FastAPI request-body validation returned 5 web results; one inspected result yielded 0 matching passages and another yielded 3 matching passages. This confirms the search, extraction, AI answer, citation and explicit no-match paths on the tested deployment, not a guarantee for every query or provider. Nova surfaced context-specific guidance for the success and no-match states.
+
+**Final frontend deployment:** Render reports commit [`7630509`](https://github.com/Manu577228/Produck2026/commit/7630509bddd885cf7ad62a3f544d8f7b4f628cc1) live. The backend health endpoint responded `{"status":"ok","service":"proofline-evidence-api"}`; backend application code was unchanged. A new live research request returned five saved passages, four checked Groq citations, and 1.07 s across measured stages. Opening the first citation confirmed an exact match to the saved source text. This was a saved-evidence run, not a fresh web search or a Produck replay measurement.
+
+</details>
 
 ## Technology stack
 
@@ -193,9 +145,13 @@ See [hosted_produck.py](app/hosted_produck.py), [transport.py](app/transport.py)
 | Deployment | Render static site and API service |
 | Testing | Python unittest, Playwright smoke tests, GitHub Actions |
 
-## Run locally
+## Run it yourself
 
-### Prerequisites
+<details>
+<summary><b>Local setup</b></summary>
+<br>
+
+#### Prerequisites
 
 - Git, Docker Desktop, Python 3.12+
 - Node.js 20+ and npm
@@ -240,7 +196,11 @@ python -m app.migrate
 python -m uvicorn app.main:app --reload
 ```
 
-## Configuration and deployment
+</details>
+
+<details>
+<summary><b>Configuration and deployment</b></summary>
+<br>
 
 Keep backend secrets in environment variables; never commit a real `.env` or expose credentials through a Vite variable.
 
@@ -264,7 +224,11 @@ The repository is deployed to Render as a Python API and a static Vite frontend.
 
 Do not expose the local connector or its credentials to the public network. Hosted search uses the server-side Produck integration.
 
-## API reference
+</details>
+
+<details>
+<summary><b>API reference and offline citation check</b></summary>
+<br>
 
 Interactive reference: [Swagger](http://localhost:8000/docs). Obtain a guest session as required; use the configured `X-API-Key` where API-key enforcement is enabled.
 
@@ -282,7 +246,7 @@ Interactive reference: [Swagger](http://localhost:8000/docs). Obtain a guest ses
 | POST | `/v1/answer` | Retrieve supporting saved passages |
 | POST | `/v1/research` | Research using saved evidence, optional web search and AI synthesis |
 
-### Reproduce a citation without a web provider
+#### Reproduce a citation without a web provider
 
 Use Swagger to add this fictional test source via `POST /v1/sources`:
 
@@ -303,7 +267,11 @@ Then call `POST /v1/answer` with:
 
 The matching passage should include **Download links expire after 24 hours.** Reopen its citation ID and URL via `POST /v1/open`. This demonstrates extraction-independent provenance verification against a known saved snapshot.
 
-## Repository structure
+</details>
+
+<details>
+<summary><b>Repository structure</b></summary>
+<br>
 
 ```text
 Produck2026/
@@ -318,7 +286,11 @@ Produck2026/
 └── README.md
 ```
 
-## Testing and reliability
+</details>
+
+<details>
+<summary><b>Running the tests</b></summary>
+<br>
 
 Backend (with a working test PostgreSQL instance):
 
@@ -340,7 +312,9 @@ npm run smoke
 
 The repository includes tests for API integration, evidence checking, request limits and streaming, session ownership, production authentication, rate limiting, connector security, language/ranking behavior and frontend workflows. See [GitHub Actions](https://github.com/Manu577228/Produck2026/actions) for backend and frontend runs. The local replay measurements, CI runs with mocked browser providers, and hosted smoke checks are reported separately above.
 
-## Trust, privacy and known limitations
+</details>
+
+## Limitations
 
 - Source text is untrusted. Pattern filters and model instructions reduce prompt-injection risk but cannot eliminate it.
 - Citation verification means exact text matches a saved extract, not that a claim is correct or that the live page has remained unchanged.
@@ -349,7 +323,7 @@ The repository includes tests for API integration, evidence checking, request li
 - Search, extraction, and AI generation depend on external provider availability, rate limits and access. Unverified answers are deliberately labeled.
 - The current project is a hackathon prototype, not a production-grade fact-checking or biometric authentication system.
 
-## What we would build next
+## What comes next
 
 - Claim-level evidence entailment and contradiction detection across independent sources.
 - Better multilingual ranking, source diversification and evaluation datasets.
@@ -358,20 +332,4 @@ The repository includes tests for API integration, evidence checking, request li
 
 ## Team Cupcake
 
-<p align="center"><img src="frontend/src/components/history-ducks.gif" alt="Animated Proofline ducks" width="240"></p>
-
-**Manu · Abhiram · Gowri**
-
-Built for Quackathon 2026.
-
-Special thanks to Produck and the open-source ecosystem powering the project. Illustration attribution is documented in [the asset license](frontend/public/illustrations/LICENSE-getillustrations.txt).
-
----
-
-<div align="center">
-
-**Proofline — Research with evidence.** 🐣
-
-*An answer is only the beginning. The evidence is what makes it useful.*
-
-</div>
+<p align="center"><b>Manu · Abhiram · Gowri</b><br>Built for Quackathon 2026, with thanks to Produck and the open-source community.<br><sub>Illustration credits: <a href="frontend/public/illustrations/LICENSE-getillustrations.txt">asset license</a></sub></p>
