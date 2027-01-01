@@ -1,20 +1,56 @@
-<div align="center">
+<p align="center"><img src="docs/visuals/cream/hero.svg" alt="Proofline: ask anything, prove everything" width="100%"></p>
+<p align="center">
+<a href="https://proofline-web-2026.onrender.com"><img alt="Live app" src="https://img.shields.io/badge/Live_app-FFD93D?style=for-the-badge&labelColor=17151F"></a>
+<a href="https://vimeo.com/1259105185?share=copy&fl=sv&fe=ci"><img alt="Watch demo" src="https://img.shields.io/badge/Watch_demo-FFB3C7?style=for-the-badge&labelColor=17151F"></a>
+<a href="https://proofline-api-2026.onrender.com/docs"><img alt="API docs" src="https://img.shields.io/badge/API_docs-C7B6FF?style=for-the-badge&labelColor=17151F"></a>
+<a href="docs/README.md"><img alt="Documentation" src="https://img.shields.io/badge/Documentation-A8E6C3?style=for-the-badge&labelColor=17151F"></a>
+</p>
 
-# Proofline
+**Proofline is an evidence-first AI research workspace.** It discovers sources, saves the original passages, checks quotations against that saved text, and labels what it cannot substantiate.
 
-### Research with receipts — built for inspectable, evidence-first AI.
+<p align="center"><img src="docs/visuals/product-tour.gif" alt="Product tour: ask a question, open a checked citation, search saved evidence, keep the report" width="90%"><br><sub>Product tour recorded with UI test data</sub></p>
 
-**An evidence-first AI research workspace that connects answers to inspectable source passages.**
+<p align="center"><img src="docs/visuals/cream/h-judges.svg" alt="For judges" width="100%"></p>
+<p align="center"><img src="docs/visuals/cream/walkthrough.svg" alt="Five-step judging walkthrough" width="100%"></p>
+Try this question in the [live app](https://proofline-web-2026.onrender.com): `How does FastAPI validate request bodies?` A sleeping hosted instance may take a moment to wake.
 
-[Live app](https://proofline-web-2026.onrender.com) · [API reference](https://proofline-api-2026.onrender.com/docs) · [Demo video](https://vimeo.com/1259105185?share=copy&fl=sv&fe=ci) · [Documentation](docs/README.md)
+| Judging dimension | What to assess | Direct evidence |
+| --- | --- | --- |
+| **Problem & impact** | AI answers need inspectable source passages, not merely fluent prose and links | [Problem statement](#the-problem), [live workspace](https://proofline-web-2026.onrender.com) |
+| **Innovation** | Passage-level provenance, quotation checks, explicit unverified states | [Evidence checker](app/evidence_check.py), [ranking](app/ranking.py) |
+| **Produck utilization** | Hosted and MCP connectors, multiple provider adapters, auditable workflow reuse | [Produck services](#powered-by-produck), [audit](docs/produck-audit.md) |
+| **Technical complexity** | React + FastAPI + PostgreSQL + provider routing + AI synthesis | [Architecture](docs/README.md), [API](https://proofline-api-2026.onrender.com/docs) |
+| **Working product / UX** | Guest onboarding, discovery, inspection, saved sources, research, verification | [New demo](https://vimeo.com/1259105185?share=copy&fl=sv&fe=ci), [app](https://proofline-web-2026.onrender.com) |
+| **Engineering quality** | Tests, migrations, CI, browser smoke coverage, deployment | [Tests](tests/), [Actions](https://github.com/Manu577228/Proofline/actions) |
+| **Responsible AI** | Clear distinction between quote matching and factual truth | [Trust boundaries](#honest-limits) |
 
-![Proofline research workflow](docs/visuals/hero.svg)
+<sub>Organized by common hackathon dimensions; the official rubric has not been provided.</sub>
 
-</div>
+## The problem
 
-## Produck services and integration evidence — for judges
+<p align="center"><img src="docs/visuals/cream/h-problem.svg" alt="The problem" width="100%"></p>
+<p align="center"><img src="docs/visuals/cream/problem.svg" alt="Typical AI answer compared with Proofline" width="100%"></p>
+## How it works
 
+<p align="center"><img src="docs/visuals/cream/h-how.svg" alt="How it works" width="100%"></p>
+<p align="center"><img src="docs/visuals/cream/pipeline.svg" alt="Discover, inspect, research, verify, organize" width="100%"></p>
+The part worth opening is the [evidence checker](app/evidence_check.py). The answer and inspect endpoints use a deliberately conservative lexical screen. Passing it means a passage is worth reviewing, not that it is true.
+
+<p align="center"><img src="docs/visuals/cream/selection-rule.svg" alt="Passage selection rule" width="100%"></p>
+## Architecture
+
+<p align="center"><img src="docs/visuals/cream/h-arch.svg" alt="Architecture" width="100%"></p>
+<p align="center"><img src="docs/visuals/cream/architecture.svg" alt="React, FastAPI, Produck, PostgreSQL, Groq or Ollama, evidence checker" width="100%"></p>
+Missing sources, provider errors, insufficient evidence and uncertain publication dates are shown to the user rather than hidden.
+
+## Powered by Produck
+
+<p align="center"><img src="docs/visuals/cream/h-produck.svg" alt="Powered by Produck" width="100%"></p>
+<p align="center"><img src="docs/visuals/cream/produck.svg" alt="Service adapters" width="100%"></p>
 Proofline uses **Produck hosted REST** and **local Produck MCP** as integration paths. The repository includes the following service-specific adapters or route handling. **Implemented does not mean every provider is configured, exercised in the demo, or guaranteed available.**
+
+<details>
+<summary><b>Service-by-service evidence table</b></summary>
 
 | Service | Implementation / use | Source |
 | --- | --- | --- |
@@ -32,77 +68,34 @@ Proofline uses **Produck hosted REST** and **local Produck MCP** as integration 
 | **ElevenLabs** | Text-to-speech route handling | [Hosted transport](app/hosted_produck.py) |
 | **Media services** | Media-specific provider integration | [Adapter](app/produck_media.py) |
 
+</details>
+
 **Produck capabilities exposed:** read-only service catalog (`GET /v1/produck/catalog`), route search (`GET /v1/produck/routes`), route details (`GET /v1/produck/routes/{route_id}`), plus provider discovery and invocation. Catalog entries are not proof of working authorization.
 
 **Saved Produck workflow variants:** `backend-regression-testing`, `backend-workflow-replay`, and `saved-workflow-verification`. The [historical audit](docs/produck-audit.md) reports **62/62 backend tests** and **4/4 targeted regression tests**, but all three journey records remained **unverified**. CLI checks requested manual judgment rather than reporting automated passes; the small replay comparison did **not** show a speedup.
 
-## Judge's evaluation guide
+## Honest limits
 
-*Organized by common hackathon dimensions; the event's official rubric has not been provided.*
+<p align="center"><img src="docs/visuals/cream/h-trust.svg" alt="Honest limits" width="100%"></p>
+<p align="center"><img src="docs/visuals/cream/trust.svg" alt="What a check proves and does not prove" width="100%"></p>
+<details>
+<summary><b>All trust boundaries</b></summary>
 
-| Judging dimension | What to assess | Direct evidence |
-| --- | --- | --- |
-| **Problem & impact** | AI answers need inspectable source passages, not merely fluent prose and links | [Problem statement](#why-proofline), [live workspace](https://proofline-web-2026.onrender.com) |
-| **Innovation** | Passage-level provenance, quotation checks, explicit unverified states | [Evidence checker](app/evidence_check.py), [ranking](app/ranking.py) |
-| **Produck utilization** | Hosted and MCP connectors, multiple provider adapters, auditable workflow reuse | [Produck services](#produck-services-and-integration-evidence--for-judges), [audit](docs/produck-audit.md) |
-| **Technical complexity** | React + FastAPI + PostgreSQL + provider routing + AI synthesis | [Architecture](docs/README.md), [API](https://proofline-api-2026.onrender.com/docs) |
-| **Working product / UX** | Guest onboarding, discovery, inspection, saved sources, research, verification | [New demo](https://vimeo.com/1259105185?share=copy&fl=sv&fe=ci), [app](https://proofline-web-2026.onrender.com) |
-| **Engineering quality** | Tests, migrations, CI, browser smoke coverage, deployment | [Tests](tests/), [Actions](https://github.com/Manu577228/Proofline/actions) |
-| **Responsible AI** | Clear distinction between quote matching and factual truth | [Trust boundaries](#trust-boundaries-and-limitations) |
+- A checked quotation is a match to **stored text**, not independent fact-checking.
+- Web pages and snippets are untrusted inputs; prompt-injection mitigations cannot guarantee safety.
+- Source dates may be missing or uncertain. An undated result is not a verified in-window publication.
+- A signed guest session scopes saved sources; the optional palm gesture is an interface interaction, **not biometric authentication**.
+- Provider availability, permissions, model outputs and extraction quality can change.
+- A print-to-PDF report is a presentation of research evidence, not a certification of truth.
 
-### Five-minute judging walkthrough
+</details>
 
-1. Watch the [new demo](https://vimeo.com/1259105185?share=copy&fl=sv&fe=ci) or open the [live app](https://proofline-web-2026.onrender.com).
-2. Start a guest session; search for `How does FastAPI validate request bodies?`.
-3. Inspect a result, save its passage, and run an evidence-aware research query.
-4. Reopen a citation with **Verify citation**; compare supported and unverified content.
-5. Inspect [Produck integrations](app/) and the [historical audit](docs/produck-audit.md); check current CI independently.
+## Stack and quality
 
-## Why Proofline?
-
-AI-generated answers can be fluent without being grounded. A list of links is not enough: you need to know **which passage supports which statement**, whether that passage was actually saved, and when the answer goes beyond available evidence.
-
-Proofline brings discovery, extraction, evidence storage, research synthesis, and citation inspection into one workspace. It **checks quotations against saved source text** and explicitly labels output it cannot substantiate.
-
-> **Important:** An exact quotation match establishes provenance against a saved snapshot—not the factual truth of the source, the correctness of an interpretation, or the current state of a live webpage.
-
-## Experience
-
-![Core capabilities](docs/visuals/features.svg)
-
-- **Discover:** Find relevant sources through hosted Produck or a locally connected Produck MCP workflow; apply relevance, role and date filters.
-- **Inspect:** Extract pages and save original passages, retaining source metadata and stable identifiers.
-- **Research:** Retrieve saved evidence and optionally expand the search to the web before AI synthesis.
-- **Verify:** Reopen a citation and compare its quotation with the stored passage and source association.
-- **Distinguish:** Clearly identify checked quotations, insufficient evidence, and unverified general-model or provider answers.
-- **Organize:** Review and delete saved sources, inspect research history, and print research reports as PDF.
-- **Interact:** Use the responsive React workspace, Nova's contextual video guidance, optional browser voice input and optional palm gesture for the guest experience.
-
-![Evidence workflow](docs/visuals/evidence-flow.svg)
-
-## How the system works
-
-![Architecture](docs/visuals/architecture.svg)
-
-1. The React frontend starts a signed guest session and sends research requests to FastAPI.
-2. The backend searches saved PostgreSQL passages and, when requested, invokes supported Produck-backed discovery and extraction.
-3. Source content is split into preserved passages, indexed and ranked with explainable signals.
-4. AI synthesis uses Groq or a configured local Ollama service.
-5. The evidence checker validates generated quotation references against the stored source snapshot; unsupported material is not presented as verified.
-
-**Failure is a first-class state:** missing sources, provider errors, insufficient evidence and uncertain publication dates are surfaced rather than concealed.
-
-## Try it
-
-1. Open the [live Proofline workspace](https://proofline-web-2026.onrender.com). Allow a moment for a sleeping hosted instance to wake.
-2. Start a guest session; the palm gesture is optional.
-3. Search for `How does FastAPI validate request bodies?`.
-4. Inspect a result, save source passages, and open **Verify citation**.
-5. Run a research question, compare cited and unverified portions, then print or save the report.
-
-Live web discovery depends on provider access, quotas and availability.
-
-## Technology
+<p align="center"><img src="docs/visuals/cream/h-stack.svg" alt="Stack and quality" width="100%"></p>
+<p align="center"><img src="docs/visuals/cream/stack.svg" alt="Technology layers" width="100%"></p>
+<details>
+<summary><b>Full technology table</b></summary>
 
 | Layer | Implementation |
 | --- | --- |
@@ -117,8 +110,51 @@ Live web discovery depends on provider access, quotas and availability.
 
 Provider adapters in `app/` include Tavily-related hosted discovery, Serper, Exa, Crossref, Wikipedia, GitHub, CoinGecko, AssemblyAI and media-specific integrations. Their availability depends on configuration and provider access.
 
-## Run locally
+</details>
+<details>
+<summary><b>Run the tests</b></summary>
 
+```bash
+# Backend: with a test PostgreSQL database configured
+python -m pip install -r requirements-test.txt
+python -m app.migrate
+python -m unittest discover -s tests -v
+
+# Frontend
+cd frontend
+npm ci
+npm run build
+npx playwright install chromium
+npm run smoke
+```
+
+The repository includes integration, session isolation, citation, ranking, provider, request-limit, authentication and browser scenario tests. Check [GitHub Actions](https://github.com/Manu577228/Proofline/actions) for the **current** result; historical test counts and replay measurements are documented separately and must not be mistaken for a fresh run.
+
+</details>
+<details>
+<summary><b>API at a glance</b></summary>
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| GET | `/health` | API health |
+| POST | `/v1/session` | Create guest session |
+| GET | `/v1/produck/status` | Discovery connector status |
+| POST | `/v1/find` | Discover and rank sources |
+| POST | `/v1/inspect` | Extract and inspect evidence |
+| POST | `/v1/open` | Reopen and verify citation |
+| GET / POST | `/v1/sources` | List / add sources |
+| DELETE | `/v1/sources/{source_id}` | Delete saved source |
+| POST | `/v1/answer` | Retrieve saved evidence |
+| POST | `/v1/research` | Run evidence-aware research |
+
+See the [interactive OpenAPI docs](https://proofline-api-2026.onrender.com/docs) for the full request schemas and additional routes.
+
+</details>
+
+## Run it
+
+<p align="center"><img src="docs/visuals/cream/h-run.svg" alt="Run it" width="100%"></p>
+<p align="center"><img src="docs/visuals/cream/run.svg" alt="Clone, configure, compose up, npm run dev" width="100%"></p>
 **Prerequisites:** Git, Docker with Compose, Node.js 20+ and npm. For direct Python development, use Python 3.12+ and a reachable PostgreSQL instance.
 
 ```bash
@@ -138,6 +174,9 @@ npm run dev
 
 Open [http://localhost:5173](http://localhost:5173). The local API reference is at [http://localhost:8000/docs](http://localhost:8000/docs).
 
+<details>
+<summary><b>Run without Docker and use the local Produck connector</b></summary>
+
 To run the API without Docker, configure PostgreSQL and environment variables, then:
 
 ```bash
@@ -150,7 +189,9 @@ python -m uvicorn app.main:app --reload
 
 For a local Produck connector on macOS, see `scripts/produck.sh`; Windows users can inspect `scripts/produck-windows.sh`. The hosted API and local connector are alternative integration paths, not credentials to publish in the frontend.
 
-## Configuration
+</details>
+<details>
+<summary><b>Configuration</b></summary>
 
 Start from [`.env.example`](.env.example). Common settings:
 
@@ -167,51 +208,10 @@ Start from [`.env.example`](.env.example). Common settings:
 
 Additional production settings are described in [the operations guide](docs/README.md). Never commit real secrets or put backend credentials in a `VITE_` variable.
 
-## API at a glance
+</details>
 
-| Method | Endpoint | Purpose |
-| --- | --- | --- |
-| GET | `/health` | API health |
-| POST | `/v1/session` | Create guest session |
-| GET | `/v1/produck/status` | Discovery connector status |
-| POST | `/v1/find` | Discover and rank sources |
-| POST | `/v1/inspect` | Extract and inspect evidence |
-| POST | `/v1/open` | Reopen and verify citation |
-| GET / POST | `/v1/sources` | List / add sources |
-| DELETE | `/v1/sources/{source_id}` | Delete saved source |
-| POST | `/v1/answer` | Retrieve saved evidence |
-| POST | `/v1/research` | Run evidence-aware research |
-
-See the [interactive OpenAPI docs](https://proofline-api-2026.onrender.com/docs) for the full request schemas and additional routes.
-
-## Tests and engineering
-
-```bash
-# Backend: with a test PostgreSQL database configured
-python -m pip install -r requirements-test.txt
-python -m app.migrate
-python -m unittest discover -s tests -v
-
-# Frontend
-cd frontend
-npm ci
-npm run build
-npx playwright install chromium
-npm run smoke
-```
-
-The repository includes integration, session isolation, citation, ranking, provider, request-limit, authentication and browser scenario tests. Check [GitHub Actions](https://github.com/Manu577228/Proofline/actions) for the **current** result; historical test counts and replay measurements are documented separately and must not be mistaken for a fresh run.
-
-## Trust boundaries and limitations
-
-- A checked quotation is a match to **stored text**, not independent fact-checking.
-- Web pages and snippets are untrusted inputs; prompt-injection mitigations cannot guarantee safety.
-- Source dates may be missing or uncertain. An undated result is not a verified in-window publication.
-- A signed guest session scopes saved sources; the optional palm gesture is an interface interaction, **not biometric authentication**.
-- Provider availability, permissions, model outputs and extraction quality can change.
-- A print-to-PDF report is a presentation of research evidence, not a certification of truth.
-
-## Repository map
+<details>
+<summary><b>Repository map and further reading</b></summary>
 
 ```text
 Proofline/
@@ -233,12 +233,7 @@ Proofline/
 - [Frontend design notes](frontend/DESIGN.md)
 - [Source code and history](https://github.com/Manu577228/Proofline)
 
----
+</details>
 
-<div align="center">
-
-**Proofline — ask questions, inspect the evidence, and know what remains unverified.**
-
-[Launch Proofline](https://proofline-web-2026.onrender.com) · [Watch the demo](https://vimeo.com/1259105185?share=copy&fl=sv&fe=ci)
-
-</div>
+<p align="center"><img src="docs/visuals/cream/footer.svg" alt="Ask, inspect, know what is still unverified" width="100%"></p>
+<p align="center"><b>Built by Team Cupcake for Quackathon 2026</b></p>
