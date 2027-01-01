@@ -350,3 +350,12 @@
   font-size: 12px;
   margin-top: 0;
 }
+
+/* Readable cream-background provider audit, shown only for real API calls. */
+.pl-provider-trace { margin: 22px 0; padding: 18px 22px; border: 2px solid #22233e; background: #fbf0d9; color: #22233e; box-shadow: 4px 4px 0 #22233e; }
+.pl-provider-trace summary { font-weight: 800; cursor: pointer; }
+.pl-provider-trace p { font-size: 13px; line-height: 1.5; margin: 12px 0; }
+.pl-provider-trace ol { padding-left: 22px; margin: 10px 0 0; }
+.pl-provider-trace li { padding: 9px 0; border-top: 1px solid #c9bca7; display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+.pl-provider-trace li strong { min-width: 82px; }
+.pl-provider-trace li small { margin-left: auto; color: #514b5a; }

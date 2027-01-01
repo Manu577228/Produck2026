@@ -48,6 +48,20 @@ function ResearchTimeline({ report }) {
   </details>;
 }
 
+function ProviderTrace({ report }) {
+  const entries = report.provider_trace || [];
+  if (!entries.length) return null;
+  return <details className="pl-provider-trace" open>
+    <summary>Produck API execution · {entries.length} provider calls</summary>
+    <p>Actual hosted API calls for this research. Failed calls and fallback attempts remain visible.</p>
+    <ol>{entries.map((entry, index) => <li key={index}>
+      <strong>{entry.provider}</strong>
+      <span>{entry.operation === "find" ? "Search" : entry.operation === "inspect" ? "Extract" : "Scrape"}</span>
+      <small>{entry.status === "failed" ? "Unavailable" : "Responded"} · {entry.elapsed_ms} ms</small>
+    </li>)}</ol>
+  </details>;
+}
+
 function AutoResearch() {
   const store = useHistoryStore();
   const location = useLocation();
@@ -218,7 +232,7 @@ function AutoResearch() {
           <p className="research-privacy"><AppIcon name="info" size={15} /> Answers are generated in English; your question may be sent to the AI provider. Answers without checked citations are labeled unverified.</p>
           {allowWeb && (
             <p className="research-privacy">
-              <AppIcon name="info" size={15} /> Your question may be sent to Tavily through Produck.
+              <AppIcon name="info" size={15} /> Your question may be sent to Tavily through Produck; selected public pages may be sent to Firecrawl if extraction needs a fallback.
             </p>
           )}
 
@@ -262,6 +276,7 @@ function AutoResearch() {
             {snapshot && <p className="research-warning"><AppIcon name="info" /> Saved snapshot. Web search is off. Run a new search for fresh results.</p>}
             <AIAnswer key={research.reportTime} answer={research.ai_answer} />
             <ResearchTimeline report={research} />
+            <ProviderTrace report={research} />
 
             <div className="research-statistics">
 

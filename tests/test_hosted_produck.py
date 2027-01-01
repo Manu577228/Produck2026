@@ -77,3 +77,30 @@ class HostedProduckTests(unittest.IsolatedAsyncioTestCase):
             self.assertIsNone(hosted_produck.cached_search_answer("passkeys"))
         finally:
             current_guest.reset(other)
+
+    async def test_firecrawl_fallback_when_tavily_returns_empty(self):
+        from unittest.mock import AsyncMock
+        import time
+        token = current_guest.set("empty-owner")
+        self.addCleanup(current_guest.reset, token)
+        self.addCleanup(hosted_produck._candidates.clear)
+        url = "https://example.com/empty"
+        hosted_produck._candidates[("empty-owner", url)] = (time.monotonic() + 60, None)
+        with patch("app.hosted_produck._public_url", new=AsyncMock(return_value=True)), patch(
+            "app.hosted_produck._call", side_effect=[[], {"markdown": "Full extracted source", "metadata": {"url": url, "statusCode": 200}}]
+        ) as call:
+            result = await hosted_produck.request("inspect", query="example", url=url)
+        self.assertEqual(result["text"], "Full extracted source")
+        self.assertEqual(call.call_args.args[0], "scrape")
+
+    async def test_provider_trace_records_only_safe_metadata(self):
+        trace = []
+        token = hosted_produck.provider_trace.set(trace)
+        self.addCleanup(hosted_produck.provider_trace.reset, token)
+        hosted_produck._routes["find"] = (float("inf"), "route-1")
+        self.addCleanup(hosted_produck._routes.clear)
+        with patch("app.hosted_produck._json", return_value={"results": []}):
+            hosted_produck._call("find", {"query": "private research"})
+        self.assertEqual(trace[0]["provider"], "Tavily")
+        self.assertEqual(trace[0]["operation"], "find")
+        self.assertNotIn("private research", str(trace))

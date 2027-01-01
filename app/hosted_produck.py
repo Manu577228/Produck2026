@@ -9,6 +9,7 @@ import json
 import os
 import socket
 import time
+from contextvars import ContextVar
 from collections import OrderedDict
 from urllib.error import HTTPError, URLError
 import ssl
@@ -28,6 +29,8 @@ _search_answers = OrderedDict()
 _search_extracts = OrderedDict()
 _lock = asyncio.Lock()
 MAX_BYTES = 2_000_000
+# Per-request trace only; never log credentials, queries, URLs or response bodies.
+provider_trace = ContextVar('produck_provider_trace', default=None)
 
 
 class NoRedirect(HTTPRedirectHandler):
@@ -110,7 +113,17 @@ def _call(operation, arguments):
     route_id = _route(operation)
     # A provider can require separate credentials, as documented in the
     # quickstart. Never substitute other API keys or retry a paid provider.
-    reply = _json("call", {"route_id": route_id, "body": arguments})
+    started = time.monotonic()
+    try:
+        reply = _json("call", {"route_id": route_id, "body": arguments})
+    except HTTPException as error:
+        trace = provider_trace.get()
+        if trace is not None:
+            trace.append({"provider": "Firecrawl" if operation == "scrape" else "Tavily", "operation": operation, "status": "failed", "elapsed_ms": round((time.monotonic()-started)*1000, 1)})
+        raise
+    trace = provider_trace.get()
+    if trace is not None:
+        trace.append({"provider": "Firecrawl" if operation == "scrape" else "Tavily", "operation": operation, "status": "responded", "elapsed_ms": round((time.monotonic()-started)*1000, 1)})
     for _ in range(4):
         status = reply.get("status_code", reply.get("status"))
         if status in (402, 429, "402", "429"):
@@ -222,8 +235,9 @@ async def request(operation, **data):
             rows = await run_in_threadpool(_call, operation, {"urls": [url], "query": query,
                         "chunks_per_source": 3, "format": "text", "extract_depth": "basic", "timeout": 10})
         except HTTPException as error:
-            if error.status_code != 503 or not any(word in str(error.detail).lower()
-                                                   for word in ("authorization", "credential", "discover")):
+            # A provider failure or missing extraction route can trigger the
+            # independent Firecrawl reader. Never bypass quota/rate limits.
+            if error.status_code not in (502, 503, 424):
                 raise
             # Firecrawl is an included Produck website-reading service. A
             # single basic scrape uses the existing Produck credit allowance;
@@ -239,7 +253,13 @@ async def request(operation, **data):
                     or not isinstance(final, str) or final.rstrip("/") != url.rstrip("/")):
                 raise HTTPException(409, "The extractor reported a different source URL. Search again.")
             if metadata.get("statusCode", 200) not in (200, "200") or not doc["markdown"].strip():
-                raise HTTPException(424, "No readable text for the selected source.")
+                # Tavily may respond successfully but return no usable page text.
+        # Try Firecrawl once; preserve exact URL checks before saving evidence.
+        doc = await run_in_threadpool(_call, "scrape", {"url": url, "formats": ["markdown"], "onlyMainContent": True})
+        metadata = doc.get("metadata")
+        if not isinstance(metadata, dict) or (metadata.get("sourceURL") or metadata.get("url") or "").rstrip("/") != url.rstrip("/") or (metadata.get("url") or metadata.get("sourceURL") or "").rstrip("/") != url.rstrip("/") or metadata.get("statusCode", 200) not in (200, "200") or not doc.get("markdown", "").strip():
+            raise HTTPException(424, "No readable text for the selected source.")
+        return {"text": doc["markdown"][:500_000], "published_date": published}
             return {"text": doc["markdown"][:500_000], "published_date": published}
         for row in rows:
             if not isinstance(row, dict) or not isinstance(row.get("url"), str):
