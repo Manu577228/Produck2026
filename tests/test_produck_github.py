@@ -35,3 +35,25 @@ class ProduckGithubTests(unittest.IsolatedAsyncioTestCase):
             with self.assertRaises(HTTPException) as ctx:
                 await github_repository("octocat", "Hello-World")
         self.assertEqual(ctx.exception.status_code, 502)
+
+    async def test_nested_response_wrapper(self):
+        with patch("app.produck_github.hosted_produck.configured", return_value=True), patch(
+            "app.produck_github.hosted_produck._json", side_effect=[
+                {"candidates": [{"method": "GET", "path": "/repos/{owner}/{repo}", "routeId": "r"}]},
+                {"response": {"body": {"full_name": "octocat/Hello-World"}}}
+            ]
+        ):
+            result = await github_repository("octocat", "Hello-World")
+        self.assertEqual(result["full_name"], "octocat/Hello-World")
+
+    async def test_upstream_error_redacted(self):
+        with patch("app.produck_github.hosted_produck.configured", return_value=True), patch(
+            "app.produck_github.hosted_produck._json", side_effect=[
+                {"candidates": [{"method": "GET", "path": "/repos/{owner}/{repo}", "routeId": "r"}]},
+                {"data": {"error": "SECRET"}}
+            ]
+        ):
+            with self.assertRaises(HTTPException) as ctx:
+                await github_repository("octocat", "Hello-World")
+        self.assertEqual(ctx.exception.status_code, 503)
+        self.assertNotIn("SECRET", str(ctx.exception.detail))
