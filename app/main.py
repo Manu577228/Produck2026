@@ -118,6 +118,8 @@ app.include_router(produck_coingecko_router)
 app.include_router(produck_exa_router)
 app.include_router(produck_wikipedia_router)
 app.include_router(produck_crossref_router)
+from .produck_media import router as media_router
+app.include_router(media_router)
 app.include_router(guest_session_router)
 app.add_middleware(RequestSizeLimit)
 
@@ -443,6 +445,15 @@ async def firecrawl_inspect(body: InspectRequest):
         raise HTTPException(422, "Use at least one searchable term.")
     started = perf_counter()
     url, text, published_at = await extract(body, firecrawl=True)
+    return await run_in_threadpool(save_extract, body, url, text, started, published_at)
+
+
+@app.post("/v1/produck/jina/inspect", response_model=Inspection, tags=["Web search"])
+async def jina_inspect(body: InspectRequest):
+    if not search_terms(body.query):
+        raise HTTPException(422, "Use at least one searchable term.")
+    started = perf_counter()
+    url, text, published_at = await extract(body, jina=True)
     return await run_in_threadpool(save_extract, body, url, text, started, published_at)
 
 

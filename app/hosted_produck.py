@@ -81,8 +81,14 @@ def _transport(endpoint, payload=None, *, timeout):
     try:
         with build_opener(NoRedirect()).open(request, timeout=timeout) as response:
             raw = response.read(MAX_BYTES + 1)
+            media = str(getattr(response, "headers", {}).get("Content-Type", "")).split(";")[0]
         if len(raw) > MAX_BYTES:
             raise ValueError("response too large")
+        if endpoint == "call" and isinstance(payload, dict):
+            if payload.get("route_id") == "elevenlabs:post:/v1/text-to-speech/{voice_id}" and media in ("audio/mpeg", "application/octet-stream"):
+                return raw
+            if payload.get("route_id") == "jina:post:/" and media == "text/plain":
+                return {"text": raw.decode("utf-8")}
         reply = json.loads(raw)
         if not isinstance(reply, dict):
             raise ValueError("invalid response")
@@ -264,6 +270,10 @@ async def request(operation, **data):
             raise HTTPException(409, "Run find again and choose a recent result.")
         if not await _public_url(url):
             raise HTTPException(422, "Choose a public web URL.")
+        if data.get("jina"):
+            from .produck_media import read_page
+            content = await run_in_threadpool(read_page, url)
+            return {"text": content, "published_date": published}
         # Full parsed page text returned by Tavily Search is a genuine source
         # snapshot, unlike a short search snippet. Use only guest-bound results.
         cached = _search_extracts.get((owner, url))
