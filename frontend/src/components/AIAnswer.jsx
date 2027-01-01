@@ -14,11 +14,26 @@ function inline(source) {
     if (part.startsWith("\x60")) return <code key={i}>{part.slice(1, -1)}</code>;
     const link = part.match(/^\[([^\]]+)\]\((https?:\/\/[^ )]+)\)$/);
     if (link) return <a key={i} href={link[2]} target="_blank" rel="noopener noreferrer">{link[1]}</a>;
-    return part;
+    return <CitationText key={i} text={part} />;
   });
 }
 
-function MarkdownAnswer({ text }) {
+const CITE_TOKEN = /\[(\d+(?:\s*[,–-]\s*\d+)*)\]/g;
+function CitationText({ text }) {
+  const out = [];
+  let last = 0, m, k = 0;
+  CITE_TOKEN.lastIndex = 0;
+  while ((m = CITE_TOKEN.exec(text))) {
+    if (m.index > last) out.push(text.slice(last, m.index));
+    const first = m[1].split(/[,–-]/)[0].trim();
+    out.push(<a key={k++} className="pl-cite-chip" href={"#pl-src-" + first} data-ref={first}>{m[0]}</a>);
+    last = m.index + m[0].length;
+  }
+  if (last < text.length) out.push(text.slice(last));
+  return <>{out}</>;
+}
+
+export function MarkdownAnswer({ text }) {
   // Some model providers return Markdown escaped for transport (\\*\\*bold\\*\\*,
   // 1\\. and &#x20;). Normalize the display copy, not the saved answer.
   const decoded = String(text ?? "")

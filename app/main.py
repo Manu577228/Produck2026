@@ -120,6 +120,8 @@ app.include_router(produck_wikipedia_router)
 app.include_router(produck_crossref_router)
 from .produck_media import router as media_router
 app.include_router(media_router)
+from .orchestration_routes import router as orchestration_router
+app.include_router(orchestration_router)
 app.include_router(guest_session_router)
 app.add_middleware(RequestSizeLimit)
 

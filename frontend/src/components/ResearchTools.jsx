@@ -47,7 +47,7 @@ export function AwayHistory() {
   const store = useHistoryStore();
   const navigate = useNavigate();
   return <History store={store} disabled={false}
-    restore={row => navigate("/", { state: { reportTime: row.reportTime } })} />;
+    restore={row => navigate("/research", { state: { reportTime: row.reportTime } })} />;
 }
 
 const PAGE_SIZE = 8;

@@ -12,6 +12,7 @@ import {
 
 import App from "./App";
 import AutoResearch from "./components/AutoResearch";
+import CommandCenter from "./components/CommandCenter";
 import Navbar from "./components/Navbar";
 import GuestAccess from "./components/GuestAccess";
 import "./guest-access.css";
@@ -45,7 +46,9 @@ function AnimatedRoutes() {
     >
       <Routes>
 
-        <Route path="/" element={<AutoResearch />} />
+        <Route path="/" element={<CommandCenter />} />
+        <Route path="/command" element={<CommandCenter />} />
+        <Route path="/research" element={<AutoResearch />} />
 
         <Route path="/evidence" element={<App />} />
         <Route path="/providers" element={<Navigate to="/search" replace />} />

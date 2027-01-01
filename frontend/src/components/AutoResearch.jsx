@@ -72,7 +72,7 @@ function AutoResearch() {
     if (!time) return;
     const row = store.entries.find(entry => entry.reportTime === time);
     if (row) restore(row);
-    navigate("/", { replace: true, state: null });
+    navigate("/research", { replace: true, state: null });
   }, [location.state, navigate, store.entries]);
   const [speaking, setSpeaking] = useState(false);
   const [snapshot, setSnapshot] = useState(false);
