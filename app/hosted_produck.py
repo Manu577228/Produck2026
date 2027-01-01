@@ -280,3 +280,23 @@ async def request(operation, **data):
         doc = await run_in_threadpool(_call, "scrape", {"url": url, "formats": ["markdown"],
                                                         "onlyMainContent": True})
         return validate_scrape(doc)
+
+
+def provider_payload(value):
+    """Handle the same Produck envelopes as Tavily without accepting error bodies."""
+    for _ in range(5):
+        if not isinstance(value, dict):
+            break
+        status = str(value.get("status_code", value.get("status", "")))
+        if status in ("402", "429"):
+            raise HTTPException(429, "Provider usage limit reached.")
+        if status in ("401", "403"):
+            raise HTTPException(503, "Produck provider connection unavailable.")
+        if value.get("error") or (status.isdecimal() and len(status) == 3 and int(status) >= 400):
+            raise HTTPException(502, "Provider could not complete the request.")
+        nested = next((value[key] for key in ("data", "response", "body", "result")
+                       if isinstance(value.get(key), dict)), None)
+        if nested is None:
+            return value
+        value = nested
+    raise HTTPException(502, "Unexpected provider response.")

@@ -57,7 +57,12 @@ async function start() {
   requests.push({path,method,body:method==='POST'?req.postDataJSON():null});
   const report={question:(method==='POST'?req.postDataJSON()?.question:null)||'What is a vector database?',summary:'One relevant saved evidence passage.',evidence:[evidence],warnings:[]};
   let data,status=200;
-  if(path==='/health'){data={status:online?'ok':'error',service:'proofline'};if(!online)status=503;}
+  if(path==='/v1/produck/github/repositories/facebook/react') data={full_name:'facebook/react',html_url:'https://github.com/facebook/react'};
+  else if(path==='/v1/produck/coingecko/coins/bitcoin') data={name:'Bitcoin',symbol:'btc',id:'bitcoin',usd_price:100};
+  else if(path==='/v1/produck/exa/search') data={results:[{title:'Vector guide',url:'https://example.org/guide'},{title:'Unsafe result',url:'javascript:alert(1)'}]};
+  else if(path==='/v1/produck/wikipedia/summary') data={title:'Machine learning',url:'https://en.wikipedia.org/wiki/Machine_learning',summary:'Overview'};
+  else if(path==='/v1/produck/crossref/search') data={works:[{title:'Paper title',url:'https://doi.org/10.1000/example'}]};
+  else if(path==='/health'){data={status:online?'ok':'error',service:'proofline'};if(!online)status=503;}
   else if(path==='/v1/research'){
     if(failResearch){status=503;data={detail:'Backend is temporarily unavailable.'};}
     else data={question:report.question,local_report:report,web_results:allSearchResults,ai_answer:{status:'ready',model:'qwen2.5:1.5b',citations_checked:1,claims:[{text:'Vector databases store and search vector representations.',quote,citation_id:evidence.citation_id,title:evidence.title,url:evidence.url}],message:'Review the interpretation against the exact source.'},mode:'local',extraction_attempts:1,sources_saved:1,extracted_sources:[{source_id:evidence.source_id,title:evidence.title,extract_chars:2840,passage_count:1}],extraction_errors:[],warnings:[]};
@@ -99,6 +104,24 @@ async function start() {
   await page.getByRole('button',{name:'Switch to '+theme+' mode'}).click();
   await page.waitForFunction(theme=>document.documentElement.dataset.theme===theme,theme);
  }
+ await goto('/providers','old-link');
+ await page.waitForURL('**/search');
+ assert.equal(await page.locator('nav a[href="/providers"]').count(),0);
+ const tools = page.locator('.pl-sources');
+ for (const [mode,service,title] of [['Papers','Crossref','Paper title'],['Background','Wikipedia','Machine learning'],['Similar pages','Exa','Vector guide'],['Code','GitHub','facebook/react'],['Markets','CoinGecko','Bitcoin']]) {
+   await tools.getByRole('button',{name:mode,exact:true}).click();
+   await tools.locator('.pl-example').click();
+   await tools.getByRole('button',{name:'Find with '+service}).click();
+   await tools.getByText('Produck / '+service,{exact:true}).waitFor();
+   await tools.locator('article a').filter({hasText:title}).first().waitFor();
+   assert.equal(await tools.locator('article').count(),1);
+ }
+ await tools.getByText('Find supporting passages →').click();
+ await page.waitForFunction(()=>document.querySelector('.search-form input')?.value==='Bitcoin');
+ await goto('/saved-sources','audio');
+ await tools.locator('summary').click();
+ assert(await tools.getByRole('button',{name:'Submit recording'}).isDisabled());
+ console.log('PASS inline sources, safe links, search handoff and audio consent');
  await goto('/','home');
  assert.equal(await page.locator('.nv-nudge,.nv-media video').count(),0,'NOVA is quiet on initial load');
  assert.equal(await page.locator('.pl-art-image').evaluate(el=>el.complete&&el.naturalWidth>0),true,'hero loaded');

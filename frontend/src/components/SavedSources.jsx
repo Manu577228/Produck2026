@@ -1,3 +1,4 @@
+import { AudioSource } from "./SourceTools";
 import AppIcon from "./AppIcon";
 import { ScrollReveal, SourceDomain } from "./ResultPresentation";
 import QuackLoader, { QuackMark } from "./QuackLoader";
@@ -140,6 +141,7 @@ function SavedSources() {
           </button>
         } />
 
+        <AudioSource refresh={fetchSources} />
         <section className="library-stats">
 
           <div className="library-stat">
