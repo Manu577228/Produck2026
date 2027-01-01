@@ -57,7 +57,11 @@ def select_evidence(question, ranked, limit):
         matched = wanted & {normalize(t) for t in tokens}
         missing = (numbers - tokens) | {p for p, pat in patterns.items() if not pat.search(text)}
         # A conservative retrieval rule. Overlap cannot establish truth or agreement.
-        qualifies = not missing and bool(matched) and 3 * len(matched) >= 2 * len(wanted)
+        # Technical comparisons often contain several version numbers and synonyms.
+        # Require all literal numbers and quoted phrases, plus at least half
+        # the topical terms (minimum three for multi-term questions).
+        minimum = min(len(wanted), max(3, (len(wanted) + 1) // 2))
+        qualifies = not missing and len(matched) >= minimum
         assessed.append((qualifies, item, matched, missing))
 
     # Prefer an eligible passage, then the widest coverage. Preserve ranking on ties.

@@ -49,3 +49,27 @@ class UnverifiedResearchTests(unittest.TestCase):
         self.assertEqual(answer["status"], "citation_mismatch")
         self.assertEqual(answer["citations_checked"], 0)
         self.assertFalse(answer["claims"])
+
+    def test_web_research_does_not_present_unsourced_general_answer(self):
+        import asyncio
+        from app.evidence_ai import attach_ai_answer
+        research = {"question": "PostgreSQL 18 versus 17", "web_searched": True,
+                    "sources_saved": 3, "local_report": report()}
+        with patch("app.evidence_ai.build_answer", return_value={
+            "status": "general_answer", "answer": "Unsupported text",
+            "citations_checked": 0}):
+            result = asyncio.run(attach_ai_answer(research, None, None))
+        self.assertEqual(result["ai_answer"]["status"], "insufficient_evidence")
+        self.assertNotIn("answer", result["ai_answer"])
+
+    def test_web_research_preserves_checked_citations(self):
+        import asyncio
+        from app.evidence_ai import attach_ai_answer
+        research = {"question": "PostgreSQL 18 versus 17", "web_searched": True,
+                    "sources_saved": 3, "local_report": report("review")}
+        with patch("app.evidence_ai.build_answer", return_value={
+            "status": "ready", "claims": [{"text": "Supported"}],
+            "citations_checked": 1}):
+            result = asyncio.run(attach_ai_answer(research, None, None))
+        self.assertEqual(result["ai_answer"]["status"], "ready")
+        self.assertEqual(result["ai_answer"]["citations_checked"], 1)
