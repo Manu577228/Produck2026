@@ -30,16 +30,18 @@
 
 ## Quackathon judging evidence
 
-**Both local runs passed all 62 backend tests in one agent turn each.** The [four regression tests](https://github.com/Manu577228/Produck2026/commit/b18af0d3e8048ad36944dc97b9f04d63ed5a61d5) cover short facts, standalone Markdown links, FAQ headings and answers, and exact version matching.
+**January 1 matched Produck replay audit:** all three saved workflow plans passed 62/62 backend tests and 4/4 targeted regressions, but all three Produck journey records remain unverified. The full [sanitized audit report](docs/produck-audit.md) includes the matched-run methodology, check transcripts, timing boundaries, exclusions, and final journey listing.
 
-| Local API test run | Tests passed | Targeted regressions | Agent turns | Test execution |
-| --- | ---: | ---: | ---: | ---: |
-| Independent run without replay | 62/62 | 4/4 | 1 | 1.112 s |
-| Produck replay of `backend-regression-testing` v1 | 62/62 | 4/4 | 1 | 1.110 s |
+| Matched independent task pair | Cold agent | Produck replay | Tests per run | Targeted regressions | Turns per run |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 1 | 22.030 s | 31.394 s | 62/62 | 4/4 | 1 |
+| 2 | 24.810 s | 34.297 s | 62/62 | 4/4 | 1 |
+| 3 | 18.813 s | 35.707 s | 62/62 | 4/4 | 1 |
+| **Mean** | **21.884 s** | **33.799 s** | **62/62** | **4/4** | **1** |
 
-The independent run reused the prepared environment, so it is not a strictly cold agent run. Its 1.688 s timer covered health check through validation. The replay reported 51.72 s overall. The timers cover different scopes.
+**No reuse lift was observed.** Replay averaged 11.915 s longer (about 54% slower) with identical test pass rates and agent turns. The six independent Codex sessions used the same archived backend commit [`9569e94`](https://github.com/Manu577228/Produck2026/commit/9569e94c5be7f71fb45dbb333f7d1eada6e943ff), harness settings, and independently provisioned loopback API and PostgreSQL test databases. Timing runs from Codex launch to process exit, including plan reading and checks in replay; setup, plan generation and teardown were excluded. Shared host and model caches were not flushed. Three pairs on one task cannot establish a general performance effect.
 
-The recorded paired test executions had **0 percentage points of pass-rate lift**, **0 turns saved**, and a **0.002 s** difference in test-only execution. This is not evidence of a reliable replay speedup. A fair evaluation needs matched cold/replay runs with the same commit, inputs, dependencies, timing boundary, and recorded Produck result; retain timeouts and failures.
+An earlier comparison on the prepared environment had 62/62 tests and one agent turn in each arm, with test-process-only times of 1.112 s (independent) and 1.110 s (replay). That was not a strictly cold run, and its separately recorded 1.688 s and 51.72 s wall timers used different scopes. It is retained as historical context rather than pooled with the matched audit. The newer 63-test CI results below are on different commits and are not additional replay measurements.
 
 ### Latest engineering validation
 
@@ -51,9 +53,17 @@ On commit [`9fe6dcf`](https://github.com/Manu577228/Produck2026/commit/9fe6dcf7d
 
 ### Workflow verification
 
-- `produck doctor` passed all 18 checks on the development Mac. The organizer's current [event page](https://hack.produck.dev/quack/) says the theme was announced on Discord at kickoff; the actual theme announcement and paired-harness build trace have not been independently recovered here. Proofline addresses live web intelligence through source discovery, extraction and verifiable provenance; this describes the product’s scope rather than independently confirming the announced theme.
-- Both local replays passed the suite. The first hosted verification returned HTTP 504. On the second attempt, the operator confirmed three ASK prompts and the save review timed out after 300 seconds.
-- `produck journeys` listed three v1 workflows, all **unverified**. It recorded one successful run for `backend-workflow-replay` and zero for both `backend-regression-testing` and `saved-workflow-verification`.
+The January 1 Mac audit ran the actual three saved personal v1 plans. `produck doctor` reported 17 passes and one historical Codex task warning. The local suites all passed; every Produck CLI check returned `ASK` (exit 2), with zero automated passes and zero failures. The team's manual assessment is separate from platform-recorded verification. No timeout occurred in this audit. Prior attempts had a hosted HTTP 504 and a 300-second save-review timeout.
+
+| Produck journey v1 | Platform status | Successful runs |
+| --- | --- | ---: |
+| `backend-regression-testing` | Unverified | 0 |
+| `backend-workflow-replay` | Unverified | 1 |
+| `saved-workflow-verification` | Unverified | 0 |
+
+The status and run counts were unchanged after the audit. See [the audit report](docs/produck-audit.md) for the observed check outputs. Additional platform verification through the supported workflow review process or executable checks remains outstanding.
+
+**Theme:** the organizer's [event page](https://hack.produck.dev/quack/) says the actual theme was announced on Discord at kickoff. The exact announcement has not been independently recovered. Proofline addresses live web intelligence through source discovery, extraction and verifiable provenance; this describes the product’s scope rather than independently confirming the announced theme.
 
 ### Hosted demo
 
@@ -61,11 +71,13 @@ The deployed guest session returned five web results, five saved passages and fo
 
 **January 1 follow-up smoke test:** the deployed research page returned 5 saved passages and 4 checked citations for the vector-database question (1.82 s across measured saved retrieval and answer/citation stages, no fresh web search). Opening a citation reported an exact match to the stored quotation. A separate fresh search for FastAPI request-body validation returned 5 web results; one inspected result yielded 0 matching passages and another yielded 3 matching passages. This confirms the search, extraction, AI answer, citation and explicit no-match paths on the tested deployment, not a guarantee for every query or provider. Nova surfaced context-specific guidance for the success and no-match states.
 
+**Final frontend deployment:** Render reports commit [`7630509`](https://github.com/Manu577228/Produck2026/commit/7630509bddd885cf7ad62a3f544d8f7b4f628cc1) live. The backend health endpoint responded `{"status":"ok","service":"proofline-evidence-api"}`; backend application code was unchanged. A new live research request returned five saved passages, four checked Groq citations, and 1.07 s across measured stages. Opening the first citation confirmed an exact match to the saved source text. This was a saved-evidence run, not a fresh web search or a Produck replay measurement.
+
 ### Project submission summary
 
 **Proofline** is Team Cupcake's evidence-first AI research workspace. Researchers discover sources through Produck, extract and save original passages, ask an AI question, inspect checked citations and compare supporting evidence across domains. When there is insufficient evidence or no checked quotation, the app explicitly labels the limitation instead of presenting unsupported synthesis as verified. Nova guides the research flow, and users can export a research report.
 
-Produck is used in two distinct ways: hosted search and extraction in the application, and local Codex/MCP workflow replay for development validation. The team recorded a passing local regression replay; see the separate workflow verification status and the matched-run limitations above.
+Produck is used in two distinct ways: hosted search and extraction in the application, and local Codex/MCP workflow replay for development validation. The team recorded passing local regression replay runs, but no measured reuse lift and no platform-recorded verification for the three saved workflows; see the matched audit above.
 
 - Repository: https://github.com/Manu577228/Produck2026
 - Live application: https://proofline-web-2026.onrender.com
