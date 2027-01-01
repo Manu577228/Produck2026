@@ -6,7 +6,7 @@
 
 **An evidence-first AI research workspace that connects answers to inspectable source passages.**
 
-[Live app](https://proofline-web-2026.onrender.com) · [API reference](https://proofline-api-2026.onrender.com/docs) · [Demo video](https://vimeo.com/1259105185?share=copy&fl=sv&fe=ci) · [Documentation](docs/README.md)
+[Live app](https://proofline-web-2026.onrender.com) · [API reference](https://proofline-api-2026.onrender.com/docs) · [Demo video](https://drive.google.com/file/d/1YJ8_EecBea0GjPmQal4BxbfK4yt40hEF/view?usp=drive_link) · [Documentation](docs/README.md)
 
 ![Proofline research workflow](docs/visuals/hero.svg)
 
@@ -46,13 +46,13 @@ Proofline uses **Produck hosted REST** and **local Produck MCP** as integration 
 | **Innovation** | Passage-level provenance, quotation checks, explicit unverified states | [Evidence checker](app/evidence_check.py), [ranking](app/ranking.py) |
 | **Produck utilization** | Hosted and MCP connectors, multiple provider adapters, auditable workflow reuse | [Produck services](#produck-services-and-integration-evidence--for-judges), [audit](docs/produck-audit.md) |
 | **Technical complexity** | React + FastAPI + PostgreSQL + provider routing + AI synthesis | [Architecture](docs/README.md), [API](https://proofline-api-2026.onrender.com/docs) |
-| **Working product / UX** | Guest onboarding, discovery, inspection, saved sources, research, verification | [New demo](https://vimeo.com/1259105185?share=copy&fl=sv&fe=ci), [app](https://proofline-web-2026.onrender.com) |
+| **Working product / UX** | Guest onboarding, discovery, inspection, saved sources, research, verification | [New demo](https://drive.google.com/file/d/1YJ8_EecBea0GjPmQal4BxbfK4yt40hEF/view?usp=drive_link), [app](https://proofline-web-2026.onrender.com) |
 | **Engineering quality** | Tests, migrations, CI, browser smoke coverage, deployment | [Tests](tests/), [Actions](https://github.com/Manu577228/Proofline/actions) |
 | **Responsible AI** | Clear distinction between quote matching and factual truth | [Trust boundaries](#trust-boundaries-and-limitations) |
 
 ### Five-minute judging walkthrough
 
-1. Watch the [new demo](https://vimeo.com/1259105185?share=copy&fl=sv&fe=ci) or open the [live app](https://proofline-web-2026.onrender.com).
+1. Watch the [new demo](https://drive.google.com/file/d/1YJ8_EecBea0GjPmQal4BxbfK4yt40hEF/view?usp=drive_link) or open the [live app](https://proofline-web-2026.onrender.com).
 2. Start a guest session; search for `How does FastAPI validate request bodies?`.
 3. Inspect a result, save its passage, and run an evidence-aware research query.
 4. Reopen a citation with **Verify citation**; compare supported and unverified content.
@@ -239,6 +239,6 @@ Proofline/
 
 **Proofline — ask questions, inspect the evidence, and know what remains unverified.**
 
-[Launch Proofline](https://proofline-web-2026.onrender.com) · [Watch the demo](https://vimeo.com/1259105185?share=copy&fl=sv&fe=ci)
+[Launch Proofline](https://proofline-web-2026.onrender.com) · [Watch the demo](https://drive.google.com/file/d/1YJ8_EecBea0GjPmQal4BxbfK4yt40hEF/view?usp=drive_link)
 
 </div>
