@@ -240,3 +240,11 @@
   .cc-eyebrow-dot, .cc-live-dot, .cc-node-running .cc-trace-dot { animation: none; }
   .cc-catalog-card, .cc-node, .cc-source, .cc-run, .cc-lab-link { transition: none; }
 }
+
+/* Dark-mode contrast: global link inheritance must not hide the Evidence Lab CTA. */
+:root[data-theme="dark"] .cc-lab-cta { color: #221c46; }
+:root[data-theme="dark"] .cc-lab-cta :is(strong, p) { color: #221c46; }
+:root[data-theme="dark"] .cc-lab-link,
+:root[data-theme="dark"] .cc-lab-link:visited { background: #171614; color: #fffefa; border-color: #171614; }
+:root[data-theme="dark"] .cc-lab-link:hover { background: #30234e; color: #fffefa; }
+:root[data-theme="dark"] .cc-lab-link:focus-visible { outline: 3px solid #fffefa; outline-offset: 3px; }
