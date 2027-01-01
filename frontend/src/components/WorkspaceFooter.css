@@ -157,3 +157,10 @@ dialog.tc-dialog::backdrop { background: #17161499; backdrop-filter: blur(5px); 
  .tc-footer *, .tc-footer *::before, .tc-footer *::after { animation: none !important; transition: none !important; }
 }
 @media print { .tc-footer, dialog.tc-dialog { display: none!important; } }
+
+/* Keep text readable on the pink team button in dark mode. */
+:root[data-theme="dark"] .tc-footer .tc-team-trigger,
+:root[data-theme="dark"] .tc-footer .tc-team-label small,
+:root[data-theme="dark"] .tc-footer .tc-team-label strong { color: #24152e; }
+:root[data-theme="dark"] .tc-footer .tc-team-trigger:hover { background: #ffb4cf; }
+:root[data-theme="dark"] .tc-footer .tc-team-trigger:focus-visible { outline: 3px solid #f4f6fc; outline-offset: 3px; }
