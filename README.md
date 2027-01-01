@@ -11,10 +11,13 @@
 
 **AI answers sound confident whether or not the evidence backs them. Proofline lets you check.** It discovers sources through Produck, saves their original passages, asks a language model for claims with quotations, and verifies each quotation against the saved text. Anything it cannot check is labelled unverified.
 
+<p align="center"><img src="docs/visuals/product-tour.gif" alt="Product tour: ask, check a citation, search evidence, export a report" width="92%"></p>
 
+<p align="center"><sub>Real interface, captured from the browser test suite with sample data.</sub></p>
 
 ## Judging scorecard
 
+<p align="center"><img src="docs/visuals/judging.svg" alt="Product quality, verified build trace and reuse lift with current evidence" width="100%"></p>
 
 | Criterion | What we can show | Proof |
 | --- | --- | --- |
@@ -93,6 +96,7 @@ See [hosted_produck.py](app/hosted_produck.py), [transport.py](app/transport.py)
 
 ## Reuse lift, measured honestly
 
+<p align="center"><img src="docs/visuals/benchmark.svg" alt="Cold agent versus Produck replay across three pairs" width="100%"></p>
 
 **Replay averaged 11.915 s longer (about 54% slower), with identical pass rates and turns.** Replay timings include reading the plan and running its checks. Six independent Codex sessions used the same backend commit [`9569e94`](https://github.com/Manu577228/Produck2026/commit/9569e94c5be7f71fb45dbb333f7d1eada6e943ff) with fresh API and database instances. Shared host and model caches were not flushed, and three pairs on one task cannot establish a general effect.
 
@@ -332,4 +336,5 @@ The repository includes tests for API integration, evidence checking, request li
 
 ## Team Cupcake
 
+<p align="center"><img src="docs/visuals/team-ducks.gif" alt="Animated Proofline ducks" width="220"></p>
 <p align="center"><b>Manu · Abhiram · Gowri</b><br>Built for Quackathon 2026, with thanks to Produck and the open-source community.<br><sub>Illustration credits: <a href="frontend/public/illustrations/LICENSE-getillustrations.txt">asset license</a></sub></p>
