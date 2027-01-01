@@ -33,3 +33,15 @@ class CoinGeckoTests(unittest.TestCase):
             with self.assertRaises(HTTPException) as error:
                 _coin_details("bitcoin")
         self.assertEqual(error.exception.status_code, 502)
+
+    def test_retries_upstream_400_with_minimal_request(self):
+        with patch("app.produck_coingecko.hosted_produck.configured", return_value=True), \
+             patch("app.produck_coingecko.hosted_produck._json", side_effect=[
+                 {"candidates": [{"method": "GET", "path": "/coins/{id}", "routeId": "coin-get"}]},
+                 HTTPException(502, "Hosted Produck rejected the route request (upstream HTTP 400)."),
+                 {"id": "bitcoin", "name": "Bitcoin", "symbol": "btc"}
+             ]) as send:
+            result = _coin_details("bitcoin")
+        self.assertEqual(result["name"], "Bitcoin")
+        self.assertEqual(send.call_args_list[2].args[1],
+                         {"route_id": "coin-get", "path_params": {"id": "bitcoin"}})
