@@ -245,6 +245,28 @@ function AutoResearch() {
 
         </form>
         <SourceTools query={question} />
+        <details className="pl-sources">
+          <summary>How research works <span>From web discovery to citation checks</span></summary>
+          <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(190px,1fr))",gap:".65rem"}}>
+            {[
+              ["Web discovery","Search fresh public sources","/search"],
+              ["Source extraction","Inspect and save readable pages","/search"],
+              ["Structured evidence","Index passages with source metadata","/evidence"],
+              ["Citation verification","Check answer claims against passages","/evidence"],
+              ["Freshness filtering","Filter search results by date","/search"],
+              ["Research history","Open Research history above to revisit past reports",null],
+              ["Saved-source library","Manage indexed research material","/saved-sources"],
+              ["Execution transparency","See calls and timing in a live report",null]
+            ].map(([name,detail,path]) => !path ? <div key={name} style={{padding:".85rem"}}><strong>{name}</strong><br/><small>{detail}</small></div> : (
+              <Link key={name} to={path} style={{display:"block",padding:".85rem",border:"1px solid var(--border, #7775)",borderRadius:"12px",textDecoration:"none",color:"inherit"}}>
+                <strong style={{display:"block",marginBottom:".25rem"}}>{name}</strong>
+                <small>{detail}</small>
+              </Link>
+            ))}
+          </div>
+          <p className="research-privacy" style={{marginTop:".75rem"}}>A direct fallback is labeled separately. Only checked passages support citations.</p>
+        </details>
+
         <History store={store} restore={restore} disabled={loading || speaking} />
         {!research && !loading && !error && <nav className="pl-workflow-links" aria-label="Research tools">
           <Link to="/search" className="pl-workflow-card pl-workflow-search">

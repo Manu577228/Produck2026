@@ -19,6 +19,24 @@ export function SourceTools({query, expanded=false}) {
   const [result,setResult] = useState(null);
   const [name,example] = modes[kind];
   const term = custom ?? (kind === "Code" || kind === "Markets" ? "" : query.trim().replace(/^(what (is|are)|who (is|was)) /i,"").replace(/\?$/,"").slice(0,300));
+  async function compare() {
+    if (busy) return;
+    const topic = term.trim();
+    setBusy(true);
+    setResult(null);
+    try {
+      const groups = await Promise.all(["Papers","Background","Similar pages"].map(async mode=>{
+        try {
+          const data = await lookup(mode,topic,direct);
+          return {...data,rows:data.rows.slice(0,2)};
+        } catch {
+          return {via:modes[mode][0]+" unavailable",rows:[]};
+        }
+      }));
+      setResult({term:topic, via:"Source comparison", groups,
+        rows:groups.flatMap(group=>group.rows.map(row=>({...row,via:group.via})))});
+    } finally { setBusy(false); }
+  }
   async function run(event) {
     event.preventDefault();
     if (busy) return;
@@ -41,13 +59,19 @@ export function SourceTools({query, expanded=false}) {
       </div>
       <small>Via Produck · <button className="pl-example" type="button" disabled={busy} onClick={()=>{setCustom(example);setResult(null);}}>Use “{example}”</button></small>
       {name === "Exa" ? <small>Web search may retry with Tavily if Exa is unavailable.</small> :
-        <label><input type="checkbox" checked={direct} disabled={busy} onChange={e=>setDirect(e.target.checked)} /> Allow a direct {name} lookup if Produck has no results</label>}
+        <label><input type="checkbox" checked={direct} disabled={busy} onChange={e=>setDirect(e.target.checked)} /> Allow direct {kind==="Papers" ? "Crossref and Wikipedia lookups" : name+" lookup"} if Produck has no results</label>}
+      {kind==="Papers" && <div className="pl-compare">
+        <button type="button" disabled={busy || term.trim().length<3} onClick={compare}>Compare sources</button>
+        <small>Search Crossref, Wikipedia and Exa together. Tavily can fill in if Exa is unavailable.</small>
+      </div>}
     </form>
     <div aria-live="polite">
       {result?.error && <p role="alert">{result.error}</p>}
       {result?.rows && <>
         <p><b>{result.via}</b> · {result.rows.length ? "Unverified leads for “"+result.term+"”" : "No matches. Try a broader term."}</p>
+        {result.groups && <ul>{result.groups.map(g=><li key={g.via}>{g.via} · {g.rows.length} shown</li>)}</ul>}
         {result.rows.map((row,i)=><article key={i}>
+          {row.via && <small>{row.via}</small>}
           <a href={row.url} target="_blank" rel="noopener noreferrer">{row.title} ↗</a>
           <p>{row.snippet}</p>
           <Link to="/search" state={{lead:row.title.slice(0,350)}}>Find supporting passages →</Link>

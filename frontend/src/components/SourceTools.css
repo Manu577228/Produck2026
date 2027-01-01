@@ -16,3 +16,6 @@
 [data-theme=dark] .pl-sources,[data-theme=dark] .pl-sources input:not([type=checkbox]) { background:#23212b; color:#fff9ec; border-color:#fff9ec }
 @media(max-width:540px){.pl-source-entry button {width:100%}.pl-sources{padding:14px}}
 @media print{.pl-sources{display:none}}
+.pl-compare { display:flex; align-items:center; gap:12px; flex-wrap:wrap; border-top:1px solid currentColor; padding-top:12px }
+.pl-compare small { flex:1 1 220px; margin:0 }
+.pl-compare button { background:var(--pl-violet) }
