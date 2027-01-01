@@ -78,29 +78,7 @@ The palm gesture is optional and research works without it. Live results depend 
 
 <p align="center"><img src="docs/visuals/architecture.svg" alt="System architecture" width="100%"></p>
 
-```mermaid
-%%{init: {'theme':'base','themeVariables':{'background':'#fbf0d9','primaryColor':'#ffd65a','primaryTextColor':'#22233e','primaryBorderColor':'#22233e','lineColor':'#22233e','actorBkg':'#fff8e8','noteBkgColor':'#a9ecd0','labelBoxBkgColor':'#c4b0ff'}}}%%
-sequenceDiagram
-    actor U as Researcher
-    participant A as FastAPI
-    participant P as Produck
-    participant D as PostgreSQL
-    participant M as Language model
-    U->>A: Ask a question
-    A->>D: Search saved passages
-    opt Web search enabled and evidence is insufficient
-        A->>P: Discover and extract
-        A->>D: Save snapshot and offsets
-    end
-    A->>M: Question and selected passages
-    M-->>A: Claims with quotations
-    A->>D: Compare each quotation
-    alt Quotation matches
-        A-->>U: Answer with checked citation
-    else Cannot be checked
-        A-->>U: Labelled unverified or insufficient
-    end
-```
+*Cream-background architecture diagram: React → FastAPI → Produck discovery, PostgreSQL evidence storage, Groq/Ollama synthesis, and exact-quote citation verification.*
 
 ### See a real report
 
