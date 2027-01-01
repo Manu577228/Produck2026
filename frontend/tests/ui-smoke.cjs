@@ -48,7 +48,7 @@ async function start() {
  const allSearchResults = [searchResult, ...[2,3,4,5].map(n=>({...searchResult,title:'Vector search guide '+n,url:'https://example.com/vector-search-'+n,inspect:{...searchResult.inspect,url:'https://example.com/vector-search-'+n}}))];
  let library=[{id:'source-001',title:evidence.title,url:evidence.url,created_at:'2026-01-02',published_at:'2026-01-01',chars:2840}];
  let online=true, failResearch=false, emptySearch=false, longResearch=false;
- const headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Methods':'GET, POST, DELETE, OPTIONS','Access-Control-Allow-Headers':'*'};
+ const headers={'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Credentials':'true','Access-Control-Allow-Methods':'GET, POST, DELETE, OPTIONS','Access-Control-Allow-Headers':'Content-Type','Vary':'Origin'};
  await page.route('http://127.0.0.1:8000/**',async route=>{
   const req=route.request(), path=new URL(req.url()).pathname, method=req.method();
   if(method==='OPTIONS')return route.fulfill({status:204,headers});
