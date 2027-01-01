@@ -36,3 +36,19 @@ class RouteTests(unittest.IsolatedAsyncioTestCase):
                             route("assemblyai", "/v2/transcript/{transcript_id}")]
         self.assertFalse((await audio_routes())["transcription_started"])
         self.assertEqual([c.args[0] for c in send.call_args_list], ["search", "search"])
+
+
+class DiscoveryTimeoutTests(unittest.TestCase):
+    @patch("app.hosted_produck._transport")
+    def test_recovery_only_for_known_discovery_timeouts(self, send):
+        from app.hosted_produck import _json
+        args = {"provider": "coingecko", "query": "/simple/price"}
+        send.side_effect = HTTPException(502, "Hosted Produck upstream service failed (HTTP 504).")
+        result = _json("search", args)
+        self.assertEqual(result["candidates"][0]["routeId"], "coingecko:get:/simple/price")
+        for endpoint, payload in [("call", args), ("search", dict(args, provider="other"))]:
+            with self.assertRaises(HTTPException):
+                _json(endpoint, payload)
+        send.side_effect = HTTPException(503, "Authorization unavailable")
+        with self.assertRaises(HTTPException):
+            _json("search", args)

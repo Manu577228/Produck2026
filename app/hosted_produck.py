@@ -42,7 +42,32 @@ def configured():
     return bool(os.getenv("PRODUCK_API_KEY", "").strip())
 
 
+# Verified exact routes from the production catalog. Never use caller-provided
+# paths, credentials or route IDs to recover a failed discovery request.
+_READ_ROUTES = {
+    ("coingecko", "/simple/price"): "coingecko:get:/simple/price",
+    ("openalex", "/works"): "openalex:get:/works",
+    ("firecrawl", "/scrape"): "firecrawl:post:/scrape",
+}
+
+
 def _json(endpoint, payload=None):
+    key = (payload.get("provider"), payload.get("query")) if endpoint == "search" and isinstance(payload, dict) else None
+    route = _READ_ROUTES.get(key) if key and all(isinstance(x, str) for x in key) else None
+    try:
+        return _transport(endpoint, payload, timeout=3 if route else 30)
+    except HTTPException as exc:
+        if not route or exc.status_code not in (502, 503) or not any(
+            msg in str(exc.detail) for msg in ("HTTP 504", "connection timed out")
+        ):
+            raise
+        provider, method, path = route.split(":", 2)
+        logging.getLogger(__name__).info("Using previously verified %s route after discovery timeout", provider)
+        return {"candidates": [{"provider": provider, "method": method.upper(), "path": path, "routeId": route}]}
+
+
+def _transport(endpoint, payload=None, *, timeout):
+
     base = os.getenv("PRODUCK_API_BASE_URL", BASE).strip().rstrip("/")
     if base != BASE:
         raise HTTPException(503, "Hosted Produck requires its official HTTPS API base URL.")
@@ -54,7 +79,7 @@ def _json(endpoint, payload=None):
                       headers={"Authorization": "Bearer " + key,
                                "Content-Type": "application/json", "Accept": "application/json"})
     try:
-        with build_opener(NoRedirect()).open(request, timeout=30) as response:
+        with build_opener(NoRedirect()).open(request, timeout=timeout) as response:
             raw = response.read(MAX_BYTES + 1)
         if len(raw) > MAX_BYTES:
             raise ValueError("response too large")
