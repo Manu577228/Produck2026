@@ -25,6 +25,7 @@ from .discovery import InspectRequest, extract, router as search_router
 from .transport import router as connector_router
 from .produck_catalog import router as produck_catalog_router
 from .produck_github import router as produck_github_router
+from .produck_assemblyai import router as produck_assemblyai_router
 from .rate_limit import RateLimitMiddleware
 
 MAX_REQUEST_BYTES = 2 * 1024 * 1024
@@ -106,6 +107,7 @@ app = FastAPI(
 app.include_router(connector_router)
 app.include_router(produck_catalog_router)
 app.include_router(produck_github_router)
+app.include_router(produck_assemblyai_router)
 app.include_router(guest_session_router)
 app.add_middleware(RequestSizeLimit)
 
