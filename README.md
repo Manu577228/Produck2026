@@ -2,12 +2,12 @@
 
 <p align="center">
   <a href="https://proofline-web-2026.onrender.com"><img src="https://img.shields.io/badge/Live_demo-Open_Proofline-ffd65a?style=for-the-badge&labelColor=22233e" alt="Live demo"></a>
-  <a href="https://vimeo.com/1258974971"><img src="https://img.shields.io/badge/Video-Watch_the_demo-c4b0ff?style=for-the-badge&labelColor=22233e" alt="Demo video"></a>
+  <a href="https://vimeo.com/1259073832"><img src="https://img.shields.io/badge/Video-3_min_demo-c4b0ff?style=for-the-badge&labelColor=22233e" alt="Demo video"></a>
+  <a href="https://vimeo.com/1259073888"><img src="https://img.shields.io/badge/Video-Launch-fbf0d9?style=for-the-badge&labelColor=22233e" alt="Launch video"></a>
   <a href="https://proofline-api-2026.onrender.com/docs"><img src="https://img.shields.io/badge/API-Swagger_docs-a9ecd0?style=for-the-badge&labelColor=22233e" alt="API docs"></a>
   <a href="https://proofline-api-2026.onrender.com/health"><img src="https://img.shields.io/badge/System-Health-ffb1c4?style=for-the-badge&labelColor=22233e" alt="System health"></a>
 </p>
 
-# Proofline
 
 **AI answers sound confident whether or not the evidence backs them. Proofline lets you check.** It discovers sources through Produck, saves their original passages, asks a language model for claims with quotations, and verifies each quotation against the saved text. Anything it cannot check is labelled unverified.
 
@@ -15,7 +15,19 @@
 
 <p align="center"><sub>Real interface, captured from the browser test suite with sample data.</sub></p>
 
-## Judging scorecard
+<p align="center">
+  <a href="https://vimeo.com/1259073832"><img src="docs/visuals/video-demo.svg" alt="Watch the 3-minute demo" width="32%"></a>
+  <a href="https://vimeo.com/1259073888"><img src="docs/visuals/video-launch.svg" alt="Watch the launch video" width="32%"></a>
+  <a href="https://vimeo.com/1259073904"><img src="docs/visuals/video-duck.svg" alt="Watch the duck ask for a source" width="32%"></a>
+</p>
+
+<h2 align="center"><img src="docs/visuals/h-problem.svg" alt="The problem" width="100%"></h2>
+
+An answer can read well and still be unsupported. A link alone does not show which sentence on the page backs which claim, and checking by hand means many tabs. Proofline keeps the passage, its position in the saved text and its source together.
+
+<p align="center"><img src="docs/visuals/problem.svg" alt="problem" width="100%"></p>
+
+<h2 align="center"><img src="docs/visuals/h-scorecard.svg" alt="Judging scorecard" width="100%"></h2>
 
 <p align="center"><img src="docs/visuals/judging.svg" alt="Product quality, verified build trace and reuse lift with current evidence" width="100%"></p>
 
@@ -25,7 +37,11 @@
 | **Verified build trace** | Harness paired and local suites pass. Platform verification is **not yet recorded** | [Audit report](docs/produck-audit.md) |
 | **Reuse lift** | Measured with matched pairs. **No lift observed** | [Method and transcripts](docs/produck-audit.md) |
 
-## Try it in 90 seconds
+<p align="center"><img src="docs/visuals/duck-parade.svg" alt="Duck parade" width="100%"></p>
+
+<h2 align="center"><img src="docs/visuals/h-try.svg" alt="Try it in 90 seconds" width="100%"></h2>
+
+<p align="center"><img src="docs/visuals/walkthrough.svg" alt="walkthrough" width="100%"></p>
 
 1. Open [Proofline](https://proofline-web-2026.onrender.com) and start a guest session. The backend may need a short warm-up.
 2. In **Web search**, ask `How does FastAPI validate request bodies?`
@@ -35,9 +51,9 @@
 
 The palm gesture is optional and research works without it. Live results depend on provider availability and quotas.
 
-<p align="center"><a href="https://vimeo.com/1258974971"><img src="docs/visuals/demo-video.svg" alt="Watch the Proofline demo" width="100%"></a></p>
+<h2 align="center"><img src="docs/visuals/h-different.svg" alt="What makes it different" width="100%"></h2>
 
-## What makes it different
+<p align="center"><img src="docs/visuals/features.svg" alt="features" width="100%"></p>
 
 | Feature | What it does |
 | --- | --- |
@@ -52,7 +68,9 @@ The palm gesture is optional and research works without it. Live results depend 
 | 📄 **Research reports** | Review findings, supporting passages and source links, and print or save the report as PDF. |
 | 🎨 **Product experience** | Responsive React workspace, theme switching, motion, illustrated empty states, Hugeicons and clear error handling. |
 
-## How it works
+<h2 align="center"><img src="docs/visuals/h-how.svg" alt="How it works" width="100%"></h2>
+
+<p align="center"><img src="docs/visuals/result-states.svg" alt="result-states" width="100%"></p>
 
 <p align="center"><img src="docs/visuals/evidence-flow.svg" alt="Discover, inspect, store, generate, verify" width="100%"></p>
 
@@ -61,6 +79,7 @@ The palm gesture is optional and research works without it. Live results depend 
 <p align="center"><img src="docs/visuals/architecture.svg" alt="System architecture" width="100%"></p>
 
 ```mermaid
+%%{init: {'theme':'base','themeVariables':{'background':'#fbf0d9','primaryColor':'#ffd65a','primaryTextColor':'#22233e','primaryBorderColor':'#22233e','lineColor':'#22233e','actorBkg':'#fff8e8','noteBkgColor':'#a9ecd0','labelBoxBkgColor':'#c4b0ff'}}}%%
 sequenceDiagram
     actor U as Researcher
     participant A as FastAPI
@@ -83,7 +102,43 @@ sequenceDiagram
     end
 ```
 
-## Produck integration
+### See a real report
+
+<p align="center"><a href="docs/sample-report.pdf"><img src="docs/visuals/sample-report.svg" alt="Sample report: five passages saved, three cited, unknown dates labelled" width="100%"></a></p>
+
+[Open the exported PDF](docs/sample-report.pdf). It shows each cited passage with its source link, and states that quotation matching does not establish the accuracy of the interpretation.
+
+<h2 align="center"><img src="docs/visuals/h-deep.svg" alt="Under the hood" width="100%"></h2>
+
+### From page to passage
+
+<p align="center"><img src="docs/visuals/indexing.svg" alt="indexing" width="100%"></p>
+
+Passages are slices of the saved text, never rewritten. Duplicate detection normalises whitespace only to compare, so the stored quote stays exact. Source: [passages.py](app/passages.py).
+
+### The evidence gate
+
+<p align="center"><img src="docs/visuals/gate.svg" alt="gate" width="100%"></p>
+
+A single passage has to qualify. Clues are never combined across pages, and term overlap is treated as a reason to review, not as proof. Source: [evidence_check.py](app/evidence_check.py).
+
+### Quote verification
+
+<p align="center"><img src="docs/visuals/quote-check.svg" alt="quote check" width="100%"></p>
+
+A claim that fails any check is not shown as cited. Source: [evidence_ai.py](app/evidence_ai.py).
+
+<p align="center"><img src="docs/visuals/compare.svg" alt="compare" width="100%"></p>
+
+### Explainable ranking
+
+<p align="center"><img src="docs/visuals/ranking.svg" alt="ranking" width="100%"></p>
+
+Every result carries its score parts and a plain reason, such as matched terms, official documentation or a promotion warning. Source: [ranking.py](app/ranking.py).
+
+<h2 align="center"><img src="docs/visuals/h-produck.svg" alt="Produck integration" width="100%"></h2>
+
+<p align="center"><img src="docs/visuals/produck-flow.svg" alt="produck-flow" width="100%"></p>
 
 Produck is a core part of the source-discovery workflow, not simply a branding integration.
 
@@ -94,7 +149,7 @@ Produck is a core part of the source-discovery workflow, not simply a branding i
 
 See [hosted_produck.py](app/hosted_produck.py), [transport.py](app/transport.py), [discovery.py](app/discovery.py) and [auto_research.py](app/auto_research.py).
 
-## Reuse lift, measured honestly
+<h2 align="center"><img src="docs/visuals/h-lift.svg" alt="Reuse lift, measured honestly" width="100%"></h2>
 
 <p align="center"><img src="docs/visuals/benchmark.svg" alt="Cold agent versus Produck replay across three pairs" width="100%"></p>
 
@@ -108,7 +163,7 @@ See [hosted_produck.py](app/hosted_produck.py), [transport.py](app/transport.py)
 
 `produck doctor` reported 17 passes and one historical task warning. Every CLI check returned `ASK` (exit 2), with no automated passes or failures. [Read the full audit](docs/produck-audit.md).
 
-## Engineering proof
+<h2 align="center"><img src="docs/visuals/h-engineering.svg" alt="Engineering proof" width="100%"></h2>
 
 - **Tests:** 63/63 backend tests and all 18 browser scenario groups passed in CI.
 - **Security basics:** signed guest sessions, rate limits, production API key, untrusted-source handling.
@@ -136,7 +191,33 @@ The deployed guest session returned five web results, five saved passages and fo
 
 </details>
 
-## Technology stack
+<h2 align="center"><img src="docs/visuals/h-security.svg" alt="Security and data" width="100%"></h2>
+
+<p align="center"><img src="docs/visuals/security.svg" alt="security" width="100%"></p>
+
+<p align="center"><img src="docs/visuals/data-model.svg" alt="data model" width="100%"></p>
+
+<p align="center"><img src="docs/visuals/session.svg" alt="session" width="100%"></p>
+
+Passages are deleted with their source. Pattern filtering reduces prompt-injection risk but does not remove it. Sources: [guest_session.py](app/guest_session.py), [rate_limit.py](app/rate_limit.py), [migrations](migrations).
+
+<h2 align="center"><img src="docs/visuals/h-quality.svg" alt="Tests and delivery" width="100%"></h2>
+
+<p align="center"><img src="docs/visuals/tests.svg" alt="tests" width="100%"></p>
+
+<p align="center"><img src="docs/visuals/ci.svg" alt="ci" width="100%"></p>
+
+<p align="center"><img src="docs/visuals/deploy.svg" alt="deploy" width="100%"></p>
+
+<h2 align="center"><img src="docs/visuals/h-build.svg" alt="Build story" width="100%"></h2>
+
+<p align="center"><img src="docs/visuals/timeline.svg" alt="timeline" width="100%"></p>
+
+Times are commit timestamps from the repository history (IST). Kickoff was 30 December at 7:30 PM IST. [Browse the commits](https://github.com/Manu577228/Produck2026/commits/main).
+
+<h2 align="center"><img src="docs/visuals/h-stack.svg" alt="Technology stack" width="100%"></h2>
+
+<p align="center"><img src="docs/visuals/stack.svg" alt="stack" width="100%"></p>
 
 | Layer | Technologies |
 | --- | --- |
@@ -149,7 +230,7 @@ The deployed guest session returned five web results, five saved passages and fo
 | Deployment | Render static site and API service |
 | Testing | Python unittest, Playwright smoke tests, GitHub Actions |
 
-## Run it yourself
+<h2 align="center"><img src="docs/visuals/h-run.svg" alt="Run it yourself" width="100%"></h2>
 
 <details>
 <summary><b>Local setup</b></summary>
@@ -318,7 +399,57 @@ The repository includes tests for API integration, evidence checking, request li
 
 </details>
 
-## Limitations
+<h2 align="center"><img src="docs/visuals/h-faq.svg" alt="Questions judges may ask" width="100%"></h2>
+
+<details>
+<summary><b>Does a checked citation mean the claim is true?</b></summary>
+<br>
+
+No. It shows the quotation exists in the saved source text. You still judge the source and the interpretation.
+
+</details>
+
+<details>
+<summary><b>Did the Produck replay make the agent faster?</b></summary>
+<br>
+
+No. Across three matched pairs on one task, replay was slower on average, with the same pass rate and turns. The [audit](docs/produck-audit.md) has the method and transcripts.
+
+</details>
+
+<details>
+<summary><b>Are the Produck journeys platform-verified?</b></summary>
+<br>
+
+Not at the time of the audit. All three were unverified.
+
+</details>
+
+<details>
+<summary><b>What happens when there is not enough evidence?</b></summary>
+<br>
+
+The app says so. Any general model answer is labelled unverified.
+
+</details>
+
+<details>
+<summary><b>Do I need the palm gesture?</b></summary>
+<br>
+
+No. It is optional, and it is not identity verification.
+
+</details>
+
+<details>
+<summary><b>Can I run it without a hosted model?</b></summary>
+<br>
+
+Yes. Configure local Ollama as the AI provider.
+
+</details>
+
+<h2 align="center"><img src="docs/visuals/h-limits.svg" alt="Limitations" width="100%"></h2>
 
 - Source text is untrusted. Pattern filters and model instructions reduce prompt-injection risk but cannot eliminate it.
 - Citation verification means exact text matches a saved extract, not that a claim is correct or that the live page has remained unchanged.
@@ -327,14 +458,14 @@ The repository includes tests for API integration, evidence checking, request li
 - Search, extraction, and AI generation depend on external provider availability, rate limits and access. Unverified answers are deliberately labeled.
 - The current project is a hackathon prototype, not a production-grade fact-checking or biometric authentication system.
 
-## What comes next
+<h2 align="center"><img src="docs/visuals/h-next.svg" alt="What comes next" width="100%"></h2>
 
 - Claim-level evidence entailment and contradiction detection across independent sources.
 - Better multilingual ranking, source diversification and evaluation datasets.
 - Durable background research jobs and more robust provider observability.
 - Optional account-based research libraries and collaborative workspaces.
 
-## Team Cupcake
+<h2 align="center"><img src="docs/visuals/h-team.svg" alt="Team Cupcake" width="100%"></h2>
 
 <p align="center"><img src="docs/visuals/team-ducks.gif" alt="Animated Proofline ducks" width="220"></p>
 <p align="center"><b>Manu · Abhiram · Gowri</b><br>Built for Quackathon 2026, with thanks to Produck and the open-source community.<br><sub>Illustration credits: <a href="frontend/public/illustrations/LICENSE-getillustrations.txt">asset license</a></sub></p>
