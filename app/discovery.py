@@ -195,7 +195,7 @@ async def find(body: FindRequest):
         # One optional lookup. Preserve the first pass even if the provider can't filter.
         try:
             async with asyncio.timeout(9):
-                extra = await request("find", query=query, count=4, domains=missing, **filters)
+                extra = await request("find", query=query + " site:" + missing[0], count=6, domains=missing, **filters)
             collect(extra, "documentation", missing)
         except (HTTPException, TimeoutError):
             warnings.append("The documentation lookup was unavailable. Showing web results.")
