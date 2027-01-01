@@ -1,161 +1,107 @@
-<p align="center"><img src="docs/visuals/cream/hero.svg" alt="Proofline: ask anything, prove everything" width="100%"></p>
+<p align="center"><img src="docs/visuals/v2/hero.svg" alt="Proofline: ask anything, prove everything" width="100%"></p>
+
 <p align="center">
-<a href="https://proofline-web-2026.onrender.com"><img alt="Live app" src="https://img.shields.io/badge/Live_app-FFD93D?style=for-the-badge&labelColor=17151F"></a>
-<a href="https://vimeo.com/1259105185?share=copy&fl=sv&fe=ci"><img alt="Watch demo" src="https://img.shields.io/badge/Watch_demo-FFB3C7?style=for-the-badge&labelColor=17151F"></a>
-<a href="https://proofline-api-2026.onrender.com/docs"><img alt="API docs" src="https://img.shields.io/badge/API_docs-C7B6FF?style=for-the-badge&labelColor=17151F"></a>
-<a href="docs/README.md"><img alt="Documentation" src="https://img.shields.io/badge/Documentation-A8E6C3?style=for-the-badge&labelColor=17151F"></a>
+<a href="https://proofline-web-2026.onrender.com/"><img alt="Open the live app" src="https://img.shields.io/badge/Open_the_live_app-FFD84A?style=for-the-badge&labelColor=171614"></a>
+<a href="https://vimeo.com/1259105185?share=copy&fl=sv&fe=ci"><img alt="Watch the demo" src="https://img.shields.io/badge/Watch_the_demo-FFB1C9?style=for-the-badge&labelColor=171614"></a>
+<a href="https://proofline-api-2026.onrender.com/docs"><img alt="API reference" src="https://img.shields.io/badge/API_reference-BEA9FF?style=for-the-badge&labelColor=171614"></a>
+<a href="docs/README.md"><img alt="Operations guide" src="https://img.shields.io/badge/Operations_guide-A8EBC9?style=for-the-badge&labelColor=171614"></a>
 </p>
 
-**Proofline is an evidence-first AI research workspace.** It discovers sources, saves the original passages, checks quotations against that saved text, and labels what it cannot substantiate.
+**Proofline is an evidence-first AI research workspace.** Ask a question and it gathers sources, writes a cited answer, and lets you trace claims back to where they came from. When it cannot back something up, it says so.
 
-<p align="center"><img src="docs/visuals/product-tour.gif" alt="Product tour: ask a question, open a checked citation, search saved evidence, keep the report" width="90%"><br><sub>Product tour recorded with UI test data</sub></p>
+<p align="center">
+<a href="#proofline-command">Command</a> ·
+<a href="#from-answer-to-proof">Proof</a> ·
+<a href="#the-workspace">Workspace</a> ·
+<a href="#powered-by-produck">Produck</a> ·
+<a href="#architecture">Architecture</a> ·
+<a href="#run-it-locally">Run it</a> ·
+<a href="#honest-limits">Limits</a>
+</p>
 
-<p align="center"><img src="docs/visuals/cream/h-judges.svg" alt="For judges" width="100%"></p>
-<p align="center"><img src="docs/visuals/cream/walkthrough.svg" alt="Five-step judging walkthrough" width="100%"></p>
-Try this question in the [live app](https://proofline-web-2026.onrender.com): `How does FastAPI validate request bodies?` A sleeping hosted instance may take a moment to wake.
+## Try it in one minute
 
-| Judging dimension | What to assess | Direct evidence |
-| --- | --- | --- |
-| **Problem & impact** | AI answers need inspectable source passages, not merely fluent prose and links | [Problem statement](#the-problem), [live workspace](https://proofline-web-2026.onrender.com) |
-| **Innovation** | Passage-level provenance, quotation checks, explicit unverified states | [Evidence checker](app/evidence_check.py), [ranking](app/ranking.py) |
-| **Produck utilization** | Hosted and MCP connectors, multiple provider adapters, auditable workflow reuse | [Produck services](#powered-by-produck), [audit](docs/produck-audit.md) |
-| **Technical complexity** | React + FastAPI + PostgreSQL + provider routing + AI synthesis | [Architecture](docs/README.md), [API](https://proofline-api-2026.onrender.com/docs) |
-| **Working product / UX** | Guest onboarding, discovery, inspection, saved sources, research, verification | [New demo](https://vimeo.com/1259105185?share=copy&fl=sv&fe=ci), [app](https://proofline-web-2026.onrender.com) |
-| **Engineering quality** | Tests, migrations, CI, browser smoke coverage, deployment | [Tests](tests/), [Actions](https://github.com/Manu577228/Proofline/actions) |
-| **Responsible AI** | Clear distinction between quote matching and factual truth | [Trust boundaries](#honest-limits) |
+1. Open the [live app](https://proofline-web-2026.onrender.com/). A sleeping instance can take a moment to wake.
+2. On **Command**, ask: `How does React compare with Vue for modern frontend development?`
+3. Watch each service report in, then click a citation number to jump to its source.
+4. Open **Research** and ask: `How does FastAPI validate request bodies?`
+5. Open a citation and compare it with the saved text.
 
-<sub>Organized by common hackathon dimensions; the official rubric has not been provided.</sub>
+## Proofline Command
 
-## The problem
+<p align="center"><img src="docs/visuals/v2/command.svg" alt="Nine services feeding one cited answer" width="100%"></p>
 
-<p align="center"><img src="docs/visuals/cream/h-problem.svg" alt="The problem" width="100%"></p>
-<p align="center"><img src="docs/visuals/cream/problem.svg" alt="Typical AI answer compared with Proofline" width="100%"></p>
-## How it works
+Command is the home screen. One question is routed to the services that fit it. You get:
 
-<p align="center"><img src="docs/visuals/cream/h-how.svg" alt="How it works" width="100%"></p>
-<p align="center"><img src="docs/visuals/cream/pipeline.svg" alt="Discover, inspect, research, verify, organize" width="100%"></p>
-The part worth opening is the [evidence checker](app/evidence_check.py). The answer and inspect endpoints use a deliberately conservative lexical screen. Passing it means a passage is worth reviewing, not that it is true.
+- a single answer with numbered, clickable citations
+- **contradictions** shown side by side when sources disagree, and points of agreement when they align
+- a confidence label and follow-up questions
+- source cards you can filter by service
+- a full execution trace, plus Markdown and print-to-PDF reports
 
-<p align="center"><img src="docs/visuals/cream/selection-rule.svg" alt="Passage selection rule" width="100%"></p>
-## Architecture
+### How it chooses
 
-<p align="center"><img src="docs/visuals/cream/h-arch.svg" alt="Architecture" width="100%"></p>
-<p align="center"><img src="docs/visuals/cream/architecture.svg" alt="React, FastAPI, Produck, PostgreSQL, Groq or Ollama, evidence checker" width="100%"></p>
-Missing sources, provider errors, insufficient evidence and uncertain publication dates are shown to the user rather than hidden.
+<p align="center"><img src="docs/visuals/v2/routing.svg" alt="Routing rules from question to services" width="100%"></p>
+
+The rules live in [`app/orchestrator.py`](app/orchestrator.py).
+
+### What happens during a run
+
+<p align="center"><img src="docs/visuals/v2/run.svg" alt="Route, gather, deep read, synthesize" width="100%"></p>
+
+Progress streams to the browser as it happens. Wikipedia, GitHub, CoinGecko, Crossref and OpenAlex have labelled public-API fallbacks. If the AI provider is unavailable, you still get the gathered sources.
+
+## From answer to proof
+
+Command is for breadth. **Research** is for proof: it extracts pages, saves their passages and checks citations against that saved text.
+
+<p align="center"><img src="docs/visuals/v2/proof.svg" alt="A quotation traced to its citation record" width="100%"></p>
+
+<p align="center"><img src="docs/visuals/v2/gate.svg" alt="Rules a passage must pass" width="100%"></p>
+
+This gate, in [`app/evidence_check.py`](app/evidence_check.py), is deliberately conservative. Passing means a passage is worth reviewing, not that it is correct. An answer without checked citations is labelled unverified.
+
+## The workspace
+
+<p align="center"><img src="docs/visuals/v2/workspace.svg" alt="Command, Research, Web search and Saved" width="100%"></p>
 
 ## Powered by Produck
 
-<p align="center"><img src="docs/visuals/cream/h-produck.svg" alt="Powered by Produck" width="100%"></p>
-<p align="center"><img src="docs/visuals/cream/produck.svg" alt="Service adapters" width="100%"></p>
-Proofline uses **Produck hosted REST** and **local Produck MCP** as integration paths. The repository includes the following service-specific adapters or route handling. **Implemented does not mean every provider is configured, exercised in the demo, or guaranteed available.**
+Proofline reaches providers through **Produck hosted REST** or a **local Produck MCP** connector.
 
-<details>
-<summary><b>Service-by-service evidence table</b></summary>
-
-| Service | Implementation / use | Source |
+| Service | Used for | Code |
 | --- | --- | --- |
-| **Tavily** | Hosted/MCP web search and source extraction | [Hosted transport](app/hosted_produck.py), [discovery](app/discovery.py) |
-| **Serper** | Alternate search and freshness-aware discovery | [Adapter](app/produck_serper.py) |
-| **Firecrawl** | Hosted page scraping | [Hosted transport](app/hosted_produck.py) |
-| **Jina** | Alternative page extraction | [Hosted transport](app/hosted_produck.py) |
-| **Exa** | Search provider adapter | [Adapter](app/produck_exa.py) |
-| **Crossref** | Scholarly metadata | [Adapter](app/produck_crossref.py) |
-| **OpenAlex** | Scholarly works lookup | [Hosted transport](app/hosted_produck.py) |
-| **Wikipedia** | Encyclopedic information | [Adapter](app/produck_wikipedia.py) |
-| **GitHub** | Repository information | [Adapter](app/produck_github.py) |
-| **CoinGecko** | Market data | [Adapter](app/produck_coingecko.py) |
-| **AssemblyAI** | Audio/speech integration | [Adapter](app/produck_assemblyai.py) |
-| **ElevenLabs** | Text-to-speech route handling | [Hosted transport](app/hosted_produck.py) |
-| **Media services** | Media-specific provider integration | [Adapter](app/produck_media.py) |
+| Tavily | Web search and extraction | [discovery](app/discovery.py) |
+| Serper | Alternate, freshness-aware search | [adapter](app/produck_serper.py) |
+| Exa | Similar-page search | [adapter](app/produck_exa.py) |
+| Firecrawl, Jina | Page reading | [transport](app/hosted_produck.py) |
+| Wikipedia | Background | [adapter](app/produck_wikipedia.py) |
+| Crossref, OpenAlex | Scholarly works | [Crossref](app/produck_crossref.py), [transport](app/hosted_produck.py) |
+| GitHub | Repository context | [adapter](app/produck_github.py) |
+| CoinGecko | Market data | [adapter](app/produck_coingecko.py) |
+| AssemblyAI | Speech | [adapter](app/produck_assemblyai.py) |
+| ElevenLabs, Supadata | Speech and transcript routes | [media](app/produck_media.py) |
 
-</details>
+Command also searches Hacker News through its public APIs. A route existing in the code does not mean that provider is configured or available on a given deployment.
 
-**Produck capabilities exposed:** read-only service catalog (`GET /v1/produck/catalog`), route search (`GET /v1/produck/routes`), route details (`GET /v1/produck/routes/{route_id}`), plus provider discovery and invocation. Catalog entries are not proof of working authorization.
+The [workflow audit](docs/produck-audit.md) is a historical record. It reports passing backend tests, but its three journey records stayed unverified and the small replay comparison showed no speedup.
 
-**Saved Produck workflow variants:** `backend-regression-testing`, `backend-workflow-replay`, and `saved-workflow-verification`. The [historical audit](docs/produck-audit.md) reports **62/62 backend tests** and **4/4 targeted regression tests**, but all three journey records remained **unverified**. CLI checks requested manual judgment rather than reporting automated passes; the small replay comparison did **not** show a speedup.
+## Architecture
 
-## Honest limits
+<p align="center"><img src="docs/visuals/v2/architecture.svg" alt="System architecture" width="100%"></p>
 
-<p align="center"><img src="docs/visuals/cream/h-trust.svg" alt="Honest limits" width="100%"></p>
-<p align="center"><img src="docs/visuals/cream/trust.svg" alt="What a check proves and does not prove" width="100%"></p>
-<details>
-<summary><b>All trust boundaries</b></summary>
-
-- A checked quotation is a match to **stored text**, not independent fact-checking.
-- Web pages and snippets are untrusted inputs; prompt-injection mitigations cannot guarantee safety.
-- Source dates may be missing or uncertain. An undated result is not a verified in-window publication.
-- A signed guest session scopes saved sources; the optional palm gesture is an interface interaction, **not biometric authentication**.
-- Provider availability, permissions, model outputs and extraction quality can change.
-- A print-to-PDF report is a presentation of research evidence, not a certification of truth.
-
-</details>
-
-## Stack and quality
-
-<p align="center"><img src="docs/visuals/cream/h-stack.svg" alt="Stack and quality" width="100%"></p>
-<p align="center"><img src="docs/visuals/cream/stack.svg" alt="Technology layers" width="100%"></p>
-<details>
-<summary><b>Full technology table</b></summary>
-
-| Layer | Implementation |
+| Layer | Built with |
 | --- | --- |
-| Web app | React 19, TypeScript, Vite 6, Tailwind CSS 4, Motion, Hugeicons |
+| Web | React 19, TypeScript, Vite 6, Tailwind CSS 4, Motion |
 | API | Python, FastAPI, Pydantic |
-| Persistence | PostgreSQL, SQL migrations, indexed passages and guest ownership |
-| Discovery | Produck hosted API / MCP; provider adapters for search, extraction and research sources |
-| Synthesis | Groq or locally configured Ollama |
-| Interaction | Nova contextual video, browser voice input, optional MediaPipe-based palm interaction |
-| Quality | Python unittest, Playwright browser smoke tests, GitHub Actions |
-| Deployment | Docker for backend, Render-compatible frontend and API |
+| Data | PostgreSQL with SQL migrations |
+| AI | Groq, or Ollama locally |
+| Quality | Python unittest, Playwright smoke tests, GitHub Actions |
+| Deploy | Docker backend on Render, static frontend |
 
-Provider adapters in `app/` include Tavily-related hosted discovery, Serper, Exa, Crossref, Wikipedia, GitHub, CoinGecko, AssemblyAI and media-specific integrations. Their availability depends on configuration and provider access.
+## Run it locally
 
-</details>
-<details>
-<summary><b>Run the tests</b></summary>
-
-```bash
-# Backend: with a test PostgreSQL database configured
-python -m pip install -r requirements-test.txt
-python -m app.migrate
-python -m unittest discover -s tests -v
-
-# Frontend
-cd frontend
-npm ci
-npm run build
-npx playwright install chromium
-npm run smoke
-```
-
-The repository includes integration, session isolation, citation, ranking, provider, request-limit, authentication and browser scenario tests. Check [GitHub Actions](https://github.com/Manu577228/Proofline/actions) for the **current** result; historical test counts and replay measurements are documented separately and must not be mistaken for a fresh run.
-
-</details>
-<details>
-<summary><b>API at a glance</b></summary>
-
-| Method | Endpoint | Purpose |
-| --- | --- | --- |
-| GET | `/health` | API health |
-| POST | `/v1/session` | Create guest session |
-| GET | `/v1/produck/status` | Discovery connector status |
-| POST | `/v1/find` | Discover and rank sources |
-| POST | `/v1/inspect` | Extract and inspect evidence |
-| POST | `/v1/open` | Reopen and verify citation |
-| GET / POST | `/v1/sources` | List / add sources |
-| DELETE | `/v1/sources/{source_id}` | Delete saved source |
-| POST | `/v1/answer` | Retrieve saved evidence |
-| POST | `/v1/research` | Run evidence-aware research |
-
-See the [interactive OpenAPI docs](https://proofline-api-2026.onrender.com/docs) for the full request schemas and additional routes.
-
-</details>
-
-## Run it
-
-<p align="center"><img src="docs/visuals/cream/h-run.svg" alt="Run it" width="100%"></p>
-<p align="center"><img src="docs/visuals/cream/run.svg" alt="Clone, configure, compose up, npm run dev" width="100%"></p>
-**Prerequisites:** Git, Docker with Compose, Node.js 20+ and npm. For direct Python development, use Python 3.12+ and a reachable PostgreSQL instance.
+You need Git, Docker with Compose, and Node.js 20+.
 
 ```bash
 git clone https://github.com/Manu577228/Proofline.git
@@ -164,7 +110,7 @@ cp .env.example .env
 docker compose up -d --build
 ```
 
-Start the frontend separately:
+In a second terminal:
 
 ```bash
 cd frontend
@@ -172,68 +118,105 @@ npm ci
 npm run dev
 ```
 
-Open [http://localhost:5173](http://localhost:5173). The local API reference is at [http://localhost:8000/docs](http://localhost:8000/docs).
+Open <http://localhost:5173>. The API reference is at <http://localhost:8000/docs>. The first start downloads a local Ollama model.
 
 <details>
-<summary><b>Run without Docker and use the local Produck connector</b></summary>
+<summary><b>Without Docker</b></summary>
 
-To run the API without Docker, configure PostgreSQL and environment variables, then:
+Use Python 3.12+ and a reachable PostgreSQL database.
 
 ```bash
 python3.12 -m venv .venv
 source .venv/bin/activate
-python -m pip install -r requirements.txt
+pip install -r requirements.txt
 python -m app.migrate
-python -m uvicorn app.main:app --reload
+uvicorn app.main:app --reload
 ```
 
-For a local Produck connector on macOS, see `scripts/produck.sh`; Windows users can inspect `scripts/produck-windows.sh`. The hosted API and local connector are alternative integration paths, not credentials to publish in the frontend.
+For the local Produck connector, see `scripts/produck.sh` (macOS) or `scripts/produck-windows.sh`.
 
 </details>
+
 <details>
 <summary><b>Configuration</b></summary>
 
-Start from [`.env.example`](.env.example). Common settings:
-
-| Variable | Use |
+| Variable | Purpose |
 | --- | --- |
-| `DATABASE_URL` | PostgreSQL database connection |
-| `DATABASE_URL_UNPOOLED` | Optional direct migration connection |
-| `CORS_ORIGINS` | Permitted frontend origins |
-| `EVIDENCE_API_KEY` | API authentication for protected deployments |
-| `GROQ_API_KEY`, `GROQ_MODEL` | Hosted model configuration |
-| `OLLAMA_BASE_URL` | Local OpenAI-compatible Ollama endpoint |
-| `PRODUCK_API_KEY` | Hosted discovery credential, when configured |
-| `VITE_API_URL` | Public backend origin used by the frontend |
+| `DATABASE_URL` | PostgreSQL connection |
+| `DATABASE_URL_UNPOOLED` | Optional direct connection for migrations |
+| `CORS_ORIGINS` | Allowed frontend origins |
+| `EVIDENCE_API_KEY` | Protects API access |
+| `PRODUCK_API_KEY` | Hosted Produck access |
+| `AI_PROVIDER` | `groq` or `ollama` |
+| `GROQ_API_KEY`, `GROQ_MODEL` | Hosted model |
+| `OLLAMA_URL`, `OLLAMA_MODEL` | Local model |
+| `VITE_API_URL` | Backend origin used by the frontend |
 
-Additional production settings are described in [the operations guide](docs/README.md). Never commit real secrets or put backend credentials in a `VITE_` variable.
+Never put a secret in a `VITE_` variable. It ships to the browser.
 
 </details>
 
 <details>
-<summary><b>Repository map and further reading</b></summary>
+<summary><b>Tests</b></summary>
 
-```text
-Proofline/
-├── app/                 FastAPI, evidence, research and provider adapters
-├── frontend/            React UI, Nova assets and browser tests
-├── migrations/          PostgreSQL schema and indexing
-├── scripts/             Local connector and CLI utilities
-├── tests/               Backend test suite
-├── docs/                Architecture, operations and historical audit
-├── .github/workflows/   Continuous integration
-├── Dockerfile
-└── docker-compose.yml
+```bash
+pip install -r requirements-test.txt
+python -m app.migrate        # point DATABASE_URL at a test database
+python -m unittest discover -s tests -v
+
+cd frontend
+npm ci && npm run build
+npx playwright install chromium
+npm run smoke
 ```
 
-## Further reading
-
-- [Architecture, local development and operations](docs/README.md)
-- [Historical Produck workflow audit](docs/produck-audit.md) — preserved as a historical measurement, **not** a claim of current platform verification or speedup.
-- [Frontend design notes](frontend/DESIGN.md)
-- [Source code and history](https://github.com/Manu577228/Proofline)
+Current results are on [GitHub Actions](https://github.com/Manu577228/Proofline/actions).
 
 </details>
 
-<p align="center"><img src="docs/visuals/cream/footer.svg" alt="Ask, inspect, know what is still unverified" width="100%"></p>
-<p align="center"><b>Built by Team Cupcake for Quackathon 2026</b></p>
+<details>
+<summary><b>API at a glance</b></summary>
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| GET | `/health` | Health check |
+| POST | `/v1/session` | Guest session |
+| POST | `/v1/orchestrate` | Run Command |
+| POST | `/v1/orchestrate/stream` | Run Command with live events |
+| GET | `/v1/orchestrate/services` | Service catalogue |
+| POST | `/v1/research` | Evidence-aware research |
+| POST | `/v1/find` | Find and rank sources |
+| POST | `/v1/inspect` | Extract a page |
+| POST | `/v1/open` | Reopen a citation |
+| GET, POST | `/v1/sources` | List or add sources |
+| DELETE | `/v1/sources/{source_id}` | Delete a source |
+| POST | `/v1/answer` | Search saved evidence |
+
+</details>
+
+<details>
+<summary><b>Repository map</b></summary>
+
+```text
+app/          FastAPI, orchestration, evidence checks, provider adapters
+frontend/     React app, Nova guide, browser tests
+migrations/   PostgreSQL schema
+scripts/      Produck connector and CLI tools
+tests/        Backend tests
+docs/         Operations guide, audit, visuals
+```
+
+</details>
+
+## Honest limits
+
+- A checked quotation matches **stored text**. It is not independent fact-checking.
+- Command answers rest on search snippets and page extracts, not quote-verified evidence.
+- The confidence label is the model's own rating, not a measured accuracy.
+- Web content is untrusted input. Prompt-injection defences cannot guarantee safety.
+- Publication dates can be missing or uncertain.
+- The palm gesture is an interface interaction, **not biometric authentication**.
+
+<p align="center"><img src="docs/visuals/v2/team.svg" alt="Built by Team Cupcake: Manu, Abhiram and Gowri" width="100%"></p>
+
+<p align="center"><a href="LICENSE">MIT License</a></p>
