@@ -23,6 +23,7 @@ from .ranking import normalize
 from .passages import INSTRUCTION, index_source
 from .discovery import InspectRequest, extract, router as search_router
 from .transport import router as connector_router
+from .produck_catalog import router as produck_catalog_router
 from .rate_limit import RateLimitMiddleware
 
 MAX_REQUEST_BYTES = 2 * 1024 * 1024
@@ -102,6 +103,7 @@ app = FastAPI(
     version="0.3.0",
 )
 app.include_router(connector_router)
+app.include_router(produck_catalog_router)
 app.include_router(guest_session_router)
 app.add_middleware(RequestSizeLimit)
 
