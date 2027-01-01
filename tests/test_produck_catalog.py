@@ -2,7 +2,7 @@ import unittest
 from unittest.mock import patch
 
 from fastapi import HTTPException
-from app.produck_catalog import WORKFLOWS, catalog, normalize_catalog
+from app.produck_catalog import WORKFLOWS, catalog, normalize_catalog, discover_routes, route_details
 
 
 class ProduckCatalogTests(unittest.IsolatedAsyncioTestCase):
@@ -38,3 +38,25 @@ class ProduckCatalogTests(unittest.IsolatedAsyncioTestCase):
             result = await catalog()
         self.assertEqual(result["count"], 1)
         fetch.assert_called_once_with("services")
+
+    async def test_discovery_does_not_execute_provider(self):
+        with patch("app.produck_catalog.hosted_produck.configured", return_value=True), \
+             patch("app.produck_catalog.hosted_produck._json", return_value={
+                 "candidates": [{"routeId": "safe-route", "method": "POST",
+                                 "path": "/search", "apiKey": "SECRET"}]
+             }) as fetch:
+            result = await discover_routes("tavily", "/search")
+        self.assertEqual(result["count"], 1)
+        self.assertNotIn("SECRET", str(result))
+        fetch.assert_called_once_with("search", {"provider": "tavily", "query": "/search"})
+
+    async def test_route_detail_excludes_sensitive_fields(self):
+        with patch("app.produck_catalog.hosted_produck.configured", return_value=True), \
+             patch("app.produck_catalog.hosted_produck._json", return_value={
+                 "method": "POST", "path": "/search", "provider": "tavily",
+                 "headers": {"Authorization": "SECRET"}
+             }):
+            result = await route_details("safe-route")
+        self.assertNotIn("SECRET", str(result))
+        with self.assertRaises(HTTPException):
+            await route_details("../secrets")
