@@ -51,6 +51,8 @@ export default function GuestAccess() {
   const stream = useRef<MediaStream|null>(null);
   const tracker = useRef<HandsInstance|null>(null);
   const running = useRef(false);
+  const scanActive = useRef(false);
+  const scanAttempt = useRef(0);
   const holdStarted = useRef<number|null>(null);
   const scanStarted = useRef(0);
   const [progress,setProgress] = useState(0);
@@ -80,37 +82,57 @@ export default function GuestAccess() {
     return () => {active=false;};
   }, []);
 
-  function stopCamera() {
+  function releaseCamera() {
+    scanActive.current=false;
+    scanAttempt.current++;
     running.current=false;
     stream.current?.getTracks().forEach(t=>t.stop()); stream.current=null;
-    tracker.current?.close(); tracker.current=null;
+    if(video.current) video.current.srcObject=null;
+    const currentTracker=tracker.current; tracker.current=null;
+    if(currentTracker){try{void Promise.resolve(currentTracker.close()).catch(()=>{});}catch{/* already closed */}}
+  }
+  function stopCamera() {
+    releaseCamera();
     setCamera(false); setPoints([]);
+  }
+  function cancelScan() {
+    stopCamera(); setModal(false);
+    setStatus(unlockedRef.current ? "Verified — private guest session ready" : "Guest session ready — scan your palm");
   }
   useEffect(() => () => {
     if(toastTimer.current)clearTimeout(toastTimer.current);
-    running.current=false;
-    stream.current?.getTracks().forEach(t=>t.stop());
-    tracker.current?.close();
+    releaseCamera();
   }, []);
 
   async function startCamera() {
-    if (!session || running.current) return;
-    setModal(true);setVerified(false);setProgress(0);holdStarted.current=null;scanStarted.current=performance.now();
+    if (!session || scanActive.current || busy) return;
+    scanActive.current=true;
+    const attempt=++scanAttempt.current;
+    const isActive=()=>scanActive.current && scanAttempt.current===attempt;
+    setModal(true);setVerified(false);setProgress(0);holdStarted.current=null;
     setStatus("Requesting camera permission for hand landmarks…");
     try {
+      if(!navigator.mediaDevices?.getUserMedia) throw new Error("Camera is unavailable. You can still use Proofline research.");
       await loadHands();
+      if(!isActive())return;
       const media=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:false});
+      // A delayed permission response must never reactivate a cancelled scan.
+      if(!isActive() || !video.current){
+        media.getTracks().forEach(t=>t.stop());
+        if(isActive())throw new Error("Camera preview is unavailable");
+        return;
+      }
       stream.current=media;
-      if(!video.current){media.getTracks().forEach(t=>t.stop());return;}
       video.current.srcObject=media;
       await video.current.play();
+      if(!isActive())return;
       const Hands=window.Hands;
       if(!Hands) throw new Error("Hand tracking unavailable");
       const hands=new Hands({locateFile:file=>CDN+file});
       tracker.current=hands;
       hands.setOptions({maxNumHands:1,modelComplexity:0,minDetectionConfidence:.7,minTrackingConfidence:.7});
       hands.onResults(result=>{
-        if(!running.current) return;
+        if(!isActive() || !running.current) return;
         const detected=result.multiHandLandmarks?.[0] || [];
         setPoints(detected);
         const now=performance.now();
@@ -129,19 +151,20 @@ export default function GuestAccess() {
           setStatus("Verified — private guest session ready");
           if(quack.current){quack.current.currentTime=0;void quack.current.play().catch(()=>{});}
           // Close on the next frame, after the tracker has completed its callback.
-          requestAnimationFrame(()=>stopCamera());
+          requestAnimationFrame(()=>{if(isActive())stopCamera();});
         }
       });
+      scanStarted.current=performance.now();
       running.current=true;setCamera(true);
       setStatus("Hold your open palm steady for a moment");
       const tick=async()=>{
-        if(!running.current||!video.current)return;
+        if(!isActive()||!running.current||!video.current)return;
         try{await hands.send({image:video.current});}
-        catch{if(running.current)fail("Hand tracking failed. Please try again.");return;}
-        if(running.current)requestAnimationFrame(tick);
+        catch{if(isActive()&&running.current)fail("Hand tracking failed. Please try again.");return;}
+        if(isActive()&&running.current)requestAnimationFrame(tick);
       };
       void tick();
-    } catch(e) {fail(e instanceof Error?e.message:"Camera unavailable");}
+    } catch(e) {if(isActive())fail(e instanceof Error?e.message:"Camera unavailable");}
   }
   async function reset(){
     if(busy)return;setBusy(true);stopCamera();
@@ -164,7 +187,7 @@ export default function GuestAccess() {
     <span className="pl-guest-status" role="status">{status}</span>
     {session&&<span>Guest · {session}</span>}
     {unlocked?<span className="pl-gesture-unlocked">Palm verified for this tab ✓</span>
-      :<button type="button" onClick={startCamera} disabled={!session}>{camera?"Stop hand scan":"Scan palm to unlock"}</button>}
+      :<button type="button" onClick={camera?cancelScan:startCamera} disabled={!session||busy}>{camera?"Stop hand scan":"Scan palm to unlock"}</button>}
     {session&&<button type="button" disabled={busy} onClick={reset}>New guest session</button>}
     <video ref={video} muted playsInline autoPlay className="pl-hidden-camera" aria-hidden="true" />
     <audio ref={quack} preload="auto" src={`${import.meta.env.BASE_URL}quack_5.mp3`} />
@@ -172,7 +195,7 @@ export default function GuestAccess() {
 
     <small>Your research stays linked to this browser's private guest cookie. Palm scanning is a gesture, not biometric identity verification.</small>
     {modal && <div className="pl-scan-backdrop" role="presentation"><div className="pl-scan-dialog" role="dialog" aria-modal="true" aria-labelledby="pl-scan-title">
-      <button className="pl-scan-close" type="button" aria-label="Close palm scanner" onClick={()=>{stopCamera();setModal(false);}}>×</button>
+      <button className="pl-scan-close" type="button" aria-label="Close palm scanner" onClick={cancelScan}>×</button>
       <div className="pl-scan-eyebrow">PROOFLINE · PRIVATE ACCESS</div>
       <h2 id="pl-scan-title">{verified ? "Verified" : "Palm gesture verification"}</h2>
       <p>{verified ? "Your existing private guest session is ready." : "Hold one open palm steady in front of your camera."}</p>
@@ -181,7 +204,7 @@ export default function GuestAccess() {
         {!verified && <div className="pl-scan-progress"><span>{progress>0 ? `Verifying palm · ${Math.ceil((100-progress)*3/100)}s` : camera ? "Show your open palm to begin" : "Starting camera…"}</span><div className="pl-scan-progress-track"><div style={{width:`${progress}%`}} /></div></div>}
       </div>
       <p className="pl-scan-privacy">Camera frames are processed in your browser; hand landmarks are not saved. This gesture does not identify a returning person.</p>
-      {verified ? <button className="pl-scan-primary" type="button" onClick={()=>setModal(false)}>Continue to Proofline</button> : <button className="pl-scan-primary" type="button" onClick={()=>{stopCamera();setModal(false);}}>Cancel scan</button>}
+      {verified ? <button className="pl-scan-primary" type="button" onClick={()=>setModal(false)}>Continue to Proofline</button> : <button className="pl-scan-primary" type="button" onClick={cancelScan}>Cancel scan</button>}
     </div></div>}
   </section>;
 }
