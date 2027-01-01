@@ -52,6 +52,8 @@ async def github_repository(owner: str, repo: str):
     if not isinstance(result, dict) or not isinstance(result.get("full_name"), str):
         logger.warning("Produck GitHub provider returned unsupported metadata shape")
         raise HTTPException(502, "Produck GitHub response lacks repository metadata.")
+    if result.get("private") or result.get("visibility", "public") != "public":
+        raise HTTPException(404, "Public repository not found.")
     if result["full_name"].casefold() != (owner + "/" + repo).casefold():
         raise HTTPException(502, "Produck returned a different repository.")
     return {

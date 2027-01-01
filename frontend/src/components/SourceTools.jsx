@@ -7,6 +7,7 @@ const modes = {
   Papers: ["Crossref","retrieval augmented generation"],
   Background: ["Wikipedia","Machine learning"],
   "Similar pages": ["Exa","How do vector databases work?"],
+  "Web leads": ["Serper","vector databases"],
   Code: ["GitHub","facebook/react"],
   Markets: ["CoinGecko","bitcoin"]
 };
@@ -57,12 +58,12 @@ export function SourceTools({query, expanded=false}) {
           onChange={e=>{setCustom(e.target.value);setResult(null);}} maxLength={300} required />
         <button disabled={busy || !term.trim()}>{busy ? "Looking up…" : "Find with "+name}</button>
       </div>
-      <small>Via Produck · <button className="pl-example" type="button" disabled={busy} onClick={()=>{setCustom(example);setResult(null);}}>Use “{example}”</button></small>
-      {name === "Exa" ? <small>Web search may retry with Tavily if Exa is unavailable.</small> :
+      <small>Via Produck{kind==="Papers" && " · OpenAlex can substitute for Crossref"} · <button className="pl-example" type="button" disabled={busy} onClick={()=>{setCustom(example);setResult(null);}}>Use “{example}”</button></small>
+      {["Serper","Exa"].includes(name) ? <small>Web search may retry with Tavily if {name} is unavailable.</small> :
         <label><input type="checkbox" checked={direct} disabled={busy} onChange={e=>setDirect(e.target.checked)} /> Allow direct {kind==="Papers" ? "Crossref and Wikipedia lookups" : name+" lookup"} if Produck has no results</label>}
       {kind==="Papers" && <div className="pl-compare">
         <button type="button" disabled={busy || term.trim().length<3} onClick={compare}>Compare sources</button>
-        <small>Search Crossref, Wikipedia and Exa together. Tavily can fill in if Exa is unavailable.</small>
+        <small>Search Crossref, Wikipedia and Exa together. OpenAlex can supply papers if Crossref is unavailable. Tavily can fill in if Exa is unavailable.</small>
       </div>}
     </form>
     <div aria-live="polite">
@@ -95,6 +96,8 @@ export function AudioSource({refresh}) {
     setError("");
     try {
       if (!job && consent) {
+        const check = await request("/v1/produck/assemblyai/availability", undefined, 30000).catch(()=>null);
+        if (!check?.routes_found) throw new Error("No transcription submitted");
         setJob(await request(transcripts,{audio_url:fields.get("url")},65000));
       } else if (job) {
         const path = transcripts+"/"+encodeURIComponent(job.id);
@@ -105,12 +108,13 @@ export function AudioSource({refresh}) {
           refresh();
         }
       }
-    } catch { setError(job ? "Could not update this transcript. Try again." : "Submission unconfirmed. Check AssemblyAI before retrying to avoid duplicate charges."); }
+    } catch (err) { setError(err.message==="No transcription submitted" ? "Produck could not find both audio routes. No recording submitted." : job ? "Could not update this transcript. Try again." : "Submission unconfirmed. Check AssemblyAI before retrying to avoid duplicate charges."); }
     finally { setBusy(false); }
   }
   return <details className="pl-sources">
     <summary>Add audio evidence <span>Transcribe a public recording with AssemblyAI via Produck</span></summary>
     <form onSubmit={run}>
+      {!job && <small>Produck checks both transcription routes before submission. A listed route can still require provider access.</small>}
       {!job ? <>
         <input type="url" pattern="https://.+" name="url" aria-label="Public audio URL" placeholder="https://example.com/interview.mp3" required disabled={busy} maxLength={2048}/>
         <label><input type="checkbox" required checked={consent} disabled={busy} onChange={e=>setConsent(e.target.checked)}/> I have permission to share this recording and accept possible transcription charges.</label>

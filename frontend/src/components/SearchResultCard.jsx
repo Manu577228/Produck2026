@@ -17,7 +17,8 @@ function SearchResultCard({ result, index }) {
     expanded && inspection ? (inspection.evidence.length ? "inspect-ready" : "inspect-empty") : null,
     { targetId, passages: expanded ? inspection?.evidence?.length : undefined, warnings: expanded ? inspection?.warnings?.length : undefined });
 
-  const handleInspect = async () => {
+  const [usedFirecrawl,setUsedFirecrawl] = useState(false);
+  const handleInspect = async (fullPage=false) => {
     if (loading) return;
 
     if (inspection) {
@@ -34,7 +35,7 @@ function SearchResultCard({ result, index }) {
     setError("");
 
     try {
-      const response = await apiFetch(`${API_URL}/v1/inspect`, {
+      const response = await apiFetch(API_URL + (fullPage ? "/v1/produck/firecrawl/inspect" : "/v1/inspect"), {
         method: "POST",
         headers: {
           "Content-Type": "application/json"
@@ -56,6 +57,7 @@ function SearchResultCard({ result, index }) {
         throw new Error("Unexpected evidence response.");
       }
 
+      setUsedFirecrawl(fullPage);
       setInspection(data);
       setExpanded(true);
 
@@ -84,10 +86,10 @@ function SearchResultCard({ result, index }) {
       </div>
       {preview && <div className="source-description"><p>{preview}</p></div>}
 
-      <div className="source-actions">
+      <div className="source-actions" style={{flexWrap:"wrap",gap:8}}>
         <button
           className="inspect-button"
-          onClick={handleInspect}
+          onClick={()=>handleInspect()}
           disabled={loading}
           aria-expanded={expanded}
         >
@@ -99,6 +101,12 @@ function SearchResultCard({ result, index }) {
             ? "Show Evidence"
             : "Inspect Evidence"}
         </button>
+        {!inspection && result.inspect && <button type="button" className="inspect-button"
+          disabled={loading} onClick={()=>handleInspect(true)}
+          title="Send this public URL to Firecrawl through Produck and save readable text">
+          Read & save with Firecrawl
+        </button>}
+        {usedFirecrawl && <small>Full page saved via Produck / Firecrawl</small>}
 
         {safeUrl && (
           <a

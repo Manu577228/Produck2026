@@ -7,7 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from . import hosted_produck
 
-router = APIRouter(prefix="/v1/produck/crossref", tags=["Produck capabilities"])
+router = APIRouter(prefix="/v1/produck", tags=["Produck capabilities"])
 
 
 class CrossrefRequest(BaseModel):
@@ -61,6 +61,38 @@ def _search(query: str, limit: int):
             "warning": "Bibliographic metadata is a discovery lead, not verification of a paper's claims."}
 
 
-@router.post("/search")
+@router.post("/crossref/search")
 async def crossref_search(body: CrossrefRequest):
     return await run_in_threadpool(_search, body.query, body.limit)
+
+
+@router.post("/openalex/search")
+async def openalex_search(body: CrossrefRequest):
+    """Alternative scholarly leads, always labeled separately from Crossref."""
+    found = await run_in_threadpool(hosted_produck._json, "search", {
+        "provider": "openalex", "query": "/works"})
+    if not any(isinstance(r, dict) and r.get("routeId") == "openalex:get:/works"
+               and r.get("path") == "/works" and r.get("method") == "GET"
+               for r in (found.get("candidates") or [])):
+        raise HTTPException(503, "OpenAlex search unavailable.")
+    raw = await run_in_threadpool(hosted_produck._json, "call", {
+        "route_id": "openalex:get:/works",
+        "query_params": {"search": body.query, "per_page": str(body.limit)}})
+    rows = hosted_produck.provider_payload(raw).get("results")
+    if not isinstance(rows, list):
+        raise HTTPException(502, "Invalid OpenAlex response.")
+    works = []
+    for row in rows[:body.limit]:
+        if not isinstance(row, dict):
+            continue
+        link = row.get("doi") or row.get("id")
+        title = row.get("title") or row.get("display_name")
+        if not isinstance(title, str) or not isinstance(link, str):
+            continue
+        if not link.startswith(("https://doi.org/10.", "https://openalex.org/W")):
+            continue
+        year = row.get("publication_year")
+        works.append({"title": title[:300], "url": link[:2048],
+                      "year": year if type(year) is int else None})
+    return {"provider": "Produck / OpenAlex", "works": works,
+            "evidence_status": "unverified_bibliographic_metadata"}

@@ -436,6 +436,16 @@ async def inspect_page(body: InspectRequest):
     return await run_in_threadpool(save_extract, body, url, text, started, published_at)
 
 
+@app.post("/v1/produck/firecrawl/inspect", response_model=Inspection, tags=["Web search"])
+async def firecrawl_inspect(body: InspectRequest):
+    """Explicit full-page read of a guest-owned recent result with normal evidence checks."""
+    if not search_terms(body.query):
+        raise HTTPException(422, "Use at least one searchable term.")
+    started = perf_counter()
+    url, text, published_at = await extract(body, firecrawl=True)
+    return await run_in_threadpool(save_extract, body, url, text, started, published_at)
+
+
 class OpenRequest(BaseModel):
     url: HttpUrl
     slice_id: str = Field(pattern=r"^ev-[a-f0-9]{16}$")
