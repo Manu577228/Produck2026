@@ -1,3 +1,4 @@
+import { VideoSource } from "./MediaTools";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { lookup, request } from "./sourceLookup";
@@ -5,6 +6,9 @@ import "./SourceTools.css";
 
 const modes = {
   Papers: ["Crossref","retrieval augmented generation"],
+  Studies: ["OpenAlex","retrieval augmented generation"],
+  Discussions: ["Hacker News","https://news.ycombinator.com/item?id=8863"],
+  Video: ["Supadata",""],
   Background: ["Wikipedia","Machine learning"],
   "Similar pages": ["Exa","How do vector databases work?"],
   "Web leads": ["Serper","vector databases"],
@@ -19,7 +23,7 @@ export function SourceTools({query, expanded=false}) {
   const [busy,setBusy] = useState(false);
   const [result,setResult] = useState(null);
   const [name,example] = modes[kind];
-  const term = custom ?? (kind === "Code" || kind === "Markets" ? "" : query.trim().replace(/^(what (is|are)|who (is|was)) /i,"").replace(/\?$/,"").slice(0,300));
+  const term = custom ?? (["Code","Markets","Discussions","Video"].includes(kind) ? "" : query.trim().replace(/^(what (is|are)|who (is|was)) /i,"").replace(/\?$/,"").slice(0,300));
   async function compare() {
     if (busy) return;
     const topic = term.trim();
@@ -48,11 +52,11 @@ export function SourceTools({query, expanded=false}) {
     finally { setBusy(false); }
   }
   return <details className="pl-sources" open={expanded}>
-    <summary>Explore related sources <span>Papers · Background · Similar pages · Code · Markets</span></summary>
-    <form onSubmit={run}>
-      <div className="pl-source-types">{Object.keys(modes).map(key=>
+    <summary>Explore related sources <span>Papers · Discussions · Video · Web · Code · Markets</span></summary>
+    <div className="pl-source-types" style={{marginTop:14}}>{Object.keys(modes).map(key=>
         <button type="button" key={key} disabled={busy} aria-pressed={key===kind}
           onClick={()=>{setKind(key);setResult(null);setCustom(null);}}>{key}</button>)}</div>
+      {kind==="Video" ? <VideoSource/> : <form onSubmit={run}>
       <div className="pl-source-entry">
         <input aria-label={name+" lookup"} placeholder={example} disabled={busy} value={term}
           onChange={e=>{setCustom(e.target.value);setResult(null);}} maxLength={300} required />
@@ -65,7 +69,7 @@ export function SourceTools({query, expanded=false}) {
         <button type="button" disabled={busy || term.trim().length<3} onClick={compare}>Compare sources</button>
         <small>Search Crossref, Wikipedia and Exa together. OpenAlex can supply papers if Crossref is unavailable. Tavily can fill in if Exa is unavailable.</small>
       </div>}
-    </form>
+    </form>}
     <div aria-live="polite">
       {result?.error && <p role="alert">{result.error}</p>}
       {result?.rows && <>

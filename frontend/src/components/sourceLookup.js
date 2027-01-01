@@ -15,6 +15,15 @@ function source(kind, term) {
   switch (kind) {
     case "Web leads":
       return ["Serper", "/produck/serper/search", search, null];
+    case "Studies":
+      return ["OpenAlex","/produck/openalex/search",search,
+        "https://api.openalex.org/works?per_page=5&search="+encode(term)];
+    case "Discussions": {
+      const id = term.match(/^(?:https:\/\/news\.ycombinator\.com\/item\?id=)?([1-9]\d{0,8})$/)?.[1];
+      if (!id) throw new Error("Enter a Hacker News item link or numeric ID.");
+      return ["Hacker News","/produck/hackernews/items/"+id,null,
+        "https://hacker-news.firebaseio.com/v0/item/"+id+".json"];
+    }
     case "Papers":
       return ["Crossref", "/produck/crossref/search", search,
         "https://api.crossref.org/works?rows=5&query=" + encode(term)];
@@ -41,7 +50,12 @@ function source(kind, term) {
 
 function format(name, data) {
   let rows;
-  if (name === "GitHub") {
+  if (name === "OpenAlex") {
+    rows=data.works || data.results?.map(p=>({title:p.title,url:p.doi||p.id,snippet:p.publication_year})) || [];
+  } else if(name==="Hacker News" && data.id && !data.dead && !data.deleted) {
+    rows=[{title:data.title||"Discussion "+data.id,url:"https://news.ycombinator.com/item?id="+data.id,
+      snippet:[data.by,(data.score??0)+" points",(data.descendants??0)+" comments"].join(" · ")}];
+  } else if (name === "GitHub") {
     rows = [{title:data.full_name, url:data.html_url, snippet:[data.description, data.default_branch && "Branch · " + data.default_branch, data.archived && "Archived"].filter(Boolean).join(" · ")}];
   } else if (name === "CoinGecko") {
     const price = data.usd_price ?? data.market_data?.current_price?.usd;

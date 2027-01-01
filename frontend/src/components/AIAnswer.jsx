@@ -1,3 +1,4 @@
+import { Narration } from "./MediaTools";
 import React, { useState } from "react";
 import AppIcon from "./AppIcon";
 import CitationViewer from "./CitationViewer";
@@ -124,6 +125,7 @@ export default function AIAnswer({ answer }) {
     <div className="ai-answer-header"><div className="ai-answer-title"><span className="ai-answer-icon"><AppIcon name="sparkle" size={24}/></span><div><h2>AI answer</h2><p>{general?(answer.provider==="Produck / Tavily"?"Web-search synthesis · Unverified":"General model knowledge · Unverified"):"English interpretation of retrieved evidence"}</p></div></div>
       <button className="ai-copy-button" onClick={copyAnswer}><AppIcon name={copied?"check":"copy"} size={16}/> {copied?"Copied":"Copy answer"}</button>
     </div>
+    <Narration text={general ? "Unverified answer. "+answer.answer : (answer.claims??[]).map(c=>c.text).join(" ")} />
     {copyError&&<p role="alert">Unable to copy the answer.</p>}
     <div className="ai-answer-body">{general?<MarkdownAnswer text={answer.answer}/>: (answer.claims??[]).map((claim,i)=><p key={i}>{inline(claim.text)} <a className="ai-reference" href={"#ai-source-"+i}>[{i+1}]</a></p>)}</div>
     <div className="ai-answer-metadata"><span className="ai-model-badge">{answer.model}</span>{general?<span className="ai-unverified-badge"><AppIcon name="info" size={16}/> Unverified · 0 citations checked</span>:<span className="ai-verified-badge"><AppIcon name="shield" size={16}/> {answer.citations_checked} {answer.citations_checked === 1 ? "citation" : "citations"} checked</span>}</div>
