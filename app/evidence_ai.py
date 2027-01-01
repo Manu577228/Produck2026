@@ -246,11 +246,20 @@ async def attach_ai_answer(
         open_model
     )
 
+    # Never substitute unsourced model knowledge after a live evidence search.
+    # A failed citation check is a research limitation, not permission to invent an answer.
+    if research.get("web_searched") and research["ai_answer"]["status"] == "general_answer":
+        research["ai_answer"] = {
+            "status": "insufficient_evidence", "model": MODEL_NAME, "provider": PROVIDER,
+            "claims": [], "citations_checked": 0,
+            "message": "Web sources were found but no supporting quotations passed citation checks. Review the extracted sources or refine the question."
+        }
+
     # The same consented basic Tavily search can return an actual LLM-generated
     # answer even when the direct AI provider denies access. It is never a
     # verified claim or a substitute for the original citation checks.
-    if (research.get("web_searched") and research["ai_answer"]["status"] in
-            ("unavailable", "insufficient_evidence", "citation_mismatch")):
+    if (research.get("web_searched") and not research.get("sources_saved")
+            and research["ai_answer"]["status"] == "unavailable"):
         fallback = cached_search_answer(research["question"])
         if fallback:
             research["ai_answer"] = {
